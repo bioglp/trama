@@ -1,0 +1,1385 @@
+:root {
+  --gnv-item-tint: color-mix(in srgb, #808080 5%, transparent);
+  --gnv-note-accent: #5f6770;
+  /* grigio ardesia neutro */
+}
+
+.gnv-host:has(> #gnv-overlay.gnv-active) {
+  position: relative;
+}
+
+#gnv-toggle[checked="true"] > svg {
+  color: var(--accent-blue, #4072e5);
+}
+
+#gnv-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1000;
+  display: none;
+  opacity: 0;
+  pointer-events: none;
+  flex-direction: column;
+  background-color: Field;
+  background-color: var(--material-background, Field);
+  color: var(--fill-primary, CanvasText);
+  font: menu;
+  visibility: visible !important;
+}
+
+#gnv-overlay.gnv-active {
+  display: flex;
+}
+
+#gnv-overlay.gnv-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Zotero's splitter overlaps the edge of the Items pane by one pixel. */
+#zotero-layout-switcher[orient="horizontal"]:has(#gnv-overlay.gnv-active) > #zotero-items-splitter {
+  z-index: 1001;
+}
+
+#gnv-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 8px 12px 0;
+  border-bottom: 1px solid rgba(128, 128, 128, .25);
+  flex: none;
+}
+
+.gnv-tab {
+  padding: 6px 14px 8px;
+  cursor: pointer;
+  color: var(--fill-secondary, GrayText);
+  border-bottom: 2px solid transparent;
+  user-select: none;
+}
+
+.gnv-tab:hover {
+  color: var(--fill-primary, CanvasText);
+}
+
+.gnv-tab.gnv-selected {
+  color: var(--fill-primary, CanvasText);
+  border-bottom-color: var(--accent-blue, #4072e5);
+}
+
+.gnv-count {
+  margin-inline-start: 6px;
+  font-size: .85em;
+  opacity: .7;
+}
+
+/* Both grids sit on top of each other; the inactive one is only hidden, so the
+   Items grid (with its PDF previews) survives a visit to the other tabs. */
+#gnv-stack {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.gnv-grid {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  align-content: start;
+  /* Never let rows shrink/stretch to the container height: that squashed the cards. */
+  grid-auto-rows: max-content;
+}
+
+/* Items cards all have exactly the same height. */
+#gnv-grid-items {
+  grid-auto-rows: 383px;
+}
+
+#gnv-grid-items .gnv-item-details,
+.gnv-note .gnv-note-body,
+.gnv-annot > .gnv-body {
+  position: relative;
+  isolation: isolate;
+}
+
+#gnv-grid-items .gnv-item-details {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--gnv-item-tint);
+  background-image: linear-gradient(
+    to bottom,
+    transparent 32%,
+    color-mix(in srgb, var(--gnv-reading-color, transparent) 4%, transparent) 72%,
+    color-mix(in srgb, var(--gnv-reading-color, transparent) 11%, transparent)
+  );
+}
+
+.gnv-item-details > .gnv-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding-bottom: 6px;
+}
+
+#gnv-grid-items .gnv-item-details::before,
+.gnv-note:not(.gnv-note-compact) .gnv-note-body::before,
+.gnv-note-compact::before,
+.gnv-annot > .gnv-body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  --gnv-weave-thread: color-mix(in srgb, CanvasText 2%, transparent);
+  background-image:
+    repeating-linear-gradient(45deg, var(--gnv-weave-thread) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(-45deg, var(--gnv-weave-thread) 0 1px, transparent 1px 5px);
+  mask-image: linear-gradient(to top, black, transparent 68%);
+}
+
+.gnv-note-standalone .gnv-note-body::before,
+.gnv-note-compact::before,
+.gnv-annot > .gnv-body::before {
+  --gnv-weave-thread: color-mix(in srgb, var(--gnv-color) 5%, transparent);
+}
+
+.gnv-note-badge-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 1px;
+  color: var(--fill-secondary, GrayText);
+}
+
+.gnv-note-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.86em;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--gnv-note-accent, #5f6770);
+  background: color-mix(in srgb, var(--gnv-note-accent, #5f6770) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gnv-note-accent, #5f6770) 32%, transparent);
+  max-width: 100%;
+}
+
+.gnv-note-pill .gnv-ico {
+  width: 13px;
+  height: 13px;
+  opacity: 1;
+  color: currentColor;
+}
+
+.gnv-note-pill .gnv-row-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gnv-grid-hidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.gnv-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(128, 128, 128, .4);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--material-background, Canvas);
+  cursor: pointer;
+  min-width: 0;
+}
+
+.gnv-card:hover,
+.gnv-card.gnv-selected {
+  border-color: var(--accent-blue, #4072e5);
+}
+
+.gnv-cover {
+  position: relative;
+  height: 170px;
+  flex: none;
+  overflow: hidden;
+  color: #fff;
+  font-size: .8em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+}
+
+.gnv-cover-label {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+}
+
+.gnv-cover .gnv-preview-surface {
+  background-color: var(--material-background, Field);
+  opacity: 0;
+}
+
+.gnv-cover .gnv-preview-ready {
+  opacity: 1;
+}
+
+.gnv-cover .gnv-cached-preview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gnv-cover .gnv-preview-ready {
+    animation: gnv-preview-reveal 220ms ease-out;
+  }
+}
+
+@keyframes gnv-preview-reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Zotero's <attachment-preview> shows the top of the first page, cropped by the cover. */
+.gnv-cover attachment-preview {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  padding: 0;
+  max-height: none;
+  pointer-events: none;
+}
+
+.gnv-cover attachment-preview .btn-container,
+.gnv-cover attachment-preview .icon {
+  display: none !important;
+}
+
+.gnv-grid>.gnv-card {
+  min-height: 0;
+}
+
+.gnv-title-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.gnv-title-row .gnv-title {
+  -webkit-line-clamp: 2;
+  min-height: 2.6em;
+  flex: 1;
+  min-width: 0;
+}
+
+.gnv-typeicon {
+  flex: none;
+  margin-top: 1px;
+}
+
+.gnv-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fill-secondary, GrayText);
+  font-size: .92em;
+  min-width: 0;
+}
+
+.gnv-row-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.gnv-row-tags {
+  align-items: flex-start;
+}
+
+.gnv-row-tags .gnv-tags {
+  margin-top: 0;
+  flex: 1;
+  min-width: 0;
+}
+
+.gnv-ico {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: .8;
+}
+
+.gnv-row-tags .gnv-ico {
+  margin-top: 2px;
+}
+
+.gnv-body {
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.gnv-title {
+  font-weight: 600;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.gnv-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fill-secondary, GrayText);
+  font-size: .9em;
+  min-width: 0;
+}
+
+.gnv-meta span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gnv-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.gnv-tag {
+  font-size: .8em;
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: rgba(128, 128, 128, .18);
+}
+
+.gnv-tags-limited {
+  position: relative;
+  align-items: flex-start;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.gnv-tags-limited > .gnv-tag {
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gnv-tags-limited > [hidden] {
+  display: none;
+}
+
+.gnv-snippet {
+  color: var(--fill-secondary, GrayText);
+  font-size: .92em;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 7;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: pre-wrap;
+}
+
+/* Annotation cards: plain text, coloured frame all around. */
+.gnv-annot {
+  position: relative;
+  border: 3px solid var(--gnv-color, #ffd400);
+  /* Same colour at 30% opacity as a tint over the normal card background. */
+  --gnv-tint: color-mix(in srgb, var(--gnv-color, #ffd400) 30%, transparent);
+  background-image: linear-gradient(var(--gnv-tint), var(--gnv-tint));
+}
+
+.gnv-annot:hover {
+  border: 3px solid var(--gnv-color, #ffd400);
+}
+
+.gnv-annot-eye {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(128, 128, 128, .4);
+  background: var(--material-background, Canvas);
+  color: var(--fill-secondary, GrayText);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity .12s;
+}
+
+.gnv-annot:hover .gnv-annot-eye,
+.gnv-annot-eye:focus-visible {
+  opacity: 1;
+}
+
+.gnv-annot-eye:hover {
+  color: var(--fill-primary, CanvasText);
+  border-color: var(--accent-blue, #4072e5);
+}
+
+.gnv-annot-eye .gnv-ico {
+  width: 15px;
+  height: 15px;
+  opacity: 1;
+}
+
+.gnv-annot-text {
+  color: var(--fill-primary, CanvasText);
+  font-size: 1.06em;
+  line-height: 1.48;
+}
+
+.gnv-page {
+  flex: none;
+}
+
+.gnv-annot > .gnv-body {
+  flex: 1;
+  gap: 7px;
+}
+
+.gnv-comment {
+  flex: none;
+  margin: 4px 0 2px;
+  padding: 4px 0 4px 12px;
+  border-left: 3px solid var(--gnv-color, #ffd400);
+  font-size: 0.94em;
+  line-height: 1.42;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.gnv-annot-dots {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 2px 0;
+}
+
+.gnv-annot-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.28);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35) inset;
+  flex: none;
+}
+
+.gnv-empty,
+.gnv-more {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 24px;
+  color: var(--fill-secondary, GrayText);
+}
+
+.gnv-more button {
+  cursor: pointer;
+}
+
+.gnv-empty-import {
+  position: absolute;
+  inset: 3px;
+  border-radius: 6px;
+}
+
+.gnv-annot-filters {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 12px;
+  background-color: var(--material-background, Field);
+  border-bottom: 1px solid rgba(128, 128, 128, .25);
+}
+
+#gnv-grid-other {
+  top: 44px;
+}
+
+.gnv-kanban {
+  display: flex !important;
+  gap: 12px;
+  overflow-x: auto;
+  overflow-y: auto;
+  align-items: flex-start;
+  padding: 12px;
+}
+
+.gnv-kanban-column {
+  flex: 0 0 340px;
+  width: 340px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(128, 128, 128, .28);
+  border-radius: 10px;
+  background: var(--material-background, Canvas);
+}
+
+.gnv-kanban-header {
+  position: sticky;
+  top: 0;
+  padding: 10px 12px;
+  font-weight: 600;
+  background: var(--material-background, Canvas);
+  border-bottom: 1px solid rgba(128, 128, 128, .18);
+  z-index: 2;
+}
+
+.gnv-kanban-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+}
+
+.gnv-kanban .gnv-card {
+  width: 100%;
+}
+
+.gnv-kanban .gnv-empty {
+  width: 100%;
+}
+
+.gnv-filter-select {
+  padding: 5px 28px 5px 10px;
+  min-width: 135px;
+  max-width: 320px;
+  border-radius: 6px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  background-color: var(--material-background, Field);
+  color: var(--fill-primary, CanvasText);
+  font: inherit;
+}
+
+.gnv-filter-reset {
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  background-color: transparent;
+  color: var(--fill-primary, CanvasText);
+  font: inherit;
+  cursor: pointer;
+}
+
+.gnv-filter-reset:hover {
+  background-color: rgba(128, 128, 128, 0.14);
+}
+
+.gnv-annot-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.gnv-annot-header .gnv-ico {
+  width: 14px;
+  height: 14px;
+  color: var(--fill-secondary, GrayText);
+}
+
+.gnv-annot-title {
+  position: relative;
+  font-style: italic;
+  font-weight: normal;
+  font-size: 0.88em;
+  color: var(--fill-secondary, GrayText);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-right: 14px;
+  mask-image: linear-gradient(to right, #000 78%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, #000 78%, transparent 100%);
+}
+
+/* Note cards in Paste style: colored top header + clean body */
+.gnv-note {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--material-background, Canvas);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+}
+
+.gnv-note:hover,
+.gnv-note.gnv-selected {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.10);
+}
+
+.gnv-note:not(.gnv-note-standalone) {
+  border: 1px solid rgba(128, 128, 128, 0.34);
+  border-radius: 12px;
+}
+
+.gnv-note:not(.gnv-note-standalone):is(:hover, .gnv-selected) {
+  border-color: var(--gnv-note-accent);
+}
+
+/* Standalone notes use the shared card border; their colour accents the header and weave. */
+.gnv-note.gnv-note-standalone {
+  --gnv-color: #8a8f96;
+}
+
+.gnv-note-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  background: linear-gradient(135deg,
+      var(--gnv-note-accent),
+      color-mix(in srgb, var(--gnv-note-accent) 82%, #22262a));
+  color: #ffffff;
+  min-width: 0;
+}
+
+.gnv-note-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  flex: none;
+}
+
+.gnv-note-badge .gnv-ico {
+  width: 13px;
+  height: 13px;
+  opacity: 1;
+}
+
+.gnv-note-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.gnv-note-header .gnv-ico {
+  width: 14px;
+  height: 14px;
+  color: var(--fill-secondary, GrayText);
+}
+
+.gnv-note-paper {
+  font-style: italic;
+  font-weight: 500;
+  font-size: 0.86em;
+  color: rgba(255, 255, 255, 0.95);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-right: 10px;
+  mask-image: linear-gradient(to right, #000 80%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, #000 80%, transparent 100%);
+}
+
+.gnv-note-body {
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.gnv-note-title {
+  font-size: 1.02em;
+  font-weight: 650;
+  color: var(--fill-primary, CanvasText);
+  -webkit-line-clamp: 2;
+}
+
+.gnv-note-snippet {
+  font-size: 0.9em;
+  line-height: 1.48;
+  color: var(--fill-secondary, GrayText);
+  -webkit-line-clamp: 6;
+  margin-top: 2px;
+}
+
+.gnv-note-summary-text {
+  color: var(--fill-primary, CanvasText);
+  font-size: 0.94em;
+  line-height: 1.48;
+  -webkit-line-clamp: 6;
+}
+
+.gnv-note-summary-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-start;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.78em;
+  font-weight: 600;
+  color: var(--gnv-note-accent, #5f6770);
+  background: color-mix(in srgb, var(--gnv-note-accent, #5f6770) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gnv-note-accent, #5f6770) 30%, transparent);
+}
+
+.gnv-note:hover .gnv-annot-eye,
+.gnv-note-eye:focus-visible {
+  opacity: 1;
+}
+
+.gnv-drop-target {
+  outline: 3px solid var(--accent-blue, #4072e5);
+  outline-offset: -3px;
+}
+
+/* Quick status tag buttons on item card hover */
+.gnv-item-card {
+  position: relative;
+}
+
+/* Journal name on item cards */
+.gnv-journal-name {
+  font-style: italic;
+}
+
+.gnv-item-quick-tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(2px);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+
+.gnv-item-card:hover .gnv-item-quick-tags,
+.gnv-item-card:focus-within .gnv-item-quick-tags {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.gnv-card-actions {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  flex: none;
+  min-height: 22px;
+  padding: 0 10px 10px;
+}
+
+.gnv-card-actions .gnv-item-quick-tags {
+  position: static;
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.gnv-note-compact {
+  align-self: start;
+  max-height: 100%;
+  isolation: isolate;
+  background-image: linear-gradient(
+    to bottom,
+    transparent 32%,
+    color-mix(in srgb, var(--gnv-color) 4%, transparent) 72%,
+    color-mix(in srgb, var(--gnv-color) 11%, transparent)
+  );
+}
+
+.gnv-note-compact .gnv-note-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.gnv-note-compact .gnv-note-snippet {
+  display: block;
+  -webkit-line-clamp: unset;
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.gnv-note-compact .gnv-note-snippet-overflow {
+  mask-image: linear-gradient(to bottom, black 0, black calc(100% - 3lh), transparent);
+}
+
+.gnv-note-compact .gnv-note-body > :not(.gnv-note-snippet),
+.gnv-note-compact .gnv-note-banner,
+.gnv-note-compact .gnv-card-actions {
+  flex-shrink: 0;
+}
+
+.gnv-note-standalone .gnv-note-body > .gnv-tags {
+  margin-top: auto;
+}
+
+
+.gnv-item-tag-btn {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--qtag-color);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.72;
+  transition: transform 0.1s ease, opacity 0.12s ease, filter 0.12s ease;
+}
+
+.gnv-item-tag-btn .gnv-ico {
+  width: 17px;
+  height: 17px;
+  opacity: 1;
+  color: var(--qtag-color);
+}
+
+.gnv-item-tag-btn:hover {
+  opacity: 1;
+  transform: scale(1.2);
+}
+
+.gnv-item-tag-btn.is-active {
+  opacity: 1;
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--qtag-color) 65%, transparent));
+}
+
+.gnv-item-tag-btn.is-active .gnv-ico {
+  stroke-width: 2.3;
+  fill: color-mix(in srgb, var(--qtag-color) 28%, transparent);
+}
+
+/* Always-visible quick quality rating (#Q3=1, #Q2=2, #Q1=3) on bottom-left */
+.gnv-item-quick-rating {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.gnv-item-rating-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  min-width: 68px;
+  min-height: 28px;
+  padding: 0 4px;
+  border: none;
+  background: transparent;
+  color: var(--fill-secondary, GrayText);
+  cursor: pointer;
+}
+
+.gnv-item-rating-btn:is(:hover, :focus-visible) {
+  color: var(--fill-primary, CanvasText);
+}
+
+.gnv-item-rating-btn:focus-visible {
+  outline: 1px solid var(--accent-blue, #4072e5);
+  border-radius: 3px;
+}
+
+.gnv-rating-mark {
+  display: grid;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+}
+
+.gnv-rating-mark .gnv-ico {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+  stroke: none;
+  opacity: 1;
+}
+
+.gnv-rating-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: currentColor;
+  opacity: .55;
+}
+
+/* Quick-look preview modal */
+#gnv-preview-overlay {
+  position: absolute;
+  inset: 0;
+  padding: 24px 32px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, .45);
+  z-index: 99999;
+}
+
+.gnv-preview-hidden {
+  display: none !important;
+}
+
+.gnv-preview-dialog {
+  width: min(680px, 100%);
+  max-width: calc(100vw - 64px);
+  max-height: 78vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+  padding: 20px 22px;
+  border-radius: 10px;
+  background: var(--material-background, Canvas);
+  color: var(--fill-primary, CanvasText);
+  border: 1px solid rgba(128, 128, 128, .35);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, .28);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.gnv-preview-label {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.8em;
+  font-weight: 600;
+  color: var(--accent-blue, #4072e5);
+  background: color-mix(in srgb, var(--accent-blue, #4072e5) 14%, transparent);
+}
+
+.gnv-preview-paper {
+  font-size: 1.06em;
+  font-weight: 650;
+  line-height: 1.35;
+  margin-bottom: 4px;
+}
+
+.gnv-preview-author {
+  font-size: 0.92em;
+  color: var(--fill-secondary, GrayText);
+  margin-bottom: 14px;
+}
+
+.gnv-preview-text {
+  font-size: 1.06em;
+  line-height: 1.48;
+  white-space: pre-wrap;
+}
+
+.gnv-preview-summary-box {
+  font-size: 1.08em;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--fill-primary, CanvasText);
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  border-radius: 8px;
+  border-left: 3px solid var(--accent-blue, #4072e5);
+  background: color-mix(in srgb, var(--accent-blue, #4072e5) 9%, transparent);
+}
+
+.gnv-preview-summary-box .gnv-summary-p,
+.gnv-preview-summary-box .gnv-summary-li-text {
+  font-weight: 500;
+  color: var(--fill-primary, CanvasText);
+  white-space: pre-wrap;
+}
+
+.gnv-preview-section {
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+.gnv-preview-summary-box .gnv-summary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 4px 0 8px;
+}
+
+.gnv-preview-summary-box .gnv-summary-list:last-child {
+  margin-bottom: 0;
+}
+
+.gnv-preview-summary-box .gnv-summary-sublist {
+  margin-top: 6px;
+  margin-bottom: 2px;
+}
+
+.gnv-preview-summary-box .gnv-summary-li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.46;
+}
+
+.gnv-preview-summary-box .gnv-summary-marker {
+  flex: none;
+  width: 1.1em;
+  text-align: center;
+  font-weight: 600;
+  color: var(--accent-blue, #4072e5);
+  user-select: none;
+}
+
+.gnv-preview-summary-box .gnv-summary-li-content {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Annotation quick look: comment with a vertical accent bar */
+.gnv-preview-comment {
+  margin-top: 22px;
+  padding: 12px 0 12px 14px;
+  border-left: 4px solid var(--gnv-color, #ffd400);
+  font-size: 0.98em;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.gnv-preview-page {
+  margin-top: 18px;
+  font-size: 0.9em;
+  color: var(--fill-secondary, GrayText);
+}
+
+/* Subheadings inside a note's Summary */
+.gnv-preview-summary-box .gnv-summary-subheading {
+  margin: 10px 0 4px;
+  font-weight: 700;
+}
+
+/* ---------- Note quick look: reading typography ---------- */
+.gnv-note-preview-dialog {
+  width: min(780px, 100%);
+  max-height: 85vh;
+  padding: 28px 36px 36px;
+  text-rendering: optimizeLegibility;
+  -moz-user-select: text;
+  user-select: text;
+  word-break: normal;
+}
+
+.gnv-note-preview-dialog .gnv-preview-paper {
+  font-size: 21px;
+  line-height: 1.3;
+  margin-bottom: 6px;
+}
+
+.gnv-note-preview-dialog .gnv-preview-author {
+  font-size: 13.5px;
+  line-height: 1.45;
+  margin-bottom: 20px;
+}
+
+.gnv-note-preview-dialog .gnv-preview-summary-box {
+  font-size: 16.5px;
+  line-height: 1.65;
+  padding: 18px 22px;
+  margin-bottom: 0;
+  border-radius: 0 10px 10px 0;
+}
+
+.gnv-note-preview-dialog .gnv-summary-p,
+.gnv-note-preview-dialog .gnv-summary-li-text {
+  font-weight: 400;
+}
+
+.gnv-note-preview-dialog .gnv-summary-p {
+  margin: 0 0 .75em;
+}
+
+.gnv-note-preview-dialog .gnv-summary-p:last-child {
+  margin-bottom: 0;
+}
+
+.gnv-note-preview-dialog .gnv-summary-list {
+  gap: 10px;
+}
+
+.gnv-note-preview-dialog .gnv-summary-sublist {
+  margin-top: 8px;
+}
+
+.gnv-note-preview-dialog .gnv-summary-li {
+  line-height: 1.65;
+}
+
+.gnv-note-preview-dialog .gnv-preview-section {
+  margin-top: 30px;
+  padding-top: 20px;
+}
+
+.gnv-preview-section-title {
+  margin-bottom: 14px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--fill-secondary, GrayText);
+}
+
+.gnv-note-preview-dialog .gnv-preview-text {
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+/* Rich note content (headings, paragraphs, lists, quotes) */
+.gnv-note-preview-dialog .gnv-note-rich {
+  white-space: normal;
+}
+
+.gnv-note-rich> :first-child {
+  margin-top: 0 !important;
+}
+
+.gnv-note-rich p {
+  margin: 0 0 .9em;
+}
+
+.gnv-note-rich :is(h1, h2, h3, h4, h5, h6) {
+  margin: 1.5em 0 .6em;
+  line-height: 1.35;
+  font-size: 1.05em;
+  font-weight: 700;
+}
+
+.gnv-note-rich h1 {
+  font-size: 1.25em;
+}
+
+.gnv-note-rich h2 {
+  font-size: 1.15em;
+}
+
+.gnv-note-rich :is(ul, ol) {
+  margin: 0 0 .9em;
+  padding-inline-start: 1.5em;
+}
+
+.gnv-note-rich li {
+  margin-bottom: .35em;
+}
+
+.gnv-note-rich li>p {
+  margin: 0;
+}
+
+.gnv-note-rich blockquote {
+  margin: 0 0 .9em;
+  padding-inline-start: 14px;
+  border-inline-start: 3px solid rgba(128, 128, 128, .4);
+}
+
+.gnv-note-rich pre {
+  white-space: pre-wrap;
+}
+
+.gnv-note-rich table {
+  border-collapse: collapse;
+  margin-bottom: .9em;
+}
+
+.gnv-note-rich :is(th, td) {
+  border: 1px solid rgba(128, 128, 128, .35);
+  padding: 4px 8px;
+}
+
+/* Edit button, top right; it stays visible while the note scrolls */
+.gnv-preview-actions {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+}
+
+.gnv-preview-edit {
+  flex: none;
+  padding: 5px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(128, 128, 128, .35);
+  background: var(--material-background, Canvas);
+  color: var(--fill-primary, CanvasText);
+  font: menu;
+  cursor: pointer;
+}
+
+.gnv-preview-edit:hover {
+  border-color: var(--accent-blue, #4072e5);
+  color: var(--accent-blue, #4072e5);
+}
+
+/* Keep long titles clear of the button */
+.gnv-note-preview-dialog .gnv-preview-paper {
+  padding-inline-end: 120px;
+}
+
+/* Same 30% tint as the annotation cards; the theme text colour keeps light colours readable. */
+.gnv-note.gnv-note-standalone .gnv-note-banner {
+  background: color-mix(in srgb, var(--gnv-color) 30%, transparent);
+  color: var(--fill-primary, CanvasText);
+}
+
+.gnv-note.gnv-note-standalone .gnv-note-paper {
+  color: var(--fill-primary, CanvasText);
+}
+
+.gnv-note.gnv-note-standalone .gnv-note-badge {
+  color: var(--fill-primary, CanvasText);
+  background: color-mix(in srgb, var(--material-background, Canvas) 65%, transparent);
+}
+
+.gnv-note-sources {
+  margin-top: 4px;
+  font-size: .85em;
+}
+
+/* Colour picker of permanent notes */
+.gnv-note-color-btn {
+  appearance: none;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  cursor: pointer;
+}
+
+.gnv-note-color-btn:hover {
+  outline: 2px solid var(--gnv-color);
+}
+
+.gnv-palette {
+  position: absolute;
+  top: 42px;
+  left: 2px;
+  z-index: 6;
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 8px;
+  border: 1px solid rgba(128, 128, 128, .4);
+  background: var(--material-background, Canvas);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .22);
+  cursor: default;
+}
+
+.gnv-swatch {
+  appearance: none;
+  box-sizing: border-box;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, .28);
+  background: var(--material-background, Canvas);
+  color: var(--fill-primary, CanvasText);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.gnv-swatch:hover {
+  transform: scale(1.12);
+}
+
+.gnv-swatch.is-active {
+  outline: 2px solid var(--accent-blue, #4072e5);
+  outline-offset: 1px;
+}
+#gnv-grid-items[data-density="compact"] {
+	grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+	grid-auto-rows: 323px;
+	gap: 8px;
+}
+
+#gnv-grid-items[data-density="compact"] .gnv-cover {
+	height: 120px;
+}
+
+#gnv-grid-items[data-density="spacious"] {
+	grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+	grid-auto-rows: 448px;
+	gap: 16px;
+}
+
+#gnv-grid-items[data-density="spacious"] .gnv-cover {
+	height: 215px;
+}
+
+.gnv-visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.gnv-copy-annotation {
+	align-self: flex-start;
+	margin-top: 8px;
+}
+
+.gnv-item-quick-tags {
+	max-width: calc(100% - 20px);
+	flex-wrap: wrap;
+	justify-content: flex-end;
+}

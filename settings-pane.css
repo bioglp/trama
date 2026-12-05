@@ -1,0 +1,37 @@
+.trama-settings-controls {
+	display: grid;
+	gap: 8px;
+	justify-items: start;
+}
+
+.trama-setting,
+.trama-setting-color,
+.trama-setting-color label {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.trama-setting-color {
+	flex-wrap: wrap;
+}
+
+.trama-setting-color label {
+	display: grid;
+	grid-template-columns: 1em minmax(6em, auto) minmax(10em, 1fr);
+}
+
+.trama-setting-swatch {
+	width: 1em;
+	height: 1em;
+	border-radius: 50%;
+	border: 1px solid GrayText;
+	box-sizing: border-box;
+}
+
+.trama-setting-tag {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+}

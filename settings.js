@@ -1,0 +1,108 @@
+var TramaSettings = (() => {
+	const prefix = "extensions.gallerynotes.";
+	const key = prefix + "settings";
+	const palette = {
+		"#ffd400": ["Yellow", "Giallo"], "#ff6666": ["Red", "Rosso"],
+		"#5fb236": ["Green", "Verde"], "#2ea8e5": ["Blue", "Blu"],
+		"#a28ae5": ["Purple", "Viola"], "#e56eee": ["Magenta", "Magenta"],
+		"#f19837": ["Orange", "Arancione"], "#aaaaaa": ["Gray", "Grigio"],
+	};
+	const tabs = ["items", "notes", "annotations"];
+	const defaults = {
+		colors: { labels: {}, order: [], customOrder: false, display: "both" },
+		items: { density: "standard", covers: true, journal: true, year: true, tags: true, notes: true, indicators: true },
+		navigation: { tab: "items", notes: "last", annotations: "last", filters: false },
+		notes: { section: "", length: "auto", sources: true },
+		quickTags: {
+			rating: true,
+			buttons: [
+				{ tag: "#toRead", color: "#e5484d" },
+				{ tag: "#reading", color: "#f59e0b" },
+				{ tag: "#read", color: "#22a06b" },
+			],
+		},
+		copy: { text: true, comment: true, citation: true, page: true, color: false },
+	};
+	const italian = () => String(Zotero.locale || "en").toLowerCase().startsWith("it");
+	const originalLabel = color => palette[color]?.[italian() ? 1 : 0] || color;
+
+	function readJSON(name, fallback) {
+		try {
+			return JSON.parse(Zotero.Prefs.get(name)) ?? fallback;
+		}
+		catch (e) {
+			return fallback;
+		}
+	}
+
+	function read() {
+		const stored = readJSON(key, {});
+		return {
+			colors: { ...defaults.colors, ...stored.colors },
+			items: { ...defaults.items, ...stored.items },
+			navigation: { ...defaults.navigation, ...stored.navigation },
+			notes: { ...defaults.notes, ...stored.notes },
+			quickTags: { ...defaults.quickTags, ...stored.quickTags },
+			copy: { ...defaults.copy, ...stored.copy },
+		};
+	}
+
+	function update(section, values) {
+		const settings = read();
+		settings[section] = values;
+		Zotero.Prefs.set(key, JSON.stringify(settings));
+	}
+
+	function baseColors() {
+		return Object.keys(palette);
+	}
+
+	function exportColorLabels() {
+		const { labels } = read().colors;
+		const entries = baseColors().filter(color => typeof labels[color] === "string" && labels[color].trim())
+			.map(color => [color, labels[color]]);
+		return JSON.stringify({ format: "trama-color-labels", version: 1, labels: Object.fromEntries(entries) }, null, 2) + "\n";
+	}
+
+	function parseColorLabels(text) {
+		const data = JSON.parse(text);
+		if (data?.format !== "trama-color-labels" || data.version !== 1
+			|| !data.labels || typeof data.labels !== "object" || Array.isArray(data.labels)) {
+			throw new Error("Invalid Trama color labels format");
+		}
+		const labels = {};
+		for (const [color, label] of Object.entries(data.labels)) {
+			if (!Object.hasOwn(palette, color) || typeof label !== "string" || !label.trim()) {
+				throw new Error("Invalid Trama color label");
+			}
+			labels[color] = label.trim();
+		}
+		return labels;
+	}
+
+	function importColorLabels(labels) {
+		const colors = read().colors;
+		const updated = { ...colors.labels };
+		for (const color of baseColors()) delete updated[color];
+		update("colors", { ...colors, labels: { ...updated, ...labels } });
+	}
+
+	function orderedColors(colors, order) {
+		const available = new Set(colors);
+		return [...new Set([...order, ...colors])].filter(color => available.has(color));
+	}
+
+	function initialTab(settings) {
+		const tab = settings.navigation.tab === "last" ? Zotero.Prefs.get(prefix + "lastTab") : settings.navigation.tab;
+		return tabs.includes(tab) ? tab : "items";
+	}
+
+	function initialView(settings, tab) {
+		const mode = settings.navigation[tab];
+		const saved = Zotero.Prefs.get(prefix + (tab === "notes" ? "noteView" : "annView"));
+		return (mode === "last" ? saved : mode) === "kanban" ? "kanban" : "grid";
+	}
+
+	return { key, prefix, tabs, defaults, italian, originalLabel, readJSON, read, update, baseColors,
+		exportColorLabels, parseColorLabels, importColorLabels, orderedColors, initialTab, initialView };
+})();
