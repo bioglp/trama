@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Trama for Zotero",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Trama: from highlights to ideas",
   "author": "Gianandrea La Porta",
   "icons": {
