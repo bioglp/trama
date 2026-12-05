@@ -1,7 +1,19 @@
 {
   "addons": {
     "trama@zotero.local": {
-      "updates": []
+      "updates": [
+        {
+          "version": "0.5.2",
+          "update_link": "https://github.com/bioglp/trama/releases/download/v0.5.2/trama-0.5.2.xpi",
+          "update_hash": "sha256:7bb9bebde270c23f27ede1c9e25a492d0e4d07b2a67cffaebce22f4f859d0107",
+          "applications": {
+            "zotero": {
+              "strict_min_version": "10.0",
+              "strict_max_version": "10.0.*"
+            }
+          }
+        }
+      ]
     }
   }
 }
