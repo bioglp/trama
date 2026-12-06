@@ -12,6 +12,9 @@ var TramaSettings = (() => {
 		colors: { labels: {}, order: [], customOrder: false, display: "both" },
 		items: { density: "standard", covers: true, journal: true, year: true, tags: true, notes: true, indicators: true },
 		navigation: { tab: "items", notes: "last", annotations: "last", filters: false },
+		reading: {
+			toRead: ["#toRead", "#to-read"], unread: ["#unread"], reading: ["#reading"], read: ["#read"],
+		},
 		notes: { section: "", length: "auto", sources: true },
 		quickTags: {
 			rating: true,
@@ -25,6 +28,12 @@ var TramaSettings = (() => {
 	};
 	const italian = () => String(Zotero.locale || "en").toLowerCase().startsWith("it");
 	const originalLabel = color => palette[color]?.[italian() ? 1 : 0] || color;
+	const readingStates = {
+		toRead: ["To read", "Da leggere"], unread: ["Unread", "Non letto"],
+		reading: ["Reading", "In lettura"], read: ["Read", "Letto"],
+		unassigned: ["No reading status", "Senza stato di lettura"],
+	};
+	const readingLabel = state => readingStates[state][italian() ? 1 : 0];
 
 	function readJSON(name, fallback) {
 		try {
@@ -41,6 +50,11 @@ var TramaSettings = (() => {
 			colors: { ...defaults.colors, ...stored.colors },
 			items: { ...defaults.items, ...stored.items },
 			navigation: { ...defaults.navigation, ...stored.navigation },
+			reading: Object.fromEntries(Object.entries(defaults.reading).map(([state, tags]) => [
+				state, Array.isArray(stored.reading?.[state])
+					? stored.reading[state].filter(tag => typeof tag === "string" && tag.trim()).map(tag => tag.trim())
+					: tags,
+			])),
 			notes: { ...defaults.notes, ...stored.notes },
 			quickTags: { ...defaults.quickTags, ...stored.quickTags },
 			copy: { ...defaults.copy, ...stored.copy },
@@ -104,5 +118,6 @@ var TramaSettings = (() => {
 	}
 
 	return { key, prefix, tabs, defaults, italian, originalLabel, readJSON, read, update, baseColors,
+		readingStates, readingLabel,
 		exportColorLabels, parseColorLabels, importColorLabels, orderedColors, initialTab, initialView };
 })();

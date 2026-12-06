@@ -41,12 +41,60 @@
   z-index: 1001;
 }
 
+#gnv-tab-bar {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  border-bottom: 1px solid rgba(128, 128, 128, .25);
+  flex: none;
+}
+
 #gnv-tabs {
   display: flex;
   gap: 4px;
   padding: 8px 12px 0;
-  border-bottom: 1px solid rgba(128, 128, 128, .25);
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.gnv-reading-filter {
+  position: relative;
   flex: none;
+  margin: 8px 12px 4px 0;
+}
+
+.gnv-reading-filter summary {
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(128, 128, 128, .35);
+  background: var(--material-background, Field);
+  cursor: pointer;
+}
+
+.gnv-reading-options {
+  position: absolute;
+  inset-inline-end: 0;
+  min-width: max-content;
+  margin: 4px 0 0;
+  padding: 8px 10px;
+  border: 1px solid rgba(128, 128, 128, .4);
+  border-radius: 8px;
+  background: var(--material-background, Field);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .22);
+}
+
+.gnv-reading-options label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 0;
+}
+
+.gnv-reading-options button {
+  margin-top: 6px;
 }
 
 .gnv-tab {
@@ -177,6 +225,16 @@
   height: 13px;
   opacity: 1;
   color: currentColor;
+}
+
+button.gnv-note-pill {
+  appearance: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+button.gnv-note-pill:hover {
+  background-color: color-mix(in srgb, currentColor 22%, transparent);
 }
 
 .gnv-note-pill .gnv-row-text {
@@ -457,6 +515,25 @@
   opacity: 1;
 }
 
+.gnv-annotation-color-btn {
+  top: 8px;
+  bottom: auto;
+  background-color: var(--gnv-color);
+}
+
+.gnv-annotation-color-btn[aria-expanded="true"] {
+  opacity: 1;
+}
+
+.gnv-annot:has(.gnv-annotation-color-btn) .gnv-annot-header {
+  padding-inline-end: 28px;
+}
+
+.gnv-annot > .gnv-palette {
+  top: 38px;
+  inset-inline: auto 8px;
+}
+
 .gnv-annot-text {
   color: var(--fill-primary, CanvasText);
   font-size: 1.06em;
@@ -534,6 +611,61 @@
   top: 44px;
 }
 
+#gnv-overlay.gnv-has-pinned-note {
+  --gnv-pinned-width: clamp(25%, 460px, 45%);
+}
+
+.gnv-has-pinned-note #gnv-grid-other {
+  inset-inline-end: var(--gnv-pinned-width);
+}
+
+.gnv-has-pinned-note #gnv-grid-other:not(.gnv-kanban) {
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+}
+
+.gnv-pinned-note:not([hidden]) {
+  position: absolute;
+  inset: 44px 0 0 auto;
+  inset-inline: auto 0;
+  width: var(--gnv-pinned-width);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  border-inline-start: 1px solid rgba(128, 128, 128, .25);
+}
+
+.gnv-pinned-note-divider:not([hidden]) {
+  position: absolute;
+  inset-block: 44px 0;
+  inset-inline-end: calc(var(--gnv-pinned-width) - 4px);
+  z-index: 3;
+  width: 9px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.gnv-pinned-note-divider:is(:hover, :focus-visible, :active) {
+  background: color-mix(in srgb, var(--accent-blue, #4072e5) 25%, transparent);
+}
+
+.gnv-pinned-note-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 12px;
+  font-weight: 600;
+  border-bottom: 1px solid rgba(128, 128, 128, .25);
+}
+
+.gnv-pinned-note-editor {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+
 .gnv-kanban {
   display: flex !important;
   gap: 12px;
@@ -587,6 +719,10 @@
   background-color: var(--material-background, Field);
   color: var(--fill-primary, CanvasText);
   font: inherit;
+}
+
+.gnv-paper-select option.gnv-paper-open {
+  font-weight: 700;
 }
 
 .gnv-filter-reset {
@@ -648,16 +784,19 @@
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.10);
 }
 
+.gnv-card.gnv-note {
+  border: 2px solid var(--gnv-note-border-color, rgba(128, 128, 128, 0.34));
+}
+
 .gnv-note:not(.gnv-note-standalone) {
-  border: 1px solid rgba(128, 128, 128, 0.34);
   border-radius: 12px;
 }
 
-.gnv-note:not(.gnv-note-standalone):is(:hover, .gnv-selected) {
-  border-color: var(--gnv-note-accent);
+.gnv-card.gnv-note:is(:hover, .gnv-selected) {
+  border-color: var(--gnv-note-border-color, var(--gnv-note-accent));
 }
 
-/* Standalone notes use the shared card border; their colour accents the header and weave. */
+/* Standalone notes use their colour for the header and weave too. */
 .gnv-note.gnv-note-standalone {
   --gnv-color: #8a8f96;
 }
@@ -767,6 +906,17 @@
 .gnv-note:hover .gnv-annot-eye,
 .gnv-note-eye:focus-visible {
   opacity: 1;
+}
+
+.gnv-note-pin {
+  top: 8px;
+  bottom: auto;
+}
+
+.gnv-note-pin[aria-pressed="true"] {
+  opacity: 1;
+  color: var(--accent-blue, #4072e5);
+  border-color: currentColor;
 }
 
 .gnv-drop-target {
@@ -1242,6 +1392,12 @@
   display: flex;
   justify-content: flex-end;
   align-items: flex-start;
+  gap: 6px;
+}
+
+.gnv-note-preview-dialog .gnv-preview-actions {
+  height: auto;
+  flex-wrap: wrap;
 }
 
 .gnv-preview-edit {
@@ -1258,6 +1414,42 @@
 .gnv-preview-edit:hover {
   border-color: var(--accent-blue, #4072e5);
   color: var(--accent-blue, #4072e5);
+}
+
+.gnv-note-history:not([hidden]) {
+  display: flex;
+  justify-content: flex-start;
+  flex: none;
+  gap: 4px;
+  padding: 3px 8px;
+  border-bottom: 1px solid rgba(128, 128, 128, .25);
+}
+
+.gnv-note-history button {
+  width: 26px;
+  height: 23px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--fill-primary, CanvasText);
+  font: menu;
+}
+
+.gnv-note-history button:enabled:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  cursor: pointer;
+}
+
+.gnv-note-history button:disabled {
+  opacity: .35;
+}
+
+.gnv-note-history-recent {
+  margin-inline-start: auto;
+  min-width: 0;
+  max-width: 70%;
+  font: menu;
 }
 
 /* Keep long titles clear of the button */
@@ -1285,7 +1477,7 @@
   font-size: .85em;
 }
 
-/* Colour picker of permanent notes */
+/* Note colour picker */
 .gnv-note-color-btn {
   appearance: none;
   min-width: 0;

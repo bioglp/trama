@@ -3,6 +3,8 @@ var TramaSettingsPane = (() => {
 		colors: ["Annotation colors", "Colori delle annotazioni"],
 		items: ["Item cards", "Schede Items"],
 		navigation: ["Navigation", "Navigazione"],
+		reading: ["Reading status", "Stati di lettura"],
+		readingHint: ["Separate equivalent Zotero tags with semicolons. Include # when present.", "Separa i tag equivalenti con un punto e virgola. Includi # quando presente."],
 		reset: ["Restore defaults", "Ripristina predefiniti"],
 		columns: ["Custom Kanban column order", "Ordine personalizzato delle colonne Kanban"],
 		display: ["Kanban color labels", "Etichette dei colori nel Kanban"],
@@ -38,7 +40,7 @@ var TramaSettingsPane = (() => {
 		last: ["Last used", "Ultima usata"],
 		grid: ["Grid", "Griglia"],
 		kanban: ["Kanban", "Kanban"],
-		filters: ["Remember note and annotation filters", "Ricorda i filtri di note e annotazioni"],
+		filters: ["Remember reading, note and annotation filters", "Ricorda i filtri di lettura, note e annotazioni"],
 		noteSettings: ["Notes", "Note"],
 		section: ["Preferred section heading", "Titolo della sezione preferita"],
 		length: ["Excerpt length", "Lunghezza dell’estratto"],
@@ -330,6 +332,27 @@ var TramaSettingsPane = (() => {
 				add("notes", prefs.notes, choices("grid", "kanban", "last"), "noteView");
 				add("annotations", prefs.annotations, choices("grid", "kanban", "last"), "annotationView");
 				add("filters", prefs.filters);
+			}
+			else if (section === "reading") {
+				const hint = html(doc, "div");
+				hint.textContent = tr("readingHint");
+				controls.append(hint);
+				const fields = html(doc, "div");
+				fields.className = "trama-reading-fields";
+				for (const [state, tags] of Object.entries(prefs)) {
+					const label = html(doc, "label");
+					const input = html(doc, "input");
+					input.type = "text";
+					input.value = tags.join("; ");
+					input.addEventListener("change", () => {
+						const tags = [...new Set(input.value.split(";").map(tag => tag.trim()).filter(Boolean))];
+						input.value = tags.join("; ");
+						save(state, tags);
+					});
+					label.append(TramaSettings.readingLabel(state), input);
+					fields.append(label);
+				}
+				controls.append(fields);
 			}
 			else if (section === "notes") {
 				add("length", prefs.length, choices("auto", "short", "medium", "long"));
