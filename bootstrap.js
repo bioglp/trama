@@ -107,8 +107,72 @@ const STR = {
 	},
 };
 
-// Extra styles for annotation selection/drag, injected from here so style.css is untouched.
-const DRAG_CSS = `
+// Inject the toolbar layout with the markup so an older cached stylesheet
+// cannot place the reading filter below the tabs after a plugin update.
+const WINDOW_CSS = `
+#gnv-tab-bar {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  border-bottom: 1px solid rgba(128, 128, 128, .25);
+  flex: none;
+}
+
+#gnv-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 8px 12px 0;
+  min-width: 0;
+  flex-wrap: nowrap;
+  flex: 0 1 auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 0;
+}
+
+.gnv-reading-filter {
+  position: relative;
+  flex: none;
+  margin: 8px 12px 4px 0;
+  white-space: nowrap;
+}
+
+.gnv-reading-filter summary {
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(128, 128, 128, .35);
+  background: var(--material-background, Field);
+  cursor: pointer;
+}
+
+.gnv-reading-options {
+  position: absolute;
+  inset-inline-end: 0;
+  min-width: max-content;
+  margin: 4px 0 0;
+  padding: 8px 10px;
+  border: 1px solid rgba(128, 128, 128, .4);
+  border-radius: 8px;
+  background: var(--material-background, Field);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .22);
+}
+
+.gnv-reading-options label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 0;
+}
+
+.gnv-reading-options button {
+  margin-top: 6px;
+}
+
+#gnv-tabs .gnv-tab { flex: none; white-space: nowrap; }
+
 .gnv-annot { -moz-user-select: none; user-select: none; cursor: grab; }
 .gnv-annot:active { cursor: grabbing; }
 .gnv-card.gnv-annot.gnv-selected {
@@ -4820,7 +4884,7 @@ function onMainWindowLoad({ window: win }) {
 	const filtersEl = h(doc, "div", { id: "gnv-annot-filters", class: "gnv-annot-filters gnv-grid-hidden" });
 	const otherGrid = h(doc, "div", { id: "gnv-grid-other", class: "gnv-grid gnv-grid-hidden" });
 	const selInfoEl = h(doc, "span", { class: "gnv-sel-info" });
-	const dragStyle = h(doc, "style", { id: "gnv-drag-style" }, DRAG_CSS);
+	const dragStyle = h(doc, "style", { id: "gnv-drag-style" }, WINDOW_CSS);
 	doc.documentElement.appendChild(dragStyle);
 	const pinnedNotePane = h(doc, "aside", { id: "gnv-pinned-note", class: "gnv-pinned-note", hidden: "", "aria-label": s("pinnedNote") });
 	const pinnedNoteDivider = makePinnedNoteDivider(win, pinnedNotePane);
