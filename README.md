@@ -9,7 +9,7 @@ Trama adds a visual workspace to Zotero for browsing papers, notes, and annotati
 ## Screenshots
 
 Galley view
-![GalleyView](docs/images/galleryView.png)
+![GalleryView](docs/images/galleryView.png)
 
 Notes
 ![Notes](docs/images/notes.png)
