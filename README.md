@@ -1,10 +1,12 @@
 # Trama for Zotero
 
-Trama adds a visual workspace to Zotero for browsing papers, notes, and annotations.
+Trama is a visual workspace for Zotero that helps you turn what you highlight into research notes that connect ideas across papers.
 
-- Browse papers as cards with PDF previews, tags, and reading status.
-- Browse notes and annotations in dedicated views. Filter annotations by color and organize them in a Kanban board.
-- Assign your own labels to Zotero's annotation colors in Trama and the Zotero reader. Import and export those labels from Trama's settings.
+Start with a question, a method, or an emerging idea. Find relevant annotations across your library, group them by color in a Kanban board, and drag a selection into a standalone note. The annotations retain their Zotero references, so you can trace them back to their sources. Keep a note pinned as you browse, and link it to other notes as connections emerge. Trama adds those links to Zotero’s Related section for navigation in both directions.
+
+- Browse your library visually. View papers as cards with PDF previews, tags, and reading status.
+- Find and compare evidence. Search notes and annotations by text or source paper title. Filter annotations by color and organize them in a Kanban board.
+- Build notes across papers. Bring multiple annotations into a single standalone note, see which ones you’ve already added, and link related notes as your thinking develops.
 
 ## Screenshots
 
