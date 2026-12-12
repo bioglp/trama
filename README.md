@@ -6,6 +6,20 @@ Trama adds a visual workspace to Zotero for browsing papers, notes, and annotati
 - Browse notes and annotations in dedicated views. Filter annotations by color and organize them in a Kanban board.
 - Assign your own labels to Zotero's annotation colors in Trama and the Zotero reader. Import and export those labels from Trama's settings.
 
+## Screenshots
+
+Galley view
+![GalleyView](docs/images/galleryView.png)
+
+Notes
+![Notes](docs/images/notes.png)
+
+Annotations
+![Annotations](docs/images/annotations.png)
+
+Extraction
+![Extract notes](docs/images/extractNotes.png)
+
 ## Installation
 
 Trama currently targets Zotero 10.0.x.
