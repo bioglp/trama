@@ -15,7 +15,7 @@ var TramaSettings = (() => {
 		reading: {
 			toRead: ["#toRead", "#to-read"], unread: ["#unread"], reading: ["#reading"], read: ["#read"],
 		},
-		notes: { section: "", length: "auto", sources: true },
+		notes: { length: "auto", sources: true, previewTextSize: "100" },
 		quickTags: {
 			rating: true,
 			buttons: [
@@ -34,6 +34,8 @@ var TramaSettings = (() => {
 		unassigned: ["No reading status", "Senza stato di lettura"],
 	};
 	const readingLabel = state => readingStates[state][italian() ? 1 : 0];
+	const previewTextSizes = ["80", "90", "100", "115", "130", "150"];
+
 
 	function readJSON(name, fallback) {
 		try {
@@ -55,7 +57,13 @@ var TramaSettings = (() => {
 					? stored.reading[state].filter(tag => typeof tag === "string" && tag.trim()).map(tag => tag.trim())
 					: tags,
 			])),
-			notes: { ...defaults.notes, ...stored.notes },
+			notes: {
+				...defaults.notes,
+				length: stored.notes?.length ?? defaults.notes.length,
+				sources: stored.notes?.sources ?? defaults.notes.sources,
+				previewTextSize: previewTextSizes.includes(stored.notes?.previewTextSize)
+					? stored.notes.previewTextSize : defaults.notes.previewTextSize,
+			},
 			quickTags: { ...defaults.quickTags, ...stored.quickTags },
 			copy: { ...defaults.copy, ...stored.copy },
 		};
@@ -118,6 +126,6 @@ var TramaSettings = (() => {
 	}
 
 	return { key, prefix, tabs, defaults, italian, originalLabel, readJSON, read, update, baseColors,
-		readingStates, readingLabel,
+		readingStates, readingLabel, previewTextSizes,
 		exportColorLabels, parseColorLabels, importColorLabels, orderedColors, initialTab, initialView };
 })();

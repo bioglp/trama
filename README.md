@@ -4,7 +4,7 @@ Trama adds a visual workspace to Zotero for browsing papers, notes, and annotati
 
 - Browse papers as cards with PDF previews, tags, and reading status.
 - Browse notes and annotations in dedicated views. Filter annotations by color and organize them in a Kanban board.
-- Assign your own labels to Zotero's annotation colors. Import and export those labels from Trama's settings.
+- Assign your own labels to Zotero's annotation colors in Trama and the Zotero reader. Import and export those labels from Trama's settings.
 
 ## Installation
 
@@ -16,13 +16,15 @@ Trama currently targets Zotero 10.0.x.
 
 ## Build from source
 
-Run `python3 scripts/build.py` from the repository root. The script uses Python's standard library and writes the installable XPI and a candidate update manifest to `dist/`.
+Run `python3 scripts/build.py` from the source directory. The script uses Python 3.9 or later and writes the XPI and candidate `update.json` outside the source tree. With the local `03.source` layout, the destination is `../04.xpi/dist/`. For a GitHub checkout it is `../trama-distribution/`. Use `--output /path/to/distribution` to choose another directory outside the source tree.
+
+To migrate an existing `03.source/dist`, move the whole directory to `04.xpi/dist` before the first build, provided the destination does not already exist. This also moves any release checkout in that directory with its Git history.
 
 ## Publish a release
 
 1. Set the release version in `manifest.json`, build the XPI, and test it in Zotero.
-2. Tag the release commit as `v<version>` and attach the XPI from `dist/` to the corresponding GitHub Release.
-3. Verify that the XPI is publicly downloadable. Then copy the new entry from `dist/update.json` into the repository's `update.json` on `main`. Keep earlier entries if they are still needed by Zotero versions with a different compatibility range.
+2. In the public release checkout, tag the source release commit as `v<version>` and attach the XPI from the distribution directory to the corresponding GitHub Release.
+3. Verify that the XPI is publicly downloadable. In the public release checkout, copy the candidate entry into the root `update.json` on `main` and commit that update separately. Keep earlier entries if they are still needed by Zotero versions with a different compatibility range.
 4. Verify the update from an older installed build configured to use the published update URL.
 
 ## License

@@ -42,8 +42,8 @@ var TramaSettingsPane = (() => {
 		kanban: ["Kanban", "Kanban"],
 		filters: ["Remember reading, note and annotation filters", "Ricorda i filtri di lettura, note e annotazioni"],
 		noteSettings: ["Notes", "Note"],
-		section: ["Preferred section heading", "Titolo della sezione preferita"],
 		length: ["Excerpt length", "Lunghezza dell’estratto"],
+		previewTextSize: ["Preview text size (notes and annotations)", "Dimensione del testo nelle anteprime di note e annotazioni"],
 		auto: ["Automatic", "Automatica"],
 		short: ["Short", "Breve"],
 		medium: ["Medium", "Media"],
@@ -356,17 +356,8 @@ var TramaSettingsPane = (() => {
 			}
 			else if (section === "notes") {
 				add("length", prefs.length, choices("auto", "short", "medium", "long"));
-				const label = html(doc, "label");
-				label.className = "trama-setting";
-				const input = html(doc, "input");
-				input.type = "text";
-				input.value = prefs.section;
-				input.addEventListener("change", () => {
-					input.value = input.value.trim();
-					save("section", input.value);
-				});
-				label.append(tr("section"), input);
-				controls.append(label);
+				add("previewTextSize", prefs.previewTextSize,
+					TramaSettings.previewTextSizes.map(size => [size, `${size}%`]));
 				add("sources", prefs.sources);
 			}
 			else if (section === "quickTags") {

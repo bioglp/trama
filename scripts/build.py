@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build a Trama XPI and its candidate Zotero update manifest."""
 
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -25,13 +26,20 @@ RELEASES_URL = "https://github.com/bioglp/trama/releases/download"
 
 
 def main():
+    distribution = "04.xpi/dist" if ROOT.name == "03.source" else "trama-distribution"
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=ROOT.parent / distribution,
+                        help="Directory for the XPI and candidate update manifest (default: %(default)s)")
+    output = parser.parse_args().output.resolve()
+    if output.is_relative_to(ROOT):
+        parser.error("--output must be outside the source directory")
+
     files = {name: (ROOT / name).read_bytes() for name in PACKAGE_FILES}
     manifest = json.loads(files["manifest.json"])
     zotero = manifest["applications"]["zotero"]
     version = manifest["version"]
     package_name = f"trama-{version}.xpi"
-    output = ROOT / "dist"
-    output.mkdir(exist_ok=True)
+    output.mkdir(parents=True, exist_ok=True)
 
     with TemporaryDirectory(dir=output) as temp_dir:
         package = Path(temp_dir) / package_name

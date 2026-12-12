@@ -58,6 +58,9 @@ const STR = {
 		dropDone: "PDF added.",
 		dropFail: "Import failed. See the debug log.",
 		noteDropFailed: "Could not insert the dragged content into the note.",
+		linkNote: "Link a standalone note", linkNoteEmpty: "No matching notes",
+		linkNoteLoading: "Loading notes…",
+		linkNoteRelationFailed: "The link was inserted, but the notes could not be added to Related.",
 	},
 
 	it: {
@@ -104,6 +107,9 @@ const STR = {
 		dropDone: "PDF aggiunto.",
 		dropFail: "Importazione non riuscita. Vedi il registro di debug.",
 		noteDropFailed: "Impossibile inserire nella nota il contenuto trascinato.",
+		linkNote: "Collega una nota standalone", linkNoteEmpty: "Nessuna nota corrispondente",
+		linkNoteLoading: "Caricamento delle note…",
+		linkNoteRelationFailed: "Il link è stato inserito, ma non è stato possibile aggiungere le note a Related.",
 	},
 };
 
@@ -181,7 +187,7 @@ const WINDOW_CSS = `
   outline-offset: 2px;
 }
 .gnv-annot.gnv-dragging { opacity: .45; }
-.gnv-sel-info { margin-inline-start: auto; align-self: center; white-space: nowrap; font-size: .9em; color: var(--fill-secondary, GrayText); }
+.gnv-sel-info { align-self: center; white-space: nowrap; font-size: .9em; color: var(--fill-secondary, GrayText); }
 .gnv-sel-info:empty { display: none; }
 .gnv-drag-ghost { position: fixed; left: -1000px; top: 0; padding: 6px 12px; border-radius: 6px; background: var(--accent-blue, #4072e5); color: #fff; font: menu; font-weight: 600; }
 `;
@@ -205,6 +211,17 @@ function h(doc, tag, props = {}, ...kids) {
 		el.append(kid.nodeType ? kid : doc.createTextNode(String(kid)));
 	}
 	return el;
+}
+
+// Bibliographic titles can contain Zotero's inline italic markup.
+function previewTitle(doc, title) {
+	return title.split(/<(i|em)>([^<>]*)<\/\1>/gi)
+		.flatMap((part, index) => index % 3 === 1 ? [] : index % 3 === 2 ? [h(doc, "em", {}, part)] : [part]);
+}
+
+function paperTitleMatches(paper, query) {
+	const title = paper?.getDisplayTitle();
+	return Boolean(title && cleanInlineText(title.replace(/<\/?(?:i|em)>/gi, "")).toLowerCase().includes(query));
 }
 
 function hashHue(str) {
@@ -1295,19 +1312,6 @@ const NOTE_EXCERPT_LENGTHS = {
 	long: { characters: 1000, lines: 12 },
 };
 
-function noteCardExcerpt(blocks, fallback, settings) {
-	const normalize = value => cleanInlineText(value).replace(/[:：]$/, "").trim().toLowerCase();
-	const preferred = normalize(settings.section);
-	if (preferred) {
-		const index = blocks.findIndex(block => headingLevel(block) && normalize(block.textContent) === preferred);
-		if (index !== -1) {
-			const text = nodesToPlainText(collectSummaryNodes(blocks.slice(index + 1), headingLevel(blocks[index])));
-			if (HAS_CONTENT_RE.test(text)) return { text, preferred: true };
-		}
-	}
-	return { text: fallback, preferred: false };
-}
-
 function renderSummaryStructure(doc, nodes) {
 	const buildList = (listNode, depth = 0) => {
 		const isOl = listNode.type === "ol";
@@ -2120,6 +2124,26 @@ async function showInItemPane(win, item) {
 	if (st?.active) syncSelection(win, st);
 }
 
+async function showNoteInCurrentView(win, st, note) {
+	const pane = win.ZoteroPane;
+	const itemPane = pane.itemPane;
+	const editor = win.document.getElementById("zotero-note-editor");
+	if (!itemPane || !editor || note.deleted) return false;
+	if (itemPane.collapsed) {
+		itemPane.collapsed = false;
+		pane.updateLayoutConstraints?.();
+	}
+	// Select visible notes without clearing filters. For notes outside the
+	// current results, use Zotero's own editor without changing the item list.
+	await pane.itemsView.selectItems([note.id], true);
+	if (!st.active || win.Zotero_Tabs.selectedID !== "zotero-pane") return false;
+	if (itemPane.mode !== "note" || editor.item?.id !== note.id) {
+		itemPane.renderNoteEditor(note);
+	}
+	recordPaneNote(win, st, note);
+	return itemPane.mode === "note" && editor.item?.id === note.id;
+}
+
 function noteHistoryTarget(history, direction) {
 	for (let index = history.index + direction; index >= 0 && index < history.ids.length; index += direction) {
 		const item = Zotero.Items.get(history.ids[index]);
@@ -2138,9 +2162,7 @@ function installNoteHistory(win, st) {
 		history.navigating = true;
 		updateNoteHistoryControls(history);
 		try {
-			await showInItemPane(win, target.item);
-			const [selected] = win.ZoteroPane.getSelectedItems();
-			if (selected?.id === target.item.id) history.index = target.index;
+			if (await showNoteInCurrentView(win, st, target.item)) history.index = target.index;
 		}
 		finally {
 			history.navigating = false;
@@ -2386,11 +2408,27 @@ function buildNoteExtraction(doc, pdf) {
 	return result;
 }
 
-function writeInitialExtraction(doc, root, block, paper) {
+function ensureExtractionHeading(doc, root, paper) {
 	const heading = [paper.firstCreator, itemYear(paper)].filter(Boolean).join(" · ");
 	const title = paper.getDisplayTitle();
-	root.replaceChildren(h(doc, "h1", {}, heading || title));
-	if (heading) root.append(h(doc, "p", {}, h(doc, "em", {}, title)));
+	const first = root.firstElementChild;
+	const headingNode = h(doc, "h1", {}, heading || title);
+	const titleNode = h(doc, "p", {}, h(doc, "em", {}, title));
+	if (first?.textContent.trim() === (heading || title)) {
+		if (heading && first.nextElementSibling?.textContent.trim() !== title) first.after(titleNode);
+	}
+	else if (heading && first?.textContent.trim() === title) {
+		root.prepend(headingNode);
+	}
+	else {
+		root.prepend(headingNode);
+		if (heading) headingNode.after(titleNode);
+	}
+}
+
+function writeInitialExtraction(doc, root, block, paper) {
+	root.replaceChildren();
+	ensureExtractionHeading(doc, root, paper);
 	root.append(block, h(doc, "h2", {}, s("summaryLabel")), h(doc, "p"));
 }
 
@@ -2480,11 +2518,15 @@ async function writeReaderExtraction(win, refresh, { automatic = false, targetEd
 		if (refresh) {
 			root.insertBefore(block, parsed.blocks[0]);
 			for (const node of parsed.blocks) node.remove();
+			ensureExtractionHeading(doc, root, parent);
 		}
 		else {
 			const empty = !root.textContent.trim() && !root.querySelector("img, table, hr");
 			if (empty) writeInitialExtraction(doc, root, block, parent);
-			else root.append(block);
+			else {
+				ensureExtractionHeading(doc, root, parent);
+				root.append(block);
+			}
 		}
 		const changed = note.setNote(doc.body.innerHTML);
 		if (!parsed.key) note.addTag(EXTRACTION_TAG + pdf.key, 1);
@@ -2617,6 +2659,202 @@ async function copyDroppedNoteImages(list, source, target) {
 			image.setAttribute("data-attachment-key", copies.get(key).key);
 		}
 	});
+}
+
+function normalizeNoteTitle(text) {
+	return text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase().trim();
+}
+
+function findNoteLinkMatches(notes, query) {
+	const prefix = normalizeNoteTitle(query);
+	if (!prefix) return notes;
+	const terms = prefix.split(/\s+/);
+	return notes.filter(note => terms.every(term => note.searchTitle.includes(term)))
+		.sort((a, b) => Number(b.searchTitle.startsWith(prefix)) - Number(a.searchTitle.startsWith(prefix))
+			|| a.title.localeCompare(b.title));
+}
+
+async function loadNoteLinkChoices(source) {
+	const search = new Zotero.Search();
+	search.libraryID = source.libraryID;
+	search.addCondition("itemType", "is", "note");
+	search.addCondition("noChildren", "true");
+	const ids = await search.search();
+	const items = await Zotero.Items.getAsync(ids);
+	return items.filter(item => item.id !== source.id && item.isNote() && !item.parentID && !item.deleted)
+		.sort((a, b) => (b.dateModified || "").localeCompare(a.dateModified || "") || b.id - a.id)
+		.map(item => {
+			const title = item.getNoteTitle().replace(/\s+/g, " ").trim() || s("untitled");
+			return { item, title, searchTitle: normalizeNoteTitle(title) };
+		});
+}
+
+async function relateLinkedNotes(source, destination) {
+	if (!source.id || source.id === destination.id || source.libraryID !== destination.libraryID) return;
+	await Zotero.DB.executeTransaction(async () => {
+		if (source.deleted || destination.deleted || !source.isEditable() || !destination.isEditable()) {
+			throw new Error("Cannot relate notes that are deleted or read-only");
+		}
+		const options = { skipDateModifiedUpdate: true };
+		if (source.addRelatedItem(destination)) await source.save(options);
+		if (destination.addRelatedItem(source)) await destination.save(options);
+	});
+}
+
+function installNoteLinkMenu(win, editor, doc, isCurrent) {
+	let session, popup, timer;
+	const frame = () => editor.getCurrentInstance()?._iframeWindow?.wrappedJSObject;
+	const view = () => frame()?._currentEditorInstance?._getHistoryView();
+	const allowed = () => G?.windows.get(win)?.active && isCurrent(editor) && editor.mode === "edit";
+	const close = () => {
+		win.clearTimeout(timer);
+		session = null;
+		popup?.remove();
+		popup = null;
+	};
+	const range = () => {
+		if (!session || !allowed() || editor.item !== session.note || view() !== session.view) return null;
+		const { selection, doc: content } = session.view.state;
+		if (!selection.empty || selection.from <= session.start
+			|| selection.$from.start() !== session.blockStart) return null;
+		const text = content.textBetween(session.start, selection.from, "", "\ufffc");
+		if (!/^\/[^/\ufffc]{0,120}$/.test(text)) return null;
+		return { from: session.start, to: selection.from, query: text.slice(1) };
+	};
+	const choose = choice => {
+		const selection = range();
+		const item = Zotero.Items.get(choice.item.id);
+		if (!selection || !item?.isNote() || item.parentID || item.deleted || item.libraryID !== session.note.libraryID) {
+			close();
+			return;
+		}
+		const { view: target, note: source } = session;
+		const library = item.libraryID === Zotero.Libraries.userLibraryID
+			? "library" : `groups/${Zotero.Groups.getGroupIDFromLibraryID(item.libraryID)}`;
+		const mark = target.state.schema.marks.link.create(Components.utils.cloneInto({
+			href: `zotero://select/${library}/items/${item.key}`,
+		}, frame()));
+		close();
+		target.dispatch(target.state.tr.setMeta("closeHistory$", true)
+			.insertText(choice.title, selection.from, selection.to)
+			.addMark(selection.from, selection.from + choice.title.length, mark)
+			.removeStoredMark(mark.type).scrollIntoView());
+		target.focus();
+		relateLinkedNotes(source, item).catch(error => {
+			Zotero.logError(error);
+			showMessage(s("linkNote"), s("linkNoteRelationFailed"));
+		});
+	};
+	const paint = () => {
+		const selection = range();
+		if (!selection) return close();
+		const matches = findNoteLinkMatches(session.notes || [], selection.query);
+		if (selection.query !== session.query) session.index = 0;
+		session.query = selection.query;
+		session.choices = matches.slice(0, 8);
+		if (!popup) {
+			popup = h(doc, "div", {
+				role: "listbox", "aria-label": s("linkNote"),
+				style: "position:fixed; z-index:10000; box-sizing:border-box; width:min(340px, calc(100vw - 16px)); max-height:45vh; overflow:auto; padding:4px; background:Field; color:FieldText; border:1px solid GrayText; border-radius:6px; box-shadow:0 3px 12px #0003",
+				onmousedown: event => event.preventDefault(),
+			});
+			doc.body.append(popup);
+		}
+		const rows = session.choices.map((choice, index) => h(doc, "button", {
+			type: "button", tabindex: "-1", role: "option", title: choice.title,
+			"aria-selected": index === session.index,
+			style: "display:block; width:100%; text-align:start; font:inherit; border:0; border-radius:3px; padding:5px 8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer;"
+				+ (index === session.index ? "background:Highlight; color:HighlightText" : "background:transparent; color:inherit"),
+			onclick: () => choose(choice),
+		}, choice.title));
+		if (!rows.length || matches.length > rows.length) rows.push(h(doc, "div", {
+			role: "status", style: "padding:4px 8px; color:GrayText",
+		}, !session.notes ? s("linkNoteLoading") : matches.length ? `${session.choices.length} / ${matches.length}` : s("linkNoteEmpty")));
+		popup.replaceChildren(...rows);
+		const caret = session.view.coordsAtPos(session.start);
+		const viewport = doc.documentElement;
+		popup.style.left = `${Math.max(8, Math.min(caret.left, viewport.clientWidth - popup.offsetWidth - 8))}px`;
+		popup.style.top = `${caret.bottom + popup.offsetHeight + 4 <= viewport.clientHeight
+			? caret.bottom + 4 : Math.max(4, caret.top - popup.offsetHeight - 4)}px`;
+	};
+	const refreshSoon = () => {
+		win.clearTimeout(timer);
+		if (session) timer = win.setTimeout(paint, 0);
+	};
+	const keydown = event => {
+		if (event.isComposing || event.defaultPrevented) return;
+		if (session && event.key === "Escape") {
+			event.preventDefault();
+			event.stopPropagation();
+			close();
+			return;
+		}
+		if (popup && session.choices.length && ["ArrowUp", "ArrowDown", "Enter"].includes(event.key)) {
+			event.preventDefault();
+			event.stopPropagation();
+			if (event.key === "Enter") choose(session.choices[session.index]);
+			else {
+				const count = session.choices.length;
+				session.index = (session.index + (event.key === "ArrowDown" ? 1 : -1) + count) % count;
+				paint();
+				popup?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
+			}
+			return;
+		}
+		if (event.key === "Enter" || event.key === "Tab") close();
+		if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey || !allowed()
+			|| !event.target.closest?.(".ProseMirror")) return;
+		const target = view();
+		const selection = target?.state.selection;
+		if (!selection?.empty || selection.$from.parent.type.spec.code) return;
+		const start = selection.$from.start();
+		if (selection.from !== start && !/\s/.test(target.state.doc.textBetween(selection.from - 1, selection.from, "", "\ufffc"))) return;
+		close();
+		const opened = session = { note: editor.item, view: target, start: selection.from, blockStart: start, index: 0 };
+		refreshSoon();
+		loadNoteLinkChoices(opened.note).then(notes => {
+			if (session !== opened) return;
+			opened.notes = notes;
+			refreshSoon();
+		}).catch(error => {
+			Zotero.logError(error);
+			if (session === opened) close();
+		});
+	};
+	const onPointer = event => {
+		if (popup && !popup.contains(event.target)) close();
+	};
+	// Both the hyperlink popup and keyboard activation send this editor message.
+	// Handle it before Zotero's openURL listener invokes zotero://select.
+	const editorWindow = doc.defaultView;
+	const openNoteLink = event => {
+		const st = G?.windows.get(win);
+		if (!st?.active || win.Zotero_Tabs.selectedID !== "zotero-pane" || !isCurrent(editor)
+			|| event.source !== editorWindow || event.data?.instanceID !== editor.getCurrentInstance()?.instanceID
+			|| event.data?.message?.action !== "openURL") return;
+		const url = event.data.message.url;
+		const match = typeof url === "string" && /^zotero:\/\/select\/(library|groups\/(\d+))\/items\/([A-Z0-9]{8})$/.exec(url);
+		if (!match) return;
+		const libraryID = match[2] ? Zotero.Groups.get(Number(match[2]))?.libraryID : Zotero.Libraries.userLibraryID;
+		if (!libraryID || editor.item?.libraryID !== libraryID) return;
+		const note = Zotero.Items.getByLibraryAndKey(libraryID, match[3]);
+		if (!note?.isNote() || note.parentID || note.deleted) return;
+		event.stopImmediatePropagation();
+		const source = editor.item;
+		st.noteSelection = st.noteSelection.then(() => {
+			if (!st.active || win.Zotero_Tabs.selectedID !== "zotero-pane") return;
+			recordPaneNote(win, st, source);
+			return showNoteInCurrentView(win, st, note);
+		}).catch(error => Zotero.logError(error));
+	};
+	const listeners = { keydown, input: refreshSoon, selectionchange: refreshSoon, mousedown: onPointer, focusout: close };
+	editorWindow.addEventListener("message", openNoteLink, true);
+	for (const [type, handle] of Object.entries(listeners)) doc.addEventListener(type, handle, true);
+	return () => {
+		close();
+		editorWindow.removeEventListener("message", openNoteLink, true);
+		for (const [type, handle] of Object.entries(listeners)) doc.removeEventListener(type, handle, true);
+	};
 }
 
 function installReaderExtraction(win) {
@@ -2774,6 +3012,7 @@ function installReaderExtraction(win) {
 		entry.observer.disconnect();
 		if (!Components.utils.isDeadWrapper(entry.doc)) {
 			entry.removeBulletDrops();
+			entry.removeNoteLinkMenu();
 			entry.markerStyles?.remove();
 			for (const node of entry.doc.querySelectorAll(".gnv-extraction-option")) node.remove();
 		}
@@ -2796,7 +3035,12 @@ function installReaderExtraction(win) {
 			if (!watchedEditors.has(editor)) {
 				// Reader tabs keep separate note editors. Each menu must follow
 				// its own document even while another reader tab is active.
-				const entry = { doc, markerStyles: null, removeBulletDrops: listenForBulletDrops(editor, doc) };
+				const entry = {
+					doc, markerStyles: null,
+					removeBulletDrops: listenForBulletDrops(editor, doc),
+					removeNoteLinkMenu: installNoteLinkMenu(win, editor, doc,
+						noteEditor => activeEditor() === noteEditor || libraryEditors({ forMarkerStyling: true }).includes(noteEditor)),
+				};
 				entry.observer = new win.MutationObserver(() => {
 					if (editorDocument(editor) !== doc) return;
 					populate(editor, doc);
@@ -2867,6 +3111,7 @@ function noteAnnotationReferences(Parser, noteHtml) {
 async function getNoteSources(win, noteHtml, stale) {
 	const { references } = noteAnnotationReferences(win.DOMParser, noteHtml);
 	const papers = new Set();
+	const sourcePapers = new Set();
 	const colors = new Map();
 	let missing = 0;
 	for (const data of references.values()) {
@@ -2886,11 +3131,13 @@ async function getNoteSources(win, noteHtml, stale) {
 
 		const color = (ann?.annotationColor || data.color || "").toLowerCase();
 		if (color) colors.set(color, (colors.get(color) || 0) + 1);
+		if (att?.parentItem?.isRegularItem()) sourcePapers.add(att.parentItem);
 		papers.add(att ? att.parentID || att.id : data.citationItem?.uris?.[0] || data.attachmentURI);
 	}
 	return {
 		count: references.size,
 		papers: papers.size,
+		sourcePapers,
 		// Pairs [colour, number of annotations], most frequent first.
 		colors: [...colors].sort((a, b) => b[1] - a[1]),
 		missing,
@@ -3157,7 +3404,8 @@ function renderNoteFilters(win, st, notes) {
 			(value) => { st.noteColor = value; })
 		: null;
 
-	st.filtersEl.replaceChildren(...[viewSelect, scopeSelect, colorSelect].filter(Boolean));
+	renderFilterSearch(st, "notes", [viewSelect, scopeSelect, colorSelect],
+		() => renderNoteResults(win, st, notes));
 }
 
 function renderNotesKanban(win, st, data) {
@@ -3232,13 +3480,37 @@ function renderNotesKanban(win, st, data) {
 	}
 }
 
-function filterNotes(notes, st) {
+function filterNotes(win, notes, st) {
+	const query = cleanInlineText(st.textQueries.notes).toLowerCase();
 	return notes.filter(({ note, parent, sources }) => {
-		if (st.noteScope === "literature") return Boolean(parent);
-		if (st.noteScope !== "permanent") return true;
-		if (parent) return false;
-		return !st.noteColor || (getNoteColor(note, sources) || "none") === st.noteColor;
+		if (st.noteScope === "literature" && !parent) return false;
+		if (st.noteScope === "permanent" && (parent
+			|| (st.noteColor && (getNoteColor(note, sources) || "none") !== st.noteColor))) return false;
+		if (!query || cleanInlineText(note.getNoteTitle()).toLowerCase().includes(query)
+			|| paperTitleMatches(parent, query)) return true;
+		for (const paper of sources?.sourcePapers || []) {
+			if (paperTitleMatches(paper, query)) return true;
+		}
+
+		const html = note.getNote();
+		let cached = st.noteSearchText.get(note);
+		if (!cached || cached.html !== html) {
+			const doc = new win.DOMParser().parseFromString(html || "", "text/html");
+			for (const block of doc.body.querySelectorAll("br, p, div, li, h1, h2, h3, h4, h5, h6, td, blockquote")) {
+				block.after(" ");
+			}
+			const text = cleanInlineText(doc.body.textContent.replaceAll("\u2060", "")).toLowerCase();
+			cached = { html, text };
+			st.noteSearchText.set(note, cached);
+		}
+		return cached.text.includes(query);
 	});
+}
+
+function renderNoteResults(win, st, notes) {
+	const filtered = filterNotes(win, notes, st);
+	if (st.noteViewMode === "kanban") renderNotesKanban(win, st, filtered);
+	else renderOther(win, st, filtered, noteCard, "notes");
 }
 
 function noteCard(win, { note, parent, sources, inItems = false }) {
@@ -3255,12 +3527,10 @@ function noteCard(win, { note, parent, sources, inItems = false }) {
 	const { text: displayText, nodes: summaryNodes, hasSummary } = extractNoteSummary(
 		blocks, title, parentTitle, inItems ? Infinity : length ? length.characters + 1 : undefined
 	);
-	const excerpt = noteCardExcerpt(blocks, displayText, prefs);
-	let cardText = excerpt.text;
+	let cardText = displayText;
 	if (length && cardText.length > length.characters) {
 		cardText = cardText.slice(0, length.characters).trimEnd() + "…";
 	}
-	const showSummary = hasSummary && !excerpt.preferred;
 	const ratingBar = inItems && G.settings.quickTags.rating && quickRatingBar(win, note);
 	const tags = (!inItems || G.settings.items.tags) && tagChips(doc, note, Boolean(ratingBar), inItems);
 
@@ -3274,9 +3544,9 @@ function noteCard(win, { note, parent, sources, inItems = false }) {
 			h(doc, "span", { class: "gnv-note-paper", title: parentTitle }, parentTitle)),
 		h(doc, "div", { class: "gnv-body gnv-note-body" },
 			h(doc, "div", { class: "gnv-title gnv-note-title", title }, title),
-			showSummary && h(doc, "span", { class: "gnv-note-summary-badge" }, s("summaryLabel")),
+			hasSummary && h(doc, "span", { class: "gnv-note-summary-badge" }, s("summaryLabel")),
 			cardText && h(doc, "div", {
-				class: "gnv-snippet gnv-note-snippet" + (showSummary ? " gnv-note-summary-text" : ""),
+				class: "gnv-snippet gnv-note-snippet" + (hasSummary ? " gnv-note-summary-text" : ""),
 				style: length ? `-webkit-line-clamp:${length.lines}` : null,
 			}, cardText),
 			tags),
@@ -3587,8 +3857,8 @@ function openNoteQuickLook(win, st, data) {
 		h(doc, "div", { class: "gnv-preview-dialog gnv-note-preview-dialog" },
 			actions,
 			h(doc, "div", { class: "gnv-preview-label" }, hasSummary ? s("summaryLabel") : s("notes")),
-			h(doc, "div", { class: "gnv-preview-paper" }, title),
-			metaLine && h(doc, "div", { class: "gnv-preview-author" }, metaLine),
+			h(doc, "div", { class: "gnv-preview-paper" }, previewTitle(doc, title)),
+			metaLine && h(doc, "div", { class: "gnv-preview-author" }, previewTitle(doc, metaLine)),
 			hasSummary && h(doc, "div", { class: "gnv-preview-summary-box" }, summaryContent),
 			showSeparateFullNote && h(doc, "div", { class: "gnv-preview-section" },
 				h(doc, "div", { class: "gnv-preview-section-title" }, s("fullNoteLabel")),
@@ -3642,6 +3912,38 @@ async function openAnnotation(att, ann) {
 
 function annotationCards(st) {
 	return [...st.otherGrid.querySelectorAll(".gnv-annot")].filter(c => c._gnv);
+}
+
+function annotationReferenceID(libraryID, attachmentKey, annotationKey) {
+	return `${libraryID}:${attachmentKey}:${annotationKey}`;
+}
+
+function syncOpenNoteAnnotations(win, st) {
+	const pane = win.ZoteroPane.itemPane;
+	const note = !pane?.collapsed && pane?.mode === "note"
+		? win.document.getElementById("zotero-note-editor")?.item : null;
+	const html = note?.isNote() && !note.deleted ? note.getNote() : "";
+	if (st.openNoteAnnotationsHTML === html) return;
+	st.openNoteAnnotationsHTML = html;
+	st.openNoteAnnotations.clear();
+	if (html) {
+		const { references } = noteAnnotationReferences(win.DOMParser, html);
+		for (const { attachmentURI, annotationKey } of references.values()) {
+			if (!attachmentURI) continue;
+			try {
+				const attachment = Zotero.URI.getURIItemLibraryKey(attachmentURI);
+				if (attachment) {
+					st.openNoteAnnotations.add(annotationReferenceID(attachment.libraryID, attachment.key, annotationKey));
+				}
+			}
+			catch (error) {
+				Zotero.debug("[Trama] Could not resolve note annotation reference: " + error);
+			}
+		}
+	}
+	for (const card of annotationCards(st)) {
+		card._gnv.noteCorner.hidden = !st.openNoteAnnotations.has(card._gnv.referenceID);
+	}
 }
 
 function syncAnnotationSelection(st) {
@@ -3827,7 +4129,12 @@ function annotationCard(win, { ann, att, parent }) {
 		card.append(colorButton);
 	}
 
-	card._gnv = { ann, att, parent };
+	const referenceID = annotationReferenceID(att?.libraryID, att?.key, ann.key);
+	const label = TramaSettings.italian() ? "Già presente nella nota aperta" : "Already in the open note";
+	const noteCorner = h(doc, "span", { class: "gnv-note-corner", title: label, role: "img", "aria-label": label });
+	noteCorner.hidden = !st.openNoteAnnotations.has(referenceID);
+	card.append(noteCorner);
+	card._gnv = { ann, att, parent, referenceID, noteCorner };
 	bindCardPreview(win, st, card, "annotations",
 		() => openAnnotationQuickLook(win, st, card),
 		() => showAnnotationSource(win, st, parent),
@@ -3895,7 +4202,7 @@ function openAnnotationQuickLook(win, st, card = st.currentAnnCard) {
 	st.previewOverlay.replaceChildren(
 		h(doc, "div", { class: "gnv-preview-dialog" },
 			h(doc, "div", { class: "gnv-preview-label" }, s("annotations")),
-			h(doc, "div", { class: "gnv-preview-paper" }, title),
+			h(doc, "div", { class: "gnv-preview-paper" }, previewTitle(doc, title)),
 			authorLine && h(doc, "div", { class: "gnv-preview-author" }, authorLine),
 			text && h(doc, "div", { class: "gnv-preview-text" }, text),
 			comment && h(doc, "div", {
@@ -3927,6 +4234,55 @@ function annotationColorLabel(_win, hex) {
 	const color = (hex || "").toLowerCase();
 	return G?.settings.colors.labels[color] || TramaSettings.originalLabel(color)
 		|| (TramaSettings.italian() ? "Senza colore" : "No color");
+}
+
+// The Zotero reader exposes hooks for observing its UI, while its existing
+// color choices belong to Zotero. Update their labels without replacing them.
+const READER_COLOR_CHOICES = ".context-menu button.row.basic, .selection-popup button.color-button";
+const READER_COLOR_EVENTS = ["renderToolbar", "renderTextSelectionPopup", "createColorContextMenu", "createAnnotationContextMenu"];
+
+function watchReaderColorLabels({ reader, doc = reader?._iframeWindow?.document }) {
+	if (!G || !doc?.defaultView || !doc.body || G.readerColorLabels.has(doc)) return;
+	const state = G;
+	const originals = new WeakMap();
+	const refresh = (labels = state.settings.colors.labels) => {
+		for (const button of doc.querySelectorAll(READER_COLOR_CHOICES)) {
+			const color = button.querySelector("svg path[fill]")?.getAttribute("fill")?.toLowerCase();
+			const label = typeof labels[color] === "string" ? labels[color].trim() : "";
+			const text = button.matches(".context-menu button")
+				? [...button.childNodes].find(node => node.nodeType === 3 && node.data.trim()) : null;
+			const target = text || button;
+			const current = text ? text.data : button.getAttribute("title");
+			if (!current) continue;
+			const last = originals.get(target);
+			const original = last?.applied === current ? last.original : current;
+			const next = label || original;
+			if (next === current) continue;
+			if (text) text.data = next;
+			else button.setAttribute("title", next);
+			if (label) originals.set(target, { original, applied: next });
+			else originals.delete(target);
+		}
+	};
+	const observer = new doc.defaultView.MutationObserver(() => refresh());
+	const cleanup = () => {
+		observer.disconnect();
+		refresh({});
+		doc.defaultView?.removeEventListener("pagehide", cleanup);
+		state.readerColorLabels.delete(doc);
+	};
+	const update = () => {
+		observer.disconnect();
+		const labels = state.settings.colors.labels;
+		refresh(labels);
+		if (TramaSettings.baseColors().some(color => typeof labels[color] === "string" && labels[color].trim())) {
+			observer.observe(doc.body, { childList: true, subtree: true, characterData: true,
+				attributes: true, attributeFilter: ["fill", "title"] });
+		}
+	};
+	doc.defaultView.addEventListener("pagehide", cleanup, { once: true });
+	state.readerColorLabels.set(doc, { update, cleanup });
+	update();
 }
 
 function saveFilters(st, tab) {
@@ -4126,19 +4482,60 @@ function renderAnnotationFilters(win, st, anns) {
 		}, "Kanban")
 	);
 
-	const controls = [
-		viewSelect,
-		colorSelect,
-		paperSelect,
-		resetBtn,
-		st.selInfoEl
-	].filter(Boolean);
-
-	el.replaceChildren(...controls);
+	renderFilterSearch(st, "annotations", [viewSelect, colorSelect, paperSelect, resetBtn],
+		() => renderAnnotationResults(win, st, anns));
 	updateOpenPaperIndicators(paperSelect);
 }
 
+function renderFilterSearch(st, tab, controls, renderResults) {
+	const el = st.filtersEl;
+	const doc = el.ownerDocument;
+	const annotations = tab === "annotations";
+	const isIt = TramaSettings.italian();
+	const searchLabel = annotations
+		? (isIt ? "Cerca nelle annotazioni" : "Search annotations")
+		: (isIt ? "Cerca nelle note" : "Search notes");
+	const group = el.querySelector(".gnv-filter-search-group") || h(doc, "div", { class: "gnv-filter-search-group" },
+		h(doc, "div", { class: "gnv-filter-search" },
+			h(doc, "input", { type: "text", role: "searchbox" }),
+			h(doc, "button", { type: "button", hidden: "",
+				"aria-label": isIt ? "Cancella ricerca" : "Clear search" }, "×")));
+	const search = group.lastElementChild;
+	if (annotations) {
+		if (!group.contains(st.selInfoEl)) search.before(st.selInfoEl);
+	}
+	else st.selInfoEl.remove();
+
+	const [input, clear] = search.children;
+	const query = st.textQueries[tab];
+	input.placeholder = searchLabel;
+	input.setAttribute("aria-label", searchLabel);
+	if (input.value !== query) input.value = query;
+	clear.hidden = !input.value;
+	const update = () => {
+		if (!st.active || st.tab !== tab) return;
+		st.textQueries[tab] = input.value;
+		clear.hidden = !input.value;
+		st.limits[tab] = CARD_STEP;
+		st.otherGrid.scrollTop = 0;
+		renderResults();
+	};
+	input.oninput = update;
+	clear.onclick = () => {
+		input.value = "";
+		update();
+		input.focus();
+	};
+	if (!el.contains(group)) el.append(group);
+	// Keep the field mounted so collection refreshes preserve focus and caret.
+	for (const control of [...el.children]) {
+		if (control !== group) control.remove();
+	}
+	group.before(...controls.filter(Boolean));
+}
+
 function filterAnnotations(anns, st) {
+	const query = cleanInlineText(st.textQueries.annotations).toLowerCase();
 	return anns.filter(({ ann, parent }) => {
 		if (st.annColor) {
 			const c = (ann.annotationColor || "#ffd400").toLowerCase();
@@ -4147,8 +4544,21 @@ function filterAnnotations(anns, st) {
 		if (st.annPaper) {
 			if (!parent || String(parent.id) !== st.annPaper) return false;
 		}
-		return true;
+		return !query || paperTitleMatches(parent, query) || [ann.annotationText, ann.annotationComment]
+			.some(text => cleanInlineText(text).toLowerCase().includes(query));
 	});
+}
+
+function renderAnnotationResults(win, st, anns) {
+	syncOpenNoteAnnotations(win, st);
+	const filtered = filterAnnotations(anns, st);
+	const shown = new Set(filtered.map(({ ann }) => ann.key));
+	for (const key of st.selAnn) {
+		if (!shown.has(key)) st.selAnn.delete(key);
+	}
+	if (st.viewMode === "kanban") renderAnnotationsKanban(win, st, filtered);
+	else renderOther(win, st, filtered, annotationCard, "annotations");
+	syncAnnotationSelection(st);
 }
 
 /* ---------- rendering ---------- */
@@ -4182,7 +4592,10 @@ function listSig(win) {
 function pollView(win) {
 	const st = G && G.windows.get(win);
 	if (!st || !st.active) return;
-	if (st.tab === "annotations") updateOpenPaperIndicators(st.filtersEl.querySelector(".gnv-paper-select"));
+	if (st.tab === "annotations") {
+		updateOpenPaperIndicators(st.filtersEl.querySelector(".gnv-paper-select"));
+		syncOpenNoteAnnotations(win, st);
+	}
 	syncSelection(win, st);
 	const c = collSig(win);
 	if (c !== st.collSig) {
@@ -4622,53 +5035,11 @@ async function render(win) {
 	else if (st.tab === "notes") {
 		stopBackgroundPreviews(st);
 		renderNoteFilters(win, st, notes);
-		const filteredNotes = filterNotes(notes, st);
-		if (st.noteViewMode === "kanban") {
-			renderNotesKanban(win, st, filteredNotes);
-		}
-		else {
-			renderOther(win, st, filteredNotes, noteCard, "notes");
-		}
+		renderNoteResults(win, st, notes);
 	}
 	else {
-
 		stopBackgroundPreviews(st);
-		const filteredAnns =
-			filterAnnotations(anns, st);
-
-		const shown =
-			new Set(
-				filteredAnns.map(
-					x => x.ann.key
-				)
-			);
-
-		for (const k of [...st.selAnn]) {
-			if (!shown.has(k)) {
-				st.selAnn.delete(k);
-			}
-		}
-
-		if (st.viewMode === "kanban") {
-
-			renderAnnotationsKanban(
-				win,
-				st,
-				filteredAnns
-			);
-
-		} else {
-
-			renderOther(
-				win,
-				st,
-				filteredAnns,
-				annotationCard,
-				"annotations"
-			);
-		}
-
-		syncAnnotationSelection(st);
+		renderAnnotationResults(win, st, anns);
 	}
 	if (!st.overlay.classList.contains("gnv-visible")) fadeOverlay(win, st, true);
 }
@@ -4890,6 +5261,7 @@ function onMainWindowLoad({ window: win }) {
 	const pinnedNoteDivider = makePinnedNoteDivider(win, pinnedNotePane);
 	const stack = h(doc, "div", { id: "gnv-stack" }, itemsGrid, filtersEl, otherGrid, pinnedNotePane, pinnedNoteDivider);
 	const previewOverlay = h(doc, "div", { id: "gnv-preview-overlay", class: "gnv-preview-hidden" });
+	previewOverlay.style.setProperty("--gnv-preview-text-scale", G.settings.notes.previewTextSize / 100);
 	const tabBar = h(doc, "div", { id: "gnv-tab-bar" }, tabsEl);
 	const overlay = h(doc, "div", { id: "gnv-overlay" }, tabBar, stack, previewOverlay);
 
@@ -4974,6 +5346,10 @@ function onMainWindowLoad({ window: win }) {
 		itemsGrid,
 		filtersEl,
 		otherGrid,
+		textQueries: { notes: "", annotations: "" },
+		noteSearchText: new WeakMap(),
+		openNoteAnnotationsHTML: "",
+		openNoteAnnotations: new Set(),
 
 		button,
 		link,
@@ -5023,6 +5399,10 @@ function onMainWindowLoad({ window: win }) {
 
 	win.addEventListener("resize", resize);
 	st.listeners.push([win, "resize", resize]);
+	st.filterResizeObserver = new win.ResizeObserver(() => {
+		stack.style.setProperty("--gnv-filter-height", `${filtersEl.offsetHeight}px`);
+	});
+	st.filterResizeObserver.observe(filtersEl, { box: "border-box" });
 	const searchDeck = doc.getElementById("zotero-advanced-search-pane-deck");
 	if (searchDeck) {
 		st.searchResizeObserver = new win.ResizeObserver(resize);
@@ -5068,6 +5448,7 @@ function onMainWindowUnload({ window: win }) {
 	if (!st) return;
 	st.active = false;
 	st.searchResizeObserver?.disconnect();
+	st.filterResizeObserver.disconnect();
 	st.removeReaderExtraction?.();
 	st.noteHistory?.bar.remove();
 	cancelOverlayFade(st);
@@ -5129,10 +5510,12 @@ function updatePreviewsForItemEvent(event, ids, extraData) {
 function applySettings() {
 	const previous = G.settings;
 	const settings = G.settings = TramaSettings.read();
+	for (const { update } of G.readerColorLabels.values()) update();
 	if (previous.navigation.filters && !settings.navigation.filters) {
 		Zotero.Prefs.clear(TramaSettings.prefix + "filters");
 	}
 	for (const [win, st] of G.windows) {
+		st.previewOverlay.style.setProperty("--gnv-preview-text-scale", settings.notes.previewTextSize / 100);
 		cancelRender(win, st);
 		if (previous.navigation.tab !== settings.navigation.tab) st.tab = TramaSettings.initialTab(settings);
 		if (previous.navigation.notes !== settings.navigation.notes) st.noteViewMode = TramaSettings.initialView(settings, "notes");
@@ -5166,6 +5549,7 @@ async function startup({ id, version, rootURI }) {
 		rootURI,
 		settings: TramaSettings.read(),
 		windows: new Map(),
+		readerColorLabels: new Map(),
 		notifierID: null,
 		noteRelationWrites: Promise.resolve(),
 		manifestToken: 0,
@@ -5208,6 +5592,12 @@ async function startup({ id, version, rootURI }) {
 		},
 	}, ["item", "collection-item", "item-tag", "tag"], "gallery-notes-view");
 
+	for (const type of READER_COLOR_EVENTS) {
+		Zotero.Reader.registerEventListener(type, watchReaderColorLabels, id);
+	}
+	for (const reader of Zotero.Reader._readers || []) {
+		watchReaderColorLabels({ doc: reader._iframeWindow?.document });
+	}
 	G.settingsObserver = Zotero.Prefs.registerObserver(TramaSettings.key, applySettings);
 	try {
 		await Zotero.PreferencePanes.register({
@@ -5227,6 +5617,10 @@ async function startup({ id, version, rootURI }) {
 
 async function shutdown() {
 	if (!G) return;
+	for (const type of READER_COLOR_EVENTS) {
+		Zotero.Reader.unregisterEventListener(type, watchReaderColorLabels);
+	}
+	for (const { cleanup } of G.readerColorLabels.values()) cleanup();
 	if (G.notifierID) Zotero.Notifier.unregisterObserver(G.notifierID);
 	await G.noteRelationWrites;
 	if (G.settingsObserver) Zotero.Prefs.unregisterObserver(G.settingsObserver);
