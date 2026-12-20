@@ -10,12 +10,12 @@ var TramaSettings = (() => {
 	const tabs = ["items", "notes", "annotations"];
 	const defaults = {
 		colors: { labels: {}, order: [], customOrder: false, display: "both" },
-		items: { density: "standard", covers: true, journal: true, year: true, tags: true, notes: true, indicators: true },
+		items: { density: "standard", covers: true, journal: true, year: true, tags: true, notes: true, indicators: true, previewCacheMB: 256 },
 		navigation: { tab: "items", notes: "last", annotations: "last", filters: false },
 		reading: {
 			toRead: ["#toRead", "#to-read"], unread: ["#unread"], reading: ["#reading"], read: ["#read"],
 		},
-		notes: { length: "auto", sources: true, previewTextSize: "100" },
+		notes: { length: "auto", sources: true, previewTextSize: "100", updateOnHighlight: false },
 		quickTags: {
 			rating: true,
 			buttons: [
@@ -35,6 +35,7 @@ var TramaSettings = (() => {
 	};
 	const readingLabel = state => readingStates[state][italian() ? 1 : 0];
 	const previewTextSizes = ["80", "90", "100", "115", "130", "150"];
+	const maxPreviewCacheMB = Math.floor(Number.MAX_SAFE_INTEGER / 1000000);
 
 
 	function readJSON(name, fallback) {
@@ -48,9 +49,14 @@ var TramaSettings = (() => {
 
 	function read() {
 		const stored = readJSON(key, {});
+		const cacheMB = stored.items?.previewCacheMB;
 		return {
 			colors: { ...defaults.colors, ...stored.colors },
-			items: { ...defaults.items, ...stored.items },
+			items: {
+				...defaults.items, ...stored.items,
+				previewCacheMB: Number.isSafeInteger(cacheMB) && cacheMB >= 0 && cacheMB <= maxPreviewCacheMB
+					? cacheMB : defaults.items.previewCacheMB,
+			},
 			navigation: { ...defaults.navigation, ...stored.navigation },
 			reading: Object.fromEntries(Object.entries(defaults.reading).map(([state, tags]) => [
 				state, Array.isArray(stored.reading?.[state])
@@ -61,6 +67,7 @@ var TramaSettings = (() => {
 				...defaults.notes,
 				length: stored.notes?.length ?? defaults.notes.length,
 				sources: stored.notes?.sources ?? defaults.notes.sources,
+				updateOnHighlight: stored.notes?.updateOnHighlight === true,
 				previewTextSize: previewTextSizes.includes(stored.notes?.previewTextSize)
 					? stored.notes.previewTextSize : defaults.notes.previewTextSize,
 			},
@@ -126,6 +133,6 @@ var TramaSettings = (() => {
 	}
 
 	return { key, prefix, tabs, defaults, italian, originalLabel, readJSON, read, update, baseColors,
-		readingStates, readingLabel, previewTextSizes,
+		readingStates, readingLabel, previewTextSizes, maxPreviewCacheMB,
 		exportColorLabels, parseColorLabels, importColorLabels, orderedColors, initialTab, initialView };
 })();

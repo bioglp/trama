@@ -26,6 +26,8 @@ var TramaSettingsPane = (() => {
 		standard: ["Standard", "Standard"],
 		spacious: ["Spacious", "Ampia"],
 		covers: ["Show PDF covers", "Mostra le copertine PDF"],
+		previewCacheMB: ["PDF preview disk cache (MB)", "Cache su disco delle anteprime PDF (MB)"],
+		previewCacheHint: ["0 disables disk caching.", "0 disattiva la cache su disco."],
 		journal: ["Show journal", "Mostra la rivista"],
 		year: ["Show year", "Mostra l’anno"],
 		tags: ["Show tags", "Mostra i tag"],
@@ -49,6 +51,7 @@ var TramaSettingsPane = (() => {
 		medium: ["Medium", "Media"],
 		long: ["Long", "Lunga"],
 		sources: ["Show sources on standalone notes", "Mostra le fonti nelle note autonome"],
+		updateOnHighlight: ["Update the open Trama note when highlighting a PDF", "Aggiorna la nota Trama aperta quando evidenzi nel PDF"],
 		quickTags: ["Quick tags and rating", "Tag rapidi e valutazione"],
 		rating: ["Show quality rating (#Q1–#Q3)", "Mostra la valutazione di qualità (#Q1–#Q3)"],
 		tagName: ["Tag name", "Nome del tag"],
@@ -326,6 +329,25 @@ var TramaSettingsPane = (() => {
 			else if (section === "items") {
 				add("density", prefs.density, choices("compact", "standard", "spacious"));
 				for (const key of ["covers", "journal", "year", "tags", "notes", "indicators"]) add(key, prefs[key]);
+				const label = html(doc, "label");
+				label.className = "trama-setting";
+				const input = html(doc, "input");
+				input.type = "number";
+				input.className = "trama-preview-cache-size";
+				input.min = "0";
+				input.max = String(TramaSettings.maxPreviewCacheMB);
+				input.step = "1";
+				input.required = true;
+				input.value = prefs.previewCacheMB;
+				input.setAttribute("aria-label", tr("previewCacheMB"));
+				input.addEventListener("change", () => {
+					if (input.validity.valid && Number.isSafeInteger(input.valueAsNumber)) {
+						save("previewCacheMB", input.valueAsNumber);
+					}
+					else input.value = TramaSettings.read().items.previewCacheMB;
+				});
+				label.append(tr("previewCacheMB"), input, tr("previewCacheHint"));
+				controls.append(label);
 			}
 			else if (section === "navigation") {
 				add("tab", prefs.tab, [...TramaSettings.tabs.map(tab => [tab, tr(tab + "Tab")]), ["last", tr("last")]], "startTab");
@@ -359,6 +381,7 @@ var TramaSettingsPane = (() => {
 				add("previewTextSize", prefs.previewTextSize,
 					TramaSettings.previewTextSizes.map(size => [size, `${size}%`]));
 				add("sources", prefs.sources);
+				add("updateOnHighlight", prefs.updateOnHighlight);
 			}
 			else if (section === "quickTags") {
 				add("rating", prefs.rating);

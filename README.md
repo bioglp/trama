@@ -8,6 +8,8 @@ Start with a question, a method, or an emerging idea. Find relevant annotations 
 - Find and compare evidence. Search notes and annotations by text or source paper title. Filter annotations by color and organize them in a Kanban board.
 - Build notes across papers. Bring multiple annotations into a single standalone note, see which ones you’ve already added, and link related notes as your thinking develops.
 
+- In the PDF reader, **Citations in library** shows how many bibliographic references Trama found in the paper's library. Select a reference to open it or click **+** to add it to **Related** in both directions. Trama sends the open paper's DOI to [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/) and matches the returned references locally, using DOI or exact title, first-author surname, and year. Coverage depends on the bibliography deposited with Crossref.
+
 ## Screenshots
 
 ### Gallery view

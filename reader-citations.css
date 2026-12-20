@@ -1,0 +1,156 @@
+.toolbar .gnv-citations-toggle[aria-expanded="true"] {
+  background: var(--color-button, ButtonFace);
+}
+
+.gnv-citations-badge {
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+}
+
+#gnv-reader-citations {
+  position: fixed;
+  box-sizing: border-box;
+  width: 420px;
+  max-height: min(520px, calc(100vh - 60px));
+  overflow: auto;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-border, GrayText);
+  border-radius: 12px;
+  background: color-mix(in srgb, Canvas 96%, transparent);
+  backdrop-filter: blur(26px);
+  color: var(--fill-primary, CanvasText);
+  box-shadow: 0 8px 26px rgb(0 0 0 / 24%);
+  font: menu;
+  text-align: start;
+}
+
+#gnv-reader-citations header {
+  position: sticky;
+  inset-block-start: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 14px 12px 16px;
+  background: Canvas;
+  border-block-end: 1px solid var(--color-border50, GrayText);
+}
+
+#gnv-reader-citations header strong {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+#gnv-reader-citations .gnv-citations-status,
+#gnv-reader-citations small {
+  color: var(--fill-secondary, GrayText);
+  font-size: 12px;
+}
+
+.gnv-citations-status {
+  margin-block-start: 4px;
+}
+
+.gnv-citations-feedback {
+  padding: 8px 16px;
+  border-block-end: 1px solid var(--color-border50, GrayText);
+}
+
+.gnv-citations-collection:not([hidden]) {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 8px 16px;
+  border-block-end: 1px solid var(--color-border50, GrayText);
+  overflow-wrap: anywhere;
+}
+
+.gnv-citations-collection input {
+  flex: none;
+  margin: 0;
+  appearance: auto;
+}
+
+.gnv-citations-list {
+  margin: 0;
+  padding: 0 8px 6px;
+  list-style: none;
+}
+
+.gnv-citations-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32px;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 4px 4px 4px 0;
+}
+
+.gnv-citations-list li + li {
+  border-block-start: 1px solid var(--color-border50, GrayText);
+}
+
+#gnv-reader-citations button {
+  appearance: none;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+#gnv-reader-citations button:not(:disabled):hover {
+  background: var(--color-button, ButtonFace);
+}
+
+#gnv-reader-citations button:focus-visible {
+  outline: 2px solid var(--accent-blue, Highlight);
+  outline-offset: -2px;
+}
+
+#gnv-reader-citations button:disabled {
+  color: var(--fill-secondary, GrayText);
+  cursor: default;
+}
+
+#gnv-reader-citations .gnv-citations-reference {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 8px;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.gnv-citations-title {
+  display: block;
+  line-height: 1.35;
+  font-weight: 550;
+}
+
+#gnv-reader-citations small {
+  display: block;
+  margin-block-start: 3px;
+}
+
+#gnv-reader-citations :is(.gnv-citations-add, .gnv-citations-close) {
+  display: grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  font-size: 19px;
+  line-height: 1;
+}
+
+#gnv-reader-citations .gnv-citations-add:not(:disabled) {
+  background: color-mix(in srgb, var(--accent-blue, Highlight) 12%, Canvas);
+}
+
+#gnv-reader-citations .gnv-citations-add.gnv-citations-linked {
+  color: var(--fill-secondary, GrayText);
+  font-size: 15px;
+}

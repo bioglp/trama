@@ -14,6 +14,7 @@ PACKAGE_FILES = (
     "manifest.json",
     "bootstrap.js",
     "style.css",
+    "reader-citations.css",
     "settings.js",
     "settings-pane.js",
     "settings-pane.css",
