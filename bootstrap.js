@@ -757,14 +757,14 @@ function finishBackgroundPreview(request) {
 
 function scheduleBackgroundPreviews(win, st) {
 	if (st.backgroundPreviewTimer != null || st.backgroundPreviewIdle != null
-		|| !st.active || st.tab !== "items" || win.Zotero_Tabs.selectedID !== "zotero-pane"
+		|| !st.active || st.tab !== "items" || !isLibraryTabSelected(win)
 		|| !G?.settings.items.covers) return;
 	st.backgroundPreviewTimer = win.setTimeout(() => {
 		st.backgroundPreviewTimer = null;
 		st.backgroundPreviewIdle = win.requestIdleCallback(() => {
 			st.backgroundPreviewIdle = null;
 			if (G?.windows.get(win) !== st || !st.active || st.tab !== "items"
-				|| win.Zotero_Tabs.selectedID !== "zotero-pane"
+				|| !isLibraryTabSelected(win)
 				|| !G.settings.items.covers || G.previewExtractionSupport === "unsupported") return;
 			if (!win.document.hasFocus() || G.backgroundPreview || G.renderingPreview || G.activePreviewLookups
 				|| win.performance.now() - st.lastPreviewScroll < BACKGROUND_PREVIEW_DELAY) {
@@ -2337,7 +2337,7 @@ async function onNewItemPDFDrop(win, st, paths) {
 	if (!path) return;
 
 	const collection = collSig(win);
-	const searchBox = win.document.getElementById("zotero-tb-search")?.searchTextbox;
+	const searchBox = libraryElement(win, "zotero-tb-search")?.searchTextbox;
 	const search = searchBox?.value || "";
 	const message = s("dropNewConfirm").replace("{file}", PathUtils.filename(path))
 		.replace("{title}", row.ref.name || library.name);
@@ -2400,7 +2400,7 @@ async function showInItemPane(win, item) {
 async function showNoteInCurrentView(win, st, note) {
 	const pane = win.ZoteroPane;
 	const itemPane = pane.itemPane;
-	const editor = win.document.getElementById("zotero-note-editor");
+	const editor = libraryElement(win, "zotero-note-editor");
 	if (!itemPane || !editor || note.deleted) return false;
 	if (itemPane.collapsed) {
 		itemPane.collapsed = false;
@@ -2409,7 +2409,7 @@ async function showNoteInCurrentView(win, st, note) {
 	// Select visible notes without clearing filters. For notes outside the
 	// current results, use Zotero's own editor without changing the item list.
 	await pane.itemsView.selectItems([note.id], true);
-	if (!st.active || win.Zotero_Tabs.selectedID !== "zotero-pane") return false;
+	if (!st.active || !isLibraryTabSelected(win)) return false;
 	if (itemPane.mode !== "note" || editor.item?.id !== note.id) {
 		itemPane.renderNoteEditor(note);
 	}
@@ -2426,7 +2426,7 @@ function noteHistoryTarget(history, direction) {
 }
 
 function installNoteHistory(win, st) {
-	const editor = win.document.getElementById("zotero-note-editor");
+	const editor = libraryElement(win, "zotero-note-editor");
 	if (!editor) return null;
 	const doc = win.document;
 	const history = { ids: [], index: -1, navigating: false };
@@ -2496,9 +2496,9 @@ function updateNoteHistoryControls(history) {
 
 function recordPaneNote(win, st, item) {
 	const history = st.noteHistory;
-	if (!history || history.navigating || win.Zotero_Tabs.selectedID !== "zotero-pane") return;
+	if (!history || history.navigating || !isLibraryTabSelected(win)) return;
 	const pane = win.ZoteroPane.itemPane;
-	const editor = win.document.getElementById("zotero-note-editor");
+	const editor = libraryElement(win, "zotero-note-editor");
 	if (pane?.collapsed || pane?.mode !== "note" || editor?.item?.id !== item?.id || !item?.isNote()) return;
 	if (history.ids[history.index] !== item.id) {
 		history.ids.splice(history.index + 1);
@@ -3434,7 +3434,7 @@ function installNoteLinkMenu(win, editor, doc, isCurrent) {
 	const editorWindow = doc.defaultView;
 	const openNoteLink = event => {
 		const st = G?.windows.get(win);
-		if (!st?.active || win.Zotero_Tabs.selectedID !== "zotero-pane" || !isCurrent(editor)
+		if (!st?.active || !isLibraryTabSelected(win) || !isCurrent(editor)
 			|| event.source !== editorWindow || event.data?.instanceID !== editor.getCurrentInstance()?.instanceID
 			|| event.data?.message?.action !== "openURL") return;
 		const url = event.data.message.url;
@@ -3447,7 +3447,7 @@ function installNoteLinkMenu(win, editor, doc, isCurrent) {
 		event.stopImmediatePropagation();
 		const source = editor.item;
 		st.noteSelection = st.noteSelection.then(() => {
-			if (!st.active || win.Zotero_Tabs.selectedID !== "zotero-pane") return;
+			if (!st.active || !isLibraryTabSelected(win)) return;
 			recordPaneNote(win, st, source);
 			return showNoteInCurrentView(win, st, note);
 		}).catch(error => Zotero.logError(error));
@@ -3471,10 +3471,10 @@ function installReaderExtraction(win) {
 	const activeEditor = () => win.ZoteroContextPane?.context?.activeEditor;
 	const editorDocument = editor =>
 		(editor?.getCurrentInstance?.()?._iframeWindow || editor?._iframe?.contentWindow)?.document;
-	const libraryNoteEditor = () => win.document.getElementById("zotero-note-editor");
+	const libraryNoteEditor = () => libraryElement(win, "zotero-note-editor");
 	const libraryEditors = ({ forMarkerStyling = false } = {}) => {
 		const st = G?.windows.get(win);
-		if (!st?.active || win.Zotero_Tabs.selectedID !== "zotero-pane") return [];
+		if (!st?.active || !isLibraryTabSelected(win)) return [];
 		const inNotes = st.tab === "notes";
 		if (!inNotes && !forMarkerStyling) return [];
 		const pane = win.ZoteroPane.itemPane;
@@ -3646,7 +3646,7 @@ function installReaderExtraction(win) {
 
 	const populate = (editor, doc) => {
 		if (!editor.item?.isNote()) return;
-		if (win.Zotero_Tabs.selectedID === "zotero-pane" && !editorIsCurrent(editor)) return;
+		if (isLibraryTabSelected(win) && !editorIsCurrent(editor)) return;
 		const available = editor.mode === "edit" && editor.item.parentID ? commands : commands.slice(-1);
 		const popup = doc.querySelector(".more-dropdown .popup");
 		if (!popup || popup.querySelectorAll("button.gnv-extraction-option").length === available.length) return;
@@ -4618,7 +4618,7 @@ function annotationReferenceID(libraryID, attachmentKey, annotationKey) {
 function syncOpenNoteAnnotations(win, st) {
 	const pane = win.ZoteroPane.itemPane;
 	const note = !pane?.collapsed && pane?.mode === "note"
-		? win.document.getElementById("zotero-note-editor")?.item : null;
+		? libraryElement(win, "zotero-note-editor")?.item : null;
 	const html = note?.isNote() && !note.deleted ? note.getNote() : "";
 	if (st.openNoteAnnotationsHTML === html) return;
 	st.openNoteAnnotationsHTML = html;
@@ -5722,10 +5722,144 @@ function listSig(win) {
 	return parts.join("|");
 }
 
+function collectionReadingSessionKey(win) {
+	const rows = win.ZoteroPane.getCollectionTreeRows();
+	if (rows.length !== 1) return null;
+	const row = rows[0];
+	if (row.isCollection()) return `${row.ref.libraryID}:${row.ref.key}`;
+	if (row.isLibrary() || row.isGroup()) return `library:${row.ref.libraryID}`;
+	return null;
+}
+
+function isLibraryTabSelected(win) {
+	const tabs = win.Zotero_Tabs;
+	return tabs.selectedIsLibrary ?? (tabs.selectedID === "zotero-pane");
+}
+
+function libraryElement(win, id, libraryView = win.ZoteroPane?.libraryView) {
+	if ("libraryView" in (win.ZoteroPane || {})) return libraryView?.getElement(id) ?? null;
+	return win.document.getElementById(id);
+}
+
+function openPDFTabs(tabs) {
+	return tabs._tabs.filter(tab => tab.type.split("-")[0] === "reader"
+		&& Zotero.Items.get(tab.data?.itemID)?.isPDFAttachment());
+}
+
+function snapshotPDFTabs(tabs) {
+	return tabs.map(({ title, data }) => ({ title, itemID: data.itemID, secondViewState: data.secondViewState }));
+}
+
+function seedReadingSessions(sessions, open) {
+	const initial = new Map();
+	for (const tab of snapshotPDFTabs(open)) {
+		const item = Zotero.Items.get(tab.itemID);
+		const collections = (item.parentItem || item).getCollections()
+			.map(id => Zotero.Collections.get(id)).filter(collection => collection && !collection.deleted);
+		const keys = collections.map(collection => `${collection.libraryID}:${collection.key}`);
+		keys.push(`library:${item.libraryID}`);
+		for (const key of keys) {
+			if (Object.hasOwn(sessions, key)) continue;
+			if (!initial.has(key)) initial.set(key, []);
+			initial.get(key).push(tab);
+		}
+	}
+	Object.assign(sessions, Object.fromEntries(initial));
+}
+
+function restoreReadingSession(tabs, open, saved) {
+	const desired = [];
+	const added = [];
+	const claimed = new Set();
+	try {
+		for (const entry of saved) {
+			const item = Zotero.Items.get(entry?.itemID);
+			if (!item?.isPDFAttachment() || item.deleted || item.parentItem?.deleted) continue;
+			const existing = open.find(tab => tab.data.itemID === item.id && !claimed.has(tab.id));
+			if (existing) {
+				desired.push(existing.id);
+				claimed.add(existing.id);
+				continue;
+			}
+			// Zotero uses this tab type when restoring its own session. The PDF
+			// is opened only when the user selects the restored tab.
+			const { id } = tabs.add({
+				type: "reader-unloaded",
+				title: typeof entry.title === "string" ? entry.title.replace(/[\x00-\x1f\x7f-\x9f]/g, "") : "",
+				data: { itemID: item.id, secondViewState: entry.secondViewState },
+				select: false,
+			});
+			added.push(id);
+			desired.push(id);
+		}
+	}
+	catch (error) {
+		if (added.length) tabs.close(added);
+		throw error;
+	}
+	const obsolete = open.filter(tab => !claimed.has(tab.id)).map(tab => tab.id);
+	if (obsolete.length) tabs.close(obsolete);
+	const order = openPDFTabs(tabs).map(tab => tab.id);
+	if (desired.some((id, index) => id !== order[index])) {
+		const end = tabs._tabs.length;
+		for (const id of desired) tabs.move(id, end);
+	}
+	Zotero.Session.debounceSave();
+}
+
+function updateReadingSession(win, st, saveOnly = false) {
+	// Reader tabs are shared by all library views in a window.
+	if (!G.settings.navigation.collectionReadingSessions
+		|| (win.Zotero_Tabs.selectedIsLibrary !== undefined
+			&& win.Zotero_Tabs.getState().filter(tab => tab.type.split("-")[0] === "library").length > 1)) {
+		st.readingSessionKey = null;
+		return;
+	}
+	const tabs = win.Zotero_Tabs;
+	const key = saveOnly ? null : collectionReadingSessionKey(win);
+	const currentKey = st.readingSessionKey;
+	if (!currentKey && (!key || !isLibraryTabSelected(win))) return;
+	const pref = TramaSettings.prefix + "readingSessions";
+	const sessions = G.readingSessions ??= TramaSettings.readJSON(pref, {});
+	let savedState = JSON.stringify(sessions);
+	const persist = () => {
+		const next = JSON.stringify(sessions);
+		if (next === savedState) return;
+		Zotero.Prefs.set(pref, next);
+		savedState = next;
+	};
+	const open = openPDFTabs(tabs);
+	if (currentKey) sessions[currentKey] = snapshotPDFTabs(open);
+	else seedReadingSessions(sessions, open);
+	if (key && key !== currentKey && isLibraryTabSelected(win)) {
+		persist();
+		restoreReadingSession(tabs, open, Array.isArray(sessions[key]) ? sessions[key] : []);
+		st.readingSessionKey = key;
+		sessions[key] = snapshotPDFTabs(openPDFTabs(tabs));
+	}
+	persist();
+}
+
+function trackReadingSession(win, st, saveOnly = false) {
+	try { updateReadingSession(win, st, saveOnly); } catch (error) { Zotero.logError(error); }
+}
+
+function bindItemsRefresh(win, st) {
+	const refresh = win.ZoteroPane.itemsView?.onRefresh;
+	if (refresh === st.itemsRefresh) return;
+	st.itemsRefresh?.removeListener(st.onItemsRefresh);
+	st.itemsRefresh = refresh;
+	refresh?.addListener(st.onItemsRefresh);
+}
+
 function pollView(win) {
+	syncActiveLibraryView(win);
 	const st = G && G.windows.get(win);
-	if (!st || !st.active) return;
-	const readerSelected = win.Zotero_Tabs.selectedID !== "zotero-pane";
+	if (!st) return;
+	if (G.settings.navigation.collectionReadingSessions) bindItemsRefresh(win, st);
+	trackReadingSession(win, st);
+	if (!st.active) return;
+	const readerSelected = !isLibraryTabSelected(win);
 	if (readerSelected !== st.previewPausedForReader) {
 		st.previewPausedForReader = readerSelected;
 		if (readerSelected) stopBackgroundPreviews(st);
@@ -6032,7 +6166,7 @@ function syncSelection(win, st, force = false) {
 	const first = selected[0] || null;
 	if (st.active && selected.length === 1) recordPaneNote(win, st, first);
 	if (st.active && st.tab === "notes" && first?.isNote()) {
-		const editor = win.document.getElementById("zotero-note-editor");
+		const editor = libraryElement(win, "zotero-note-editor");
 		if (editor?.item === first) st.libraryNoteTags = collapseNoteTagSection(editor, st.libraryNoteTags);
 	}
 	else st.libraryNoteTags = null;
@@ -6076,7 +6210,7 @@ function installRelatedNavigation(win, st) {
 			// Use Zotero's own navigation, which can switch collections to find the item.
 			const navigation = win.ZoteroPane.selectItem(id);
 			st.relatedNavigation = navigation;
-			win.Zotero_Tabs.select("zotero-pane");
+			win.Zotero_Tabs.select(st.libraryTabID);
 			win.focus();
 			navigation.then(() => {
 				if (!st.active || st.relatedNavigation !== navigation
@@ -6274,15 +6408,14 @@ function cancelRender(win, st) {
 // the toggle button or the original toolbar is left alone.
 function setNativeListHidden(win, st, on) {
 	if (on) {
-		const doc = win.document;
 		const targets = new Set(st.host.children);
 		targets.delete(st.overlay);
-		const tree = doc.getElementById("zotero-items-tree");
+		const tree = libraryElement(win, "zotero-items-tree");
 		if (tree) targets.add(tree);
 
 		const keepBars = [
-			doc.getElementById("zotero-items-toolbar"),
-			doc.getElementById("zotero-advanced-search-pane-deck"),
+			libraryElement(win, "zotero-items-toolbar"),
+			libraryElement(win, "zotero-advanced-search-pane-deck"),
 		].filter(Boolean);
 
 		for (const el of targets) {
@@ -6314,14 +6447,13 @@ function setNativeListHidden(win, st, on) {
 }
 
 function syncOverlayOffset(win, st) {
-	const doc = win.document;
-	const bar = doc.getElementById("zotero-items-toolbar");
+	const bar = libraryElement(win, "zotero-items-toolbar");
 	if (!st.host || !st.overlay) {
 		if (st.overlay) st.overlay.style.top = "0px";
 		return;
 	}
 	const hostRect = st.host.getBoundingClientRect();
-	const search = doc.getElementById("zotero-advanced-search-pane-deck");
+	const search = libraryElement(win, "zotero-advanced-search-pane-deck");
 	const searchBottom = search && !search.hidden ? search.getBoundingClientRect().bottom : 0;
 	const topOffset = Math.max(0, Math.round(Math.max(bar?.getBoundingClientRect().bottom || 0, searchBottom) - hostRect.top));
 	st.overlay.style.top = `${topOffset}px`;
@@ -6403,7 +6535,8 @@ function setActive(win, on) {
 	if (st.active === on) return;
 	st.active = on;
 	if (st.noteHistory) st.noteHistory.bar.hidden = !on;
-	st.button.setAttribute("checked", on ? "true" : "false");
+	if (on) st.button.setAttribute("checked", "true");
+	else st.button.removeAttribute("checked");
 	if (on) {
 		if (!st.overlay.isConnected) {
 			st.overlay.inert = true;
@@ -6411,12 +6544,7 @@ function setActive(win, on) {
 			st.host.appendChild(st.overlay);
 		}
 		syncOverlayOffset(win, st);
-		const refresh = win.ZoteroPane.itemsView?.onRefresh;
-		if (refresh !== st.itemsRefresh) {
-			st.itemsRefresh?.removeListener(st.onItemsRefresh);
-			st.itemsRefresh = refresh;
-			refresh?.addListener(st.onItemsRefresh);
-		}
+		bindItemsRefresh(win, st);
 		st.collSig = collSig(win);
 		st.sig = listSig(win);
 		promoteSelectedItem(win, st);
@@ -6444,11 +6572,35 @@ function setActive(win, on) {
 /* ---------- per-window setup ---------- */
 
 function onMainWindowLoad({ window: win }) {
+	if ("libraryView" in (win.ZoteroPane || {})) {
+		syncActiveLibraryView(win);
+	}
+	else mountGallery(win);
+}
+
+function onLibraryViewLoad({ window: win, libraryView }) {
+	if (win.ZoteroPane?.libraryView === libraryView) syncActiveLibraryView(win);
+}
+
+function onLibraryViewUnload({ window: win, libraryView }) {
+	if (G?.windows.get(win)?.libraryView === libraryView) onMainWindowUnload({ window: win });
+}
+
+function syncActiveLibraryView(win) {
+	if (!G || !("libraryView" in (win.ZoteroPane || {})) || !isLibraryTabSelected(win)) return;
+	const view = win.ZoteroPane.libraryView;
+	const mounted = G.windows.get(win);
+	if (mounted?.libraryView === view) return;
+	if (mounted) onMainWindowUnload({ window: win });
+	if (view?.loaded) mountGallery(win, view);
+}
+
+function mountGallery(win, libraryView = null) {
 	if (!G || G.windows.has(win)) return;
 	const doc = win.document;
-	const host = doc.getElementById("zotero-items-pane-content")
-		|| doc.getElementById("zotero-items-pane-container");
-	const toolbar = doc.getElementById("zotero-items-toolbar");
+	const host = libraryElement(win, "zotero-items-pane-content", libraryView)
+		|| libraryElement(win, "zotero-items-pane-container", libraryView);
+	const toolbar = libraryElement(win, "zotero-items-toolbar", libraryView);
 	if (!host) { Zotero.debug("[gallery-notes-view] items pane not found"); return; }
 
 	const link = doc.createElement("link");
@@ -6500,11 +6652,14 @@ function onMainWindowLoad({ window: win }) {
 	button.addEventListener("command", () => setActive(win, !G.windows.get(win).active));
 	if (toolbar) toolbar.appendChild(button);
 
+	const savedView = libraryView && G.galleryViewStates.get(libraryView);
 	const st = {
+		libraryView,
+		libraryTabID: libraryView ? win.Zotero_Tabs.selectedID : "zotero-pane",
 		active: false,
-		tab: TramaSettings.initialTab(G.settings),
-		viewMode: TramaSettings.initialView(G.settings, "annotations"),
-		noteViewMode: TramaSettings.initialView(G.settings, "notes"),
+		tab: savedView?.tab ?? TramaSettings.initialTab(G.settings),
+		viewMode: savedView?.viewMode ?? TramaSettings.initialView(G.settings, "annotations"),
+		noteViewMode: savedView?.noteViewMode ?? TramaSettings.initialView(G.settings, "notes"),
 
 		token: 0,
 		timer: null,
@@ -6521,6 +6676,7 @@ function onMainWindowLoad({ window: win }) {
 		itemsGridCollection: null,
 		itemsRefresh: null,
 		onItemsRefresh: () => {
+			trackReadingSession(win, st);
 			if (st.active && st.tab === "items" && collSig(win) !== st.itemsGridCollection) {
 				scheduleRender(win, 0);
 			}
@@ -6535,7 +6691,7 @@ function onMainWindowLoad({ window: win }) {
 
 		poll: null,
 
-		...initialFilters(G.settings),
+		...(savedView?.filters ?? initialFilters(G.settings)),
 
 		selAnn: new Set(),
 		selAnchor: "",
@@ -6548,13 +6704,13 @@ function onMainWindowLoad({ window: win }) {
 		previewOverlay,
 		pinnedNotePane,
 		pinnedNoteDivider,
-		pinnedNoteID: null,
+		pinnedNoteID: savedView?.pinnedNoteID ?? null,
 		pinnedNoteEditor: null,
 		tabsEl,
 		itemsGrid,
 		filtersEl,
 		otherGrid,
-		textQueries: { notes: "", annotations: "" },
+		textQueries: savedView?.textQueries ?? { notes: "", annotations: "" },
 		noteSearchText: new WeakMap(),
 		openNoteAnnotationsHTML: "",
 		openNoteAnnotations: new Set(),
@@ -6614,7 +6770,7 @@ function onMainWindowLoad({ window: win }) {
 		stack.style.setProperty("--gnv-filter-height", `${filtersEl.offsetHeight}px`);
 	});
 	st.filterResizeObserver.observe(filtersEl, { box: "border-box" });
-	const searchDeck = doc.getElementById("zotero-advanced-search-pane-deck");
+	const searchDeck = libraryElement(win, "zotero-advanced-search-pane-deck");
 	if (searchDeck) {
 		st.searchResizeObserver = new win.ResizeObserver(resize);
 		st.searchResizeObserver.observe(searchDeck);
@@ -6658,11 +6814,21 @@ function onMainWindowLoad({ window: win }) {
 	installRelatedNavigation(win, st);
 	st.noteHistory = installNoteHistory(win, st);
 	st.removeReaderExtraction = installReaderExtraction(win);
+	if (savedView?.active) setActive(win, true);
 }
 
 function onMainWindowUnload({ window: win }) {
 	const st = G && G.windows.get(win);
 	if (!st) return;
+	if (st.libraryView) {
+		const { active, tab, viewMode, noteViewMode, pinnedNoteID, textQueries,
+			annColor, annPaper, noteScope, noteColor, hideStandaloneNotes, hiddenReadingStates } = st;
+		G.galleryViewStates.set(st.libraryView, {
+			active, tab, viewMode, noteViewMode, pinnedNoteID, textQueries,
+			filters: { annColor, annPaper, noteScope, noteColor, hideStandaloneNotes, hiddenReadingStates },
+		});
+	}
+	trackReadingSession(win, st, true);
 	win.clearTimeout(st.highlightExtractionTimer);
 	st.active = false;
 	st.removeRelatedNavigation?.();
@@ -6738,6 +6904,10 @@ function applySettings() {
 	}
 	for (const [win, st] of G.windows) {
 		st.previewOverlay.style.setProperty("--gnv-preview-text-scale", settings.notes.previewTextSize / 100);
+		if (previous.navigation.collectionReadingSessions !== settings.navigation.collectionReadingSessions) {
+			if (settings.navigation.collectionReadingSessions) bindItemsRefresh(win, st);
+			trackReadingSession(win, st);
+		}
 		cancelRender(win, st);
 		if (previous.navigation.tab !== settings.navigation.tab) st.tab = TramaSettings.initialTab(settings);
 		if (previous.navigation.notes !== settings.navigation.notes) st.noteViewMode = TramaSettings.initialView(settings, "notes");
@@ -6771,6 +6941,7 @@ async function startup({ id, version, rootURI }) {
 		rootURI,
 		settings: TramaSettings.read(),
 		windows: new Map(),
+		galleryViewStates: new WeakMap(),
 		readerColorLabels: new Map(),
 		readerCitations: new Map(),
 		citationIndexes: new Map(),
@@ -6801,6 +6972,17 @@ async function startup({ id, version, rootURI }) {
 
 	G.notifierID = Zotero.Notifier.registerObserver({
 		notify: async (event, type, ids, extraData) => {
+			if (type === "tab") {
+				if (event === "select") {
+					for (const win of Zotero.getMainWindows()) {
+						if (ids.includes(win.Zotero_Tabs?.selectedID)) {
+							syncActiveLibraryView(win);
+							win.setTimeout(() => syncActiveLibraryView(win), 0);
+						}
+					}
+				}
+				return;
+			}
 			if (type === "item") {
 				if (event === "delete" || event === "refresh"
 					|| ids.some(itemID => Zotero.Items.get(itemID)?.isRegularItem())) {
@@ -6825,7 +7007,7 @@ async function startup({ id, version, rootURI }) {
 				scheduleRender(win, 600);
 			}
 		},
-	}, ["item", "collection-item", "item-tag", "tag"], "gallery-notes-view");
+	}, ["item", "collection-item", "item-tag", "tag", "tab"], "gallery-notes-view");
 
 	for (const type of READER_COLOR_EVENTS) {
 		Zotero.Reader.registerEventListener(type, watchReaderColorLabels, id);

@@ -43,6 +43,7 @@ var TramaSettingsPane = (() => {
 		grid: ["Grid", "Griglia"],
 		kanban: ["Kanban", "Kanban"],
 		filters: ["Remember reading, note and annotation filters", "Ricorda i filtri di lettura, note e annotazioni"],
+		collectionReadingSessions: ["Remember open PDFs for each collection", "Ricorda i PDF aperti per ogni collezione"],
 		noteSettings: ["Notes", "Note"],
 		length: ["Excerpt length", "Lunghezza dell’estratto"],
 		previewTextSize: ["Preview text size (notes and annotations)", "Dimensione del testo nelle anteprime di note e annotazioni"],
@@ -354,6 +355,7 @@ var TramaSettingsPane = (() => {
 				add("notes", prefs.notes, choices("grid", "kanban", "last"), "noteView");
 				add("annotations", prefs.annotations, choices("grid", "kanban", "last"), "annotationView");
 				add("filters", prefs.filters);
+				add("collectionReadingSessions", prefs.collectionReadingSessions);
 			}
 			else if (section === "reading") {
 				const hint = html(doc, "div");

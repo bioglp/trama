@@ -26,7 +26,7 @@ Start with a question, a method, or an emerging idea. Find relevant annotations 
 
 ## Installation
 
-Trama currently targets Zotero 10.0.x.
+Trama supports Zotero 10 and 11.
 
 1. Download the `trama-<version>.xpi` asset from [GitHub Releases](https://github.com/bioglp/trama/releases).
 2. In Zotero, open **Tools → Plugins**. Use the gear menu to choose **Install Plugin From File…** and select the XPI.

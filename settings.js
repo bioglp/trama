@@ -11,7 +11,7 @@ var TramaSettings = (() => {
 	const defaults = {
 		colors: { labels: {}, order: [], customOrder: false, display: "both" },
 		items: { density: "standard", covers: true, journal: true, year: true, tags: true, notes: true, indicators: true, previewCacheMB: 256 },
-		navigation: { tab: "items", notes: "last", annotations: "last", filters: false },
+		navigation: { tab: "items", notes: "last", annotations: "last", filters: false, collectionReadingSessions: false },
 		reading: {
 			toRead: ["#toRead", "#to-read"], unread: ["#unread"], reading: ["#reading"], read: ["#read"],
 		},
