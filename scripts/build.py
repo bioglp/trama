@@ -15,12 +15,12 @@ PACKAGE_FILES = (
     "bootstrap.js",
     "style.css",
     "reader-citations.css",
+    "preview-worker.mjs",
     "settings.js",
     "settings-pane.js",
     "settings-pane.css",
     "settings.xhtml",
     "icons/trama.svg",
-    "windows-preview.ps1",
     "LICENSE",
 )
 RELEASES_URL = "https://github.com/bioglp/trama/releases/download"

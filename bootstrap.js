@@ -5,13 +5,10 @@ var G = null;
 const NS_HTML = "http://www.w3.org/1999/xhtml";
 const CARD_STEP = 300;
 const MAX_MEMORY_PREVIEWS = 450;
-const MAX_FAILED_PREVIEWS = 2000;
 const PREVIEW_MANIFEST_SAVE_DELAY = 1000;
 const MAX_PREVIEW_LOOKUPS = 4;
 const PREVIEW_OBSERVER_MARGIN = 300;
 const BACKGROUND_PREVIEW_DELAY = 900;
-const MAC_PREVIEW_TIMEOUT = 3000;
-const WINDOWS_PREVIEW_TIMEOUT = 6000;
 const MAX_RETAINED_PREVIEWS = 96;
 var TramaSettings;
 
@@ -311,19 +308,8 @@ function row(doc, iconName, ...kids) {
 }
 
 /* ---------- PDF first-page previews ----------
- * On macOS and Windows, render outside Zotero. Other platforms use its native preview.
+ * Render the first page with Zotero’s PDF.js worker.
  * A single render queue and two cache levels cover visible and idle requests. */
-
-function ensurePreviewElement(win) {
-	if (win.customElements.get("attachment-preview")) return true;
-	try {
-		Services.scriptloader.loadSubScript("chrome://zotero/content/elements/attachmentPreview.js", win);
-	}
-	catch (e) {
-		Zotero.debug("[gallery-notes-view] attachment-preview unavailable: " + e);
-	}
-	return !!win.customElements.get("attachment-preview");
-}
 
 function attachmentPreviewID(att) {
 	return `${att.libraryID}:${att.key}`;
@@ -415,7 +401,7 @@ function ensureDiskCacheLoaded() {
 				const children = await IOUtils.getChildren(getPreviewCacheDir());
 				for (const path of children) {
 					const name = PathUtils.filename(path);
-					if (!indexed.has(name) && /^\d+_[A-Z0-9]{8}_\d+_\d+(?:_pdfkit)?\.jpg(?:\.tmp)?$/.test(name)) {
+					if (!indexed.has(name) && /^(?:worker-)?\d+_[A-Z0-9]{8}_\d+_\d+(?:_pdfkit)?\.jpg(?:\.tmp)?$/.test(name)) {
 						await IOUtils.remove(path, { ignoreAbsent: true }).catch(error => Zotero.logError(error));
 					}
 				}
@@ -569,7 +555,7 @@ async function putPersistentPreview(id, cacheKey, extracted, invalidated) {
 	const manifest = await ensureDiskCacheLoaded();
 
 	if (invalidated()) return;
-	const bytes = extracted.bytes ?? base64ToBytes(extracted.src);
+	const bytes = base64ToBytes(extracted.src);
 	if (bytes.length > diskPreviewLimit(state)) return;
 	const file = fileNameForCacheKey(cacheKey);
 	const filePath = PathUtils.join(getPreviewCacheDir(), file);
@@ -606,7 +592,7 @@ function invalidatePreviewCache(ids) {
 	for (const id of ids) {
 		state.previewRevisions.set(id, (state.previewRevisions.get(id) || 0) + 1);
 	}
-	const matches = key => ids.some(id => matchesPreviewID(key, id));
+	const matches = key => ids.some(id => matchesPreviewID(key, id) || matchesPreviewID(key, "worker-" + id));
 	for (const key of state.previewCache.keys()) {
 		if (matches(key)) state.previewCache.delete(key);
 	}
@@ -638,55 +624,6 @@ function invalidatePreviewCache(ids) {
 		}
 	});
 	return pending;
-}
-
-// Copies page 1 from Zotero's internal reader into a small JPEG. The canvas lives in the
-// reader's iframe, not inside <attachment-preview>, and appears a bit after render().
-async function extractPreviewDataURL(win, previewEl, canceled, timeout = 4000) {
-	const state = G;
-	if (state.previewExtractionSupport === "unsupported") return null;
-	const t0 = Date.now();
-	let missingReaderProperty = false;
-	while (Date.now() - t0 < timeout) {
-		if (canceled() || !previewEl.isConnected) return null;
-		try {
-			const reader = previewEl._reader;
-			const internalReader = reader?._internalReader;
-			const primaryView = internalReader?._primaryView;
-			const w = primaryView?._iframeWindow;
-			// A declared property can still be empty while the native reader loads.
-			missingReaderProperty = !("_reader" in previewEl)
-				|| (reader != null && !("_internalReader" in reader))
-				|| (internalReader != null && !("_primaryView" in internalReader))
-				|| (primaryView != null && !("_iframeWindow" in primaryView));
-			const readerDoc = w?.document;
-			if (readerDoc) state.previewExtractionSupport = "supported";
-			const page = readerDoc?.querySelector('.page[data-page-number="1"]');
-			const canvas = page?.querySelector("canvas");
-			if (page && page.dataset.loaded === "true" && canvas && canvas.width > 0 && canvas.height > 0) {
-				const scale = Math.min(1, 360 / canvas.width);
-				const out = win.document.createElementNS(NS_HTML, "canvas");
-				out.width = Math.max(1, Math.round(canvas.width * scale));
-				out.height = Math.max(1, Math.round(canvas.height * scale));
-				const ctx = out.getContext("2d");
-				ctx.fillStyle = "#fff"; // JPEG has no alpha
-				ctx.fillRect(0, 0, out.width, out.height);
-				ctx.drawImage(canvas, 0, 0, out.width, out.height);
-				const src = out.toDataURL("image/jpeg", 0.82);
-				if (src.length > 100) return { src, ratio: canvas.width / canvas.height };
-			}
-		}
-		catch (e) {
-			Zotero.debug("[gallery-notes-view] extract failed: " + e);
-		}
-		await Zotero.Promise.delay(100);
-	}
-	if (missingReaderProperty && !canceled() && previewEl.isConnected && previewEl.dataset.previewStatus === "success"
-		&& state.previewExtractionSupport === "unknown") {
-		state.previewExtractionSupport = "unsupported";
-		Zotero.debug("[gallery-notes-view] reader document unavailable; using native previews for this session");
-	}
-	return null;
 }
 
 function mountCachedPreview(win, st, cover, cached) {
@@ -765,7 +702,7 @@ function scheduleBackgroundPreviews(win, st) {
 			st.backgroundPreviewIdle = null;
 			if (G?.windows.get(win) !== st || !st.active || st.tab !== "items"
 				|| !isLibraryTabSelected(win)
-				|| !G.settings.items.covers || G.previewExtractionSupport === "unsupported") return;
+				|| !G.settings.items.covers) return;
 			if (!win.document.hasFocus() || G.backgroundPreview || G.renderingPreview || G.activePreviewLookups
 				|| win.performance.now() - st.lastPreviewScroll < BACKGROUND_PREVIEW_DELAY) {
 				scheduleBackgroundPreviews(win, st);
@@ -814,7 +751,9 @@ function startPreview(win, st, cover, { recheck = false, force = false, retried 
 	st.retainedPreviews.delete(cover);
 	cover._gnvRequest?.abort.abort();
 	const abort = new win.AbortController();
-	const request = { win, st, cover, abort, force, retried, background };
+	const request = {
+		win, st, cover, abort, force, retried, background,
+	};
 	request.stale = () => G !== state || abort.signal.aborted || !cover.isConnected
 		|| (background && (!st.active || st.tab !== "items"));
 	cover._gnvRequest = request;
@@ -885,12 +824,13 @@ async function loadPreview(request, force) {
 	const id = attachmentPreviewID(att);
 	const revision = state.previewRevisions.get(id);
 	const invalidated = () => G !== state || state.previewRevisions.get(id) !== revision;
-	const cacheKey = await cacheKeyForAttachment(att);
+	const attachmentKey = await cacheKeyForAttachment(att);
 	if (stale() || invalidated()) return;
-	if (!cacheKey) {
+	if (!attachmentKey) {
 		if (!force) clearPreview(st, cover);
 		return;
 	}
+	const cacheKey = "worker-" + attachmentKey;
 	if (force) {
 		await state.previewInvalidations.get(id);
 		if (!stale() && !invalidated()) return queuePreviewRender(state, cacheKey, id, att, revision, request);
@@ -906,11 +846,15 @@ async function loadPreview(request, force) {
 		const manifest = await ensureDiskCacheLoaded().catch(() => null);
 		if (stale() || invalidated()) return;
 		if (request.background) {
-			if (state.previewCache.has(cacheKey) || manifest?.[cacheKey]?.file) return;
+			if (state.previewCache.has(cacheKey) || manifest?.[cacheKey]?.file
+				|| state.previewCache.has(attachmentKey) || manifest?.[attachmentKey]?.file) return;
 			return queuePreviewRender(state, cacheKey, id, att, revision, request);
 		}
 	}
-	const cached = await getPersistentPreview(cacheKey, () => stale() || invalidated());
+	const canceled = () => stale() || invalidated();
+	let cached = await getPersistentPreview(cacheKey, canceled);
+	// Older releases used the unprefixed cache key for the same PDF revision.
+	if (!cached && !canceled()) cached = await getPersistentPreview(attachmentKey, canceled);
 	if (stale() || invalidated()) return;
 	// Another render may have populated memory while this request read the disk.
 	const entry = G.previewCache.get(cacheKey) || cached;
@@ -923,8 +867,6 @@ async function loadPreview(request, force) {
 }
 
 function queuePreviewRender(state, cacheKey, id, att, revision, request) {
-	if (request.force) state.failedPreviewKeys.delete(cacheKey);
-	if (state.failedPreviewKeys.has(cacheKey)) return false;
 	const queueKey = request.force ? cacheKey + "_manual" : cacheKey;
 	let job = state.previewJobs.get(queueKey);
 	if (!job || job.revision !== revision) {
@@ -994,25 +936,6 @@ async function runPreviewRenders(state) {
 	}
 }
 
-// A detached Zotero preview can stop receiving iframe load events before
-// its render promise settles. Release the queue when its card is canceled.
-async function renderNativePreview(win, el, signal) {
-	let timer;
-	let cancel;
-	try {
-		const interrupted = new Promise(resolve => {
-			cancel = () => resolve(false);
-			signal.addEventListener("abort", cancel, { once: true });
-			timer = win.setTimeout(cancel, 8000);
-		});
-		return await Promise.race([el.render().then(() => true), interrupted]);
-	}
-	finally {
-		signal.removeEventListener("abort", cancel);
-		win.clearTimeout(timer);
-	}
-}
-
 function failPreviewJob(job) {
 	for (const request of job.requests) {
 		if (request.force && !request.stale()) showMessage("Trama", s("previewCorrectionFailed"));
@@ -1021,127 +944,7 @@ function failPreviewJob(job) {
 	job.requests.clear();
 }
 
-const MAC_CORRECTED_PREVIEW_SCRIPT = `
-ObjC.import("AppKit");
-ObjC.import("PDFKit");
-
-function run(args) {
-  const [input, output] = args;
-  const document = $.PDFDocument.alloc.initWithURL($.NSURL.fileURLWithPath(input));
-  if (!document || !document.pageCount) throw Error("No PDF page");
-  const page = document.pageAtIndex(0);
-  const cropBox = 1; // kPDFDisplayBoxCropBox
-  const { width, height } = page.boundsForBox(cropBox).size;
-  if (!(width > 0 && height > 0)) throw Error("Invalid PDF page bounds");
-  const scale = 480 / Math.max(width, height);
-  const sideways = Math.abs(page.rotation % 180) === 90;
-  const pixelWidth = Math.max(1, Math.round((sideways ? height : width) * scale));
-  const pixelHeight = Math.max(1, Math.round((sideways ? width : height) * scale));
-  const thumbnail = page.thumbnailOfSizeForBox($.NSMakeSize(pixelWidth, pixelHeight), cropBox);
-  const bitmap = $.NSBitmapImageRep.imageRepWithData(thumbnail.TIFFRepresentation);
-  const properties = $.NSDictionary.dictionaryWithObjectForKey($.NSNumber.numberWithDouble(0.82), $.NSImageCompressionFactor);
-  const jpeg = bitmap.representationUsingTypeProperties($.NSBitmapImageFileTypeJPEG, properties);
-  if (!jpeg.writeToFileAtomically(output, true)) throw Error("Could not save PDF preview");
-}
-`;
-
-async function previewProcessOptions(path, dest, corrected = false) {
-	if (Zotero.isMac) {
-		if (corrected) {
-			return {
-				command: "/usr/bin/nice",
-				arguments: ["-n", "15", "/usr/bin/osascript", "-l", "JavaScript",
-					"-e", MAC_CORRECTED_PREVIEW_SCRIPT, path, dest],
-			};
-		}
-		return {
-			command: "/usr/bin/nice",
-			arguments: ["-n", "15", "/usr/bin/sips", "-s", "format", "jpeg",
-				"-s", "formatOptions", "82", "-Z", "480", path, "--out", dest],
-		};
-	}
-
-	G.windowsPreviewCommand ??= Zotero.File.getContentsFromURLAsync(G.rootURI + "windows-preview.ps1").then(script => {
-		// Windows PowerShell expects UTF-16LE for -EncodedCommand.
-		let bytes = "";
-		for (let i = 0; i < script.length; i++) {
-			const code = script.charCodeAt(i);
-			bytes += String.fromCharCode(code & 255, code >> 8);
-		}
-		return btoa(bytes);
-	});
-	const script = await G.windowsPreviewCommand;
-	return {
-		command: PathUtils.join(Services.dirsvc.get("SysD", Ci.nsIFile).path,
-			"WindowsPowerShell", "v1.0", "powershell.exe"),
-		arguments: ["-NoLogo", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-EncodedCommand", script],
-		environmentAppend: true,
-		environment: { TRAMA_PREVIEW_INPUT: path, TRAMA_PREVIEW_OUTPUT: dest },
-	};
-}
-
-async function extractExternalPreview(job, request) {
-	const { win, abort, stale } = request;
-	const path = await job.att.getFilePathAsync();
-	if (!path || stale() || job.invalidated()) return null;
-	await ensureDiskCacheLoaded();
-	if (stale() || job.invalidated()) return null;
-
-	const dest = PathUtils.join(getPreviewCacheDir(), `render-${Zotero.Utilities.randomString(16)}.jpg`);
-	const { Subprocess } = ChromeUtils.importESModule("resource://gre/modules/Subprocess.sys.mjs");
-	let process;
-	let timer;
-	const cancel = () => { void process.kill(0).catch(error => Zotero.logError(error)); };
-	try {
-		const options = await previewProcessOptions(path, dest, request.force);
-		if (stale() || job.invalidated()) return null;
-		process = await Subprocess.call(options);
-		abort.signal.addEventListener("abort", cancel, { once: true });
-		if (stale() || job.invalidated()) cancel();
-		else timer = win.setTimeout(cancel, Zotero.isWin ? WINDOWS_PREVIEW_TIMEOUT : MAC_PREVIEW_TIMEOUT);
-		const { exitCode } = await process.wait();
-		if (exitCode !== 0 || stale() || job.invalidated()) return null;
-		const { size } = await IOUtils.stat(dest);
-		if (size < 4 || size > 512 * 1024) return null;
-		const bytes = await IOUtils.read(dest);
-		return bytes[0] === 0xff && bytes[1] === 0xd8 ? bytes : null;
-	}
-	finally {
-		abort.signal.removeEventListener("abort", cancel);
-		win.clearTimeout(timer);
-		if (process) await Promise.allSettled([process.stdin.close(), process.stdout.close()]);
-		await IOUtils.remove(dest, { ignoreAbsent: true }).catch(error => Zotero.logError(error));
-	}
-}
-
-async function renderExternalPreviewJob(job, request) {
-	const state = G;
-	let bytes;
-	try {
-		bytes = await extractExternalPreview(job, request);
-	}
-	catch (error) {
-		Zotero.logError(error);
-	}
-	if (request.stale() || job.invalidated()) {
-		job.requests.delete(request);
-		return;
-	}
-	if (!bytes) {
-		if (request.force) return failPreviewJob(job);
-		state.failedPreviewKeys.add(job.cacheKey);
-		if (state.failedPreviewKeys.size > MAX_FAILED_PREVIEWS) {
-			state.failedPreviewKeys.delete(state.failedPreviewKeys.values().next().value);
-		}
-		job.requests.clear();
-		return;
-	}
-	const entry = { src: bytesToDataURL(bytes) };
-	if (request.force) await publishCorrectedPreview(job, request, entry, bytes);
-	else publishPreview(job, entry, bytes);
-}
-
-async function publishCorrectedPreview(job, request, entry, bytes) {
+async function publishCorrectedPreview(job, request, entry) {
 	const img = new request.win.Image();
 	img.src = entry.src;
 	await img.decode();
@@ -1157,12 +960,12 @@ async function publishCorrectedPreview(job, request, entry, bytes) {
 	for (const consumer of job.requests) {
 		if (!consumer.background && !consumer.stale()) clearPreview(consumer.st, consumer.cover);
 	}
-	publishPreview(job, entry, bytes);
+	publishPreview(job, entry);
 }
 
-function publishPreview(job, entry, bytes) {
+function publishPreview(job, entry) {
 	putPreviewCache(job.cacheKey, entry);
-	queuePreviewWrite(() => putPersistentPreview(job.id, job.cacheKey, { ...entry, bytes }, job.invalidated));
+	queuePreviewWrite(() => putPersistentPreview("worker-" + job.id, job.cacheKey, entry, job.invalidated));
 	for (const consumer of job.requests) {
 		if (consumer.stale() || consumer.background) continue;
 		mountCachedPreview(consumer.win, consumer.st, consumer.cover, entry);
@@ -1171,68 +974,109 @@ function publishPreview(job, entry, bytes) {
 	job.requests.clear();
 }
 
-async function renderPreviewJob(job, request) {
-	if (Zotero.isMac || Zotero.isWin) return renderExternalPreviewJob(job, request);
-	const { win, st, cover, stale, force } = request;
-	const { att, cacheKey, invalidated } = job;
-	if (!ensurePreviewElement(win)) {
-		if (force) return failPreviewJob(job);
-		job.requests.delete(request);
-		return;
+function getPDFPreviewWorker(win, st) {
+	if (!st.pdfPreviewFrame) {
+		// Read the XPI entry as a local resource. Zotero.HTTP's URL handling
+		// can throw on jar: URLs in Zotero 11, before the worker starts.
+		G.pdfPreviewSource ??= Zotero.File.getContentsFromURL(G.rootURI + "preview-worker.mjs");
+		const doc = win.document;
+		const frame = doc.createXULElement("browser");
+		frame.setAttribute("type", "content");
+		frame.setAttribute("disablefastfind", "true");
+		frame.setAttribute("src", "resource://zotero/reader/reader.html");
+		frame.style.cssText = "position:fixed; width:1px; height:1px; opacity:0; pointer-events:none";
+		st.pdfPreviewFrame = frame;
+		st.pdfPreviewReady = new Promise((resolve, reject) => {
+			const onLoad = event => {
+				const renderingDoc = frame.contentDocument;
+				if ((event.originalTarget ?? event.target) !== renderingDoc || !renderingDoc?.head
+					|| !renderingDoc.documentURI.endsWith("/reader/reader.html")) return;
+				frame.removeEventListener("load", onLoad, true);
+				try {
+					if (st.pdfPreviewFrame !== frame) return;
+					renderingDoc.addEventListener("TramaPreviewWorkerReady", () => {
+						resolve(frame.contentWindow.wrappedJSObject.tramaPreviewWorker);
+					}, { once: true }, true);
+					const script = h(renderingDoc, "script", { type: "module" }, G.pdfPreviewSource
+						+ '\n document.dispatchEvent(new Event("TramaPreviewWorkerReady"));');
+					script.addEventListener("error", () => reject(new Error("Could not load the PDF preview worker")), { once: true });
+					renderingDoc.head.append(script);
+				}
+				catch (error) {
+					reject(error);
+				}
+			};
+			frame.addEventListener("load", onLoad, true);
+		});
+		doc.documentElement.append(frame);
 	}
-	const el = win.document.createXULElement("attachment-preview");
-	el.setAttribute("tabindex", "-1");
-	el.classList.add("gnv-preview-surface");
-	cover.append(el);
-	st.live.add(el);
-	if (!force) cover._gnvEl = el;
+	return st.pdfPreviewReady;
+}
+
+function closePDFPreviewWorker(st) {
+	const frame = st.pdfPreviewFrame;
+	st.pdfPreviewFrame = null;
+	st.pdfPreviewReady = null;
 	try {
-		el.disableResize = false;
-		el.item = att;
-		const rendered = await renderNativePreview(win, el, request.abort.signal);
-		if (stale() || invalidated() || !el.isConnected) {
-			job.requests.delete(request);
-			return;
-		}
-		if (!rendered || el.dataset.previewStatus === "fail") {
-			failPreviewJob(job);
-			return;
-		}
-		const extracted = await extractPreviewDataURL(win, el, () => stale() || invalidated());
-		if (stale() || invalidated() || !el.isConnected) {
-			job.requests.delete(request);
-			return;
-		}
-		if (!extracted) {
-			if (force) return failPreviewJob(job);
-			if (request.background) {
-				job.requests.delete(request);
-				return;
-			}
-			if (el.dataset.previewStatus !== "success") {
-				failPreviewJob(job);
-				return;
-			}
-			// Keep a successful native preview when its canvas could not be copied.
-			cover._gnvPreviewKey = cacheKey;
-			el.classList.add("gnv-preview-ready");
-			job.requests.delete(request);
-			return;
-		}
-		if (force) await publishCorrectedPreview(job, request, extracted);
+		frame?.contentWindow?.wrappedJSObject?.tramaPreviewWorker?.close();
+	}
+	catch (error) {
+		Zotero.logError(error);
+	}
+	finally {
+		frame?.remove();
+	}
+}
+
+async function renderPreviewJob(job, request) {
+	const { win, st, stale } = request;
+	const controller = new win.AbortController();
+	let engine;
+	const cancel = () => {
+		controller.abort();
+		engine?.cancel();
+	};
+	const signal = request.abort.signal;
+	let timer;
+	signal.addEventListener("abort", cancel, { once: true });
+	try {
+		const result = await Promise.race([
+			(async () => {
+				if (stale() || job.invalidated()) return null;
+				engine = await getPDFPreviewWorker(win, st);
+				if (controller.signal.aborted) return null;
+				const path = await job.att.getFilePathAsync();
+				if (!path || controller.signal.aborted) return null;
+				const bytes = await IOUtils.read(path);
+				if (controller.signal.aborted) return null;
+				const frame = st.pdfPreviewFrame;
+				return engine.render(Components.utils.cloneInto(bytes, frame.contentWindow));
+			})(),
+			new Promise(resolve => {
+				timer = win.setTimeout(() => {
+					Zotero.debug("[gallery-notes-view] PDF preview worker timed out");
+					cancel();
+					closePDFPreviewWorker(st);
+					resolve(null);
+				}, 6000);
+			}),
+		]);
+		if (stale() || job.invalidated()) job.requests.delete(request);
+		else if (result && request.force) await publishCorrectedPreview(job, request, result);
+		else if (result) publishPreview(job, result);
+		else failPreviewJob(job);
+	}
+	catch (error) {
+		if (stale()) job.requests.delete(request);
 		else {
-			clearPreview(st, cover);
-			publishPreview(job, extracted);
+			Zotero.logError(error);
+			closePDFPreviewWorker(st);
+			failPreviewJob(job);
 		}
 	}
 	finally {
-		if (force) {
-			el.remove();
-			st.live.delete(el);
-		}
-		else if (cover._gnvEl === el && (!cover._gnvPreviewKey || invalidated())) {
-			clearPreview(st, cover);
-		}
+		win.clearTimeout(timer);
+		signal.removeEventListener("abort", cancel);
 	}
 }
 
@@ -5975,13 +5819,7 @@ function renderItems(win, st, entries, noteSources) {
 		}
 		if (card !== next) {
 			if (card.parentNode === grid && typeof grid.moveBefore === "function") grid.moveBefore(card, next);
-			else {
-				const cover = card._gnvCover;
-				const remount = cover?._gnvEl?.localName === "attachment-preview";
-				if (remount) stopPreview(st, cover);
-				grid.insertBefore(card, next);
-				if (remount) startPreview(win, st, cover);
-			}
+			else grid.insertBefore(card, next);
 		}
 		const tags = card.querySelector(".gnv-tags-limited");
 		if (tags !== card._gnvLimitedTags) {
@@ -6844,6 +6682,7 @@ function onMainWindowUnload({ window: win }) {
 	for (const [el, type, fn, cap] of st.listeners) el.removeEventListener(type, fn, cap);
 	setNativeListHidden(win, st, false);
 	teardownPreviews(st);
+	closePDFPreviewWorker(st);
 	closePinnedNoteEditor(st);
 	st.overlay.remove();
 	st.host.classList.remove("gnv-host");
@@ -6957,9 +6796,7 @@ async function startup({ id, version, rootURI }) {
 		backgroundPreview: null,
 		activePreviewLookups: 0,
 		previewJobs: new Map(),
-		failedPreviewKeys: new Set(),
 		renderingPreview: false,
-		previewExtractionSupport: "unknown",
 		previewWrites: Promise.resolve(),
 		previewRevisions: new Map(),
 		previewInvalidations: new Map(),

@@ -273,23 +273,6 @@ button.gnv-note-pill:hover {
   to { opacity: 1; }
 }
 
-/* Zotero's <attachment-preview> shows the top of the first page, cropped by the cover. */
-.gnv-cover attachment-preview {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  width: 100%;
-  padding: 0;
-  max-height: none;
-  pointer-events: none;
-}
-
-.gnv-cover attachment-preview .btn-container,
-.gnv-cover attachment-preview .icon {
-  display: none !important;
-}
-
 .gnv-grid>.gnv-card {
   min-height: 0;
 }
