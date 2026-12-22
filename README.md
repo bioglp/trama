@@ -23,8 +23,8 @@ Start with a question, a method, or an emerging idea. Find relevant annotations 
 ### Extraction
 ![Extract notes](docs/images/extractNotes.png)
 
-### Citation in Library
-![Citation in Library](docs/images/citationIn.png)
+### Citations in Library
+![Citations in Library](docs/images/citationsIn.png)
 
 ## Installation
 
