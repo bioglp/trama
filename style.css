@@ -36,6 +36,46 @@
   pointer-events: auto;
 }
 
+.gnv-christmas-tree:not([hidden]) {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1;
+  font: 1.5cm/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  pointer-events: none;
+  user-select: none;
+}
+
+.gnv-christmas-snow {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  container-type: size;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.gnv-christmas-snow > span {
+  position: absolute;
+  top: -8px;
+  left: var(--flake-x);
+  width: var(--flake-size);
+  height: var(--flake-size);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 2px #6683a6;
+  opacity: .8;
+  animation: gnv-snowfall var(--flake-speed) linear var(--flake-delay) infinite;
+}
+
+@keyframes gnv-snowfall {
+  to { transform: translate(24px, calc(100cqh + 12px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gnv-christmas-snow { display: none; }
+}
+
 /* Zotero's splitter overlaps the edge of the Items pane by one pixel. */
 #zotero-layout-switcher[orient="horizontal"]:has(#gnv-overlay.gnv-active) > #zotero-items-splitter {
   z-index: 1001;
@@ -627,26 +667,43 @@ button.gnv-note-pill:hover {
   width: 340px;
   display: flex;
   flex-direction: column;
-  border: 1px solid rgba(128, 128, 128, .28);
-  border-radius: 10px;
-  background: var(--material-background, Canvas);
 }
 
 .gnv-kanban-header {
   position: sticky;
   top: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
   padding: 10px 12px;
   font-weight: 600;
-  background: var(--material-background, Canvas);
-  border-bottom: 1px solid rgba(128, 128, 128, .18);
+  border: 1px solid color-mix(in srgb, var(--gnv-kanban-color, GrayText) 45%, var(--material-background, Canvas));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--gnv-kanban-color, GrayText) 16%, var(--material-background, Canvas));
   z-index: 2;
+}
+
+.gnv-hide-kanban-headers .gnv-kanban-header {
+  display: none;
+}
+
+.gnv-hide-kanban-headers .gnv-kanban-body {
+  padding-top: 0;
+}
+
+.gnv-kanban-swatch {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+  background: var(--gnv-kanban-color, GrayText);
 }
 
 .gnv-kanban-body {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 10px;
+  padding: 10px 0 0;
 }
 
 .gnv-filter-select {
@@ -1586,4 +1643,152 @@ button.gnv-note-pill:hover {
   border: 1px solid var(--accent-blue, #4072e5);
   background: color-mix(in srgb, var(--accent-blue, #4072e5) 18%, transparent);
   pointer-events: none;
+}
+
+#gnv-grid-items.gnv-items-kanban {
+  --gnv-kanban-card-height: 383px;
+  grid-template-columns: repeat(5, minmax(240px, 304px));
+  grid-auto-rows: max-content;
+  overflow: auto;
+  align-items: start;
+}
+
+#gnv-grid-items.gnv-items-kanban[data-density="compact"] {
+  --gnv-kanban-card-height: 323px;
+  grid-template-columns: repeat(5, minmax(200px, 264px));
+}
+
+#gnv-grid-items.gnv-items-kanban[data-density="spacious"] {
+  --gnv-kanban-card-height: 448px;
+  grid-template-columns: repeat(5, minmax(285px, 328px));
+}
+
+.gnv-items-kanban .gnv-kanban-column {
+  width: auto;
+  min-width: 0;
+}
+
+.gnv-items-kanban .gnv-kanban-body {
+  min-block-size: 44px;
+}
+
+.gnv-items-kanban .gnv-item-card {
+  flex: none;
+  box-sizing: border-box;
+  block-size: var(--gnv-kanban-card-height);
+  min-height: 0;
+}
+
+.gnv-kanban-column.gnv-drop-target {
+  outline: none;
+}
+
+.gnv-kanban-column:is(.gnv-reading-drop, .gnv-drop-target) .gnv-kanban-header {
+  outline: 2px solid var(--accent-blue, #4072e5);
+  outline-offset: -2px;
+}
+
+#gnv-grid-items {
+  top: var(--gnv-items-filter-height, 44px);
+}
+
+#gnv-items-filters.gnv-grid-hidden {
+  display: none;
+}
+
+.gnv-items-sort {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.gnv-items-sort summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gnv-items-sort-panel {
+  position: absolute;
+  inset-inline-start: 0;
+  z-index: 1;
+  display: grid;
+  gap: 8px;
+  min-width: max-content;
+  margin-top: 4px;
+  padding: 10px;
+  border: 1px solid rgba(128, 128, 128, .35);
+  border-radius: 8px;
+  background: var(--material-background, Field);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .22);
+}
+
+.gnv-items-sort-panel ol {
+  margin: 0;
+  padding-inline-start: 24px;
+}
+
+.gnv-items-sort-row {
+  padding-block: 3px;
+  white-space: nowrap;
+}
+
+.gnv-items-sort-row > span {
+  display: inline-block;
+  min-width: 7ch;
+}
+
+.gnv-items-sort-row > :is(button, select) {
+  margin-inline-start: 4px;
+}
+
+.gnv-annot-filters > .gnv-reading-filter:not(.gnv-items-sort) {
+  margin-inline-start: auto;
+}
+
+.gnv-kanban-header[draggable="true"] {
+  cursor: grab;
+}
+
+.gnv-kanban-header[data-drop-side="before"] {
+  box-shadow: -3px 0 var(--accent-blue, #4072e5);
+}
+
+.gnv-kanban-header[data-drop-side="after"] {
+  box-shadow: 3px 0 var(--accent-blue, #4072e5);
+}
+
+.gnv-kanban-header:dir(rtl)[data-drop-side="before"] {
+  box-shadow: 3px 0 var(--accent-blue, #4072e5);
+}
+
+.gnv-kanban-header:dir(rtl)[data-drop-side="after"] {
+  box-shadow: -3px 0 var(--accent-blue, #4072e5);
+}
+
+.gnv-filter-search-group > .gnv-reading-filter {
+  flex: none;
+}
+
+.gnv-filter-search-group .gnv-filter-search {
+  flex: 0 1 235px;
+}
+
+.gnv-open-reader-badge:not([hidden]) {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 8px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+  border-radius: 50%;
+  color: var(--fill-primary, CanvasText);
+  background: var(--material-background, Canvas);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .13);
+}
+
+.gnv-open-reader-badge .gnv-ico {
+  width: 14px;
+  height: 14px;
 }

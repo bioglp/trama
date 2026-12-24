@@ -40,6 +40,11 @@ const STR = {
 		resizePinnedNote: "Resize pinned note",
 		noteBack: "Previous note", noteForward: "Next note", noteHistory: "Note history",
 		recentNotes: "Recent notes",
+		itemOpenInReader: "Open in Zotero reader", itemsUnread: "Unread / No status", itemsGrid: "Grid", itemsLayout: "Items layout",
+		itemsSort: "Sort by", itemsSortYear: "Year", itemsSortAuthor: "Author", itemsSortJournal: "Journal",
+		itemsSortLastRead: "Last read", itemsSortDateAdded: "Date added",
+		itemsSortNative: "Zotero order", itemsSortAdd: "Add field", itemsSortAsc: "Ascending", itemsSortDesc: "Descending",
+		itemsSortUp: "Move up", itemsSortDown: "Move down", itemsSortRemove: "Remove", readingMoveFailed: "Could not update reading status.",
 		readingFilter: "Reading status", readingShowAll: "Show all", readingHidden: "hidden", readingHiddenOne: "hidden",
 		summaryLabel: "Summary",
 		fullNoteLabel: "Full note",
@@ -105,6 +110,11 @@ const STR = {
 		resizePinnedNote: "Ridimensiona la nota fissata",
 		noteBack: "Nota precedente", noteForward: "Nota successiva", noteHistory: "Cronologia delle note",
 		recentNotes: "Note recenti",
+		itemOpenInReader: "Aperto nel lettore Zotero", itemsUnread: "Non letto / Senza stato", itemsGrid: "Griglia", itemsLayout: "Vista Items",
+		itemsSort: "Ordina per", itemsSortYear: "Anno", itemsSortAuthor: "Autore", itemsSortJournal: "Rivista",
+		itemsSortLastRead: "Ultima lettura", itemsSortDateAdded: "Data di aggiunta",
+		itemsSortNative: "Ordine Zotero", itemsSortAdd: "Aggiungi campo", itemsSortAsc: "Crescente", itemsSortDesc: "Decrescente",
+		itemsSortUp: "Sposta su", itemsSortDown: "Sposta giù", itemsSortRemove: "Rimuovi", readingMoveFailed: "Impossibile aggiornare lo stato di lettura.",
 		readingFilter: "Stato di lettura", readingShowAll: "Mostra tutti", readingHidden: "nascosti", readingHiddenOne: "nascosto",
 		summaryLabel: "Summary",
 		fullNoteLabel: "Nota completa",
@@ -172,8 +182,6 @@ const WINDOW_CSS = `
 .gnv-reading-filter {
   position: relative;
   flex: none;
-  margin: 8px 12px 4px 0;
-  margin-left: auto;
   white-space: nowrap;
 }
 
@@ -713,7 +721,7 @@ function scheduleBackgroundPreviews(win, st) {
 				scheduleBackgroundPreviews(win, st);
 				return;
 			}
-			for (const { _gnvCover: cover } of st.itemsGrid.children) {
+			for (const { _gnvCover: cover } of st.itemCards.values()) {
 				if (!cover || cover._gnvRequest || cover._gnvPreviewKey || st.preparedCovers.has(cover)
 					|| !cover._gnvItem.isRegularItem() || cover.getBoundingClientRect().top < viewport.bottom) continue;
 				st.preparedCovers.add(cover);
@@ -1682,7 +1690,12 @@ function itemCard(win, item) {
 	cover._gnvItem = item;
 	if (st.io) st.io.observe(cover);
 
-	const card = h(doc, "div", { class: "gnv-card gnv-item-card" }, cover);
+	const readerBadge = h(doc, "span", {
+		class: "gnv-open-reader-badge", hidden: "", role: "img",
+		title: s("itemOpenInReader"), "aria-label": s("itemOpenInReader"),
+	}, icon(doc, "journal"));
+	const card = h(doc, "div", { class: "gnv-card gnv-item-card" }, readerBadge, cover);
+	card._gnvReaderBadge = readerBadge;
 	card._gnvCover = cover;
 	card._gnvItemID = item.id;
 	card.addEventListener("click", () => {
@@ -1706,6 +1719,7 @@ function clearPaperDrag(st) {
 		Zotero.DragDrop.currentDragSource = null;
 	}
 	st.paperDragSource = null;
+	st.readingDrag = null;
 }
 
 function bindPaperDrag(win, st, card, item) {
@@ -1721,6 +1735,10 @@ function bindPaperDrag(win, st, card, item) {
 		st.paperDragSource = Zotero.DragDrop.currentDragSource = source;
 		try {
 			Zotero.Utilities.Internal.onDragItems(event, [item.id], card);
+			if (st.itemsKanban) {
+				event.dataTransfer.setData("application/x-trama-reading-item", String(item.id));
+				st.readingDrag = { item, collection: st.itemsGridCollection };
+			}
 		}
 		catch (error) {
 			clearPaperDrag(st);
@@ -1761,10 +1779,10 @@ function updateItemCard(win, st, card, item, signature, noteCount, annColors) {
 	const cover = card._gnvCover;
 	cover._gnvItem = item;
 	card.classList.toggle("gnv-selected", st.selItem === item.id);
-	if (signature === card._gnvSignature) return;
 	const readingColor = itemReadingColor(item);
 	if (readingColor) card.style.setProperty("--gnv-reading-color", readingColor);
 	else card.style.removeProperty("--gnv-reading-color");
+	if (signature === card._gnvSignature) return;
 	cover.firstElementChild.textContent = Zotero.ItemTypes.getLocalizedString(item.itemType);
 	const prefs = G.settings.items;
 	const title = item.getDisplayTitle() || s("untitled");
@@ -1832,15 +1850,12 @@ function itemHasTag(item, tagName) {
 }
 
 function itemReadingColor(item) {
-	const tag = ["#read", "#reading", "#toRead"]
-		.map(name => itemHasTag(item, name)).find(Boolean);
-	if (!tag) return "";
-	const status = tag.toLowerCase();
-	const custom = G.settings.quickTags.buttons;
-	const defaults = TramaSettings.defaults.quickTags.buttons;
-	return Zotero.Tags.getColor(item.libraryID, tag)?.color
-		|| custom.find(entry => entry.tag.toLowerCase() === status)?.color
-		|| defaults.find(entry => entry.tag.toLowerCase() === status)?.color;
+	const tags = new Set(item.getTags().map(({ tag }) => tag));
+	const stateTags = G.settings.reading;
+	const state = getReadingState(tags, stateTags);
+	if (state === "unassigned") return "";
+	const tag = stateTags[state].find(tag => tags.has(tag));
+	return readingTagColor(state, item.libraryID, tag);
 }
 
 function supportsQuickTags(item) {
@@ -1852,6 +1867,154 @@ const READING_STATE_PRIORITY = ["read", "reading", "toRead", "unread"];
 
 function getReadingState(tags, stateTags) {
 	return READING_STATE_PRIORITY.find(state => stateTags[state].some(tag => tags.has(tag))) || "unassigned";
+}
+
+const ITEMS_READING_COLUMNS = ["unread", "toRead", "reading", "read", "standalone"];
+
+function itemsReadingColumn(item) {
+	if (item.isNote()) return "standalone";
+	const state = item.isRegularItem()
+		? getReadingState(new Set(item.getTags().map(({ tag }) => tag)), G.settings.reading)
+		: "unassigned";
+	return state === "unassigned" ? "unread" : state;
+}
+
+function removeReadingTags(item, stateTags) {
+	const readingTags = new Set(Object.values(stateTags).flat());
+	for (const { tag } of item.getTags()) {
+		if (readingTags.has(tag)) item.removeTag(tag);
+	}
+}
+
+function readingColumnTag(state, stateTags) {
+	return stateTags[state].find(tag => getReadingState(new Set([tag]), stateTags) === state);
+}
+
+function readingTagColor(state, libraryID, tag) {
+	const lookup = buttons => buttons.find(entry => entry.tag.toLowerCase() === tag?.toLowerCase())?.color;
+	return (tag && libraryID != null && Zotero.Tags.getColor(libraryID, tag)?.color)
+		|| lookup(G.settings.quickTags.buttons)
+		|| lookup(TramaSettings.defaults.quickTags.buttons)
+		|| TramaSettings.defaults.quickTags.buttons[["toRead", "reading", "read"].indexOf(state)]?.color
+		|| "#888";
+}
+
+function readItemsColumnOrder() {
+	const saved = TramaSettings.readJSON(TramaSettings.prefix + "itemsColumnOrder", []);
+	return [...new Set([...(Array.isArray(saved) ? saved.filter(state => ITEMS_READING_COLUMNS.includes(state)) : []),
+		...ITEMS_READING_COLUMNS])];
+}
+
+function kanbanColumnOrder(pref, columns) {
+	const stored = TramaSettings.readJSON(TramaSettings.prefix + pref, []);
+	const keys = [...columns];
+	const preferred = Array.isArray(stored) ? stored : [];
+	return [...new Set([...preferred, ...keys])].filter(key => keys.includes(key));
+}
+
+function bindKanbanColumnOrder(win, st, header, state, pref, columns) {
+	const tab = st.tab;
+	const grid = tab === "items" ? st.itemsGrid : st.otherGrid;
+	const flavor = "application/x-trama-reading-column";
+	const clear = () => header.removeAttribute("data-drop-side");
+	const targetSide = event => {
+		const drag = st.kanbanColumnDrag;
+		if (!st.active || st.tab !== tab || !drag || drag.pref !== pref || drag.state === state
+			|| drag.collection !== collSig(win) || !event.dataTransfer?.types.includes(flavor)) return null;
+		const rect = header.getBoundingClientRect();
+		const left = event.clientX < rect.left + rect.width / 2;
+		return left !== (win.getComputedStyle(header).direction === "rtl") ? "before" : "after";
+	};
+	header.draggable = true;
+	header.addEventListener("dragstart", event => {
+		if (!event.dataTransfer) return;
+		event.stopPropagation();
+		event.dataTransfer.effectAllowed = "move";
+		event.dataTransfer.setData(flavor, state);
+		st.kanbanColumnDrag = { state, pref, collection: collSig(win) };
+	});
+	header.addEventListener("dragover", event => {
+		const side = targetSide(event);
+		if (!side) return;
+		event.preventDefault();
+		event.stopPropagation();
+		event.dataTransfer.dropEffect = "move";
+		header.dataset.dropSide = side;
+	});
+	header.addEventListener("dragleave", event => {
+		if (!header.contains(event.relatedTarget)) clear();
+	});
+	header.addEventListener("drop", event => {
+		clear();
+		const side = targetSide(event);
+		if (!side) return;
+		event.preventDefault();
+		event.stopPropagation();
+		const { state: source } = st.kanbanColumnDrag;
+		st.kanbanColumnDrag = null;
+		const stored = TramaSettings.readJSON(TramaSettings.prefix + pref, []);
+		const order = [...new Set([...(Array.isArray(stored) ? stored : []), ...columns()])]
+			.filter(key => key !== source);
+		order.splice(order.indexOf(state) + Number(side === "after"), 0, source);
+		if (tab === "items") G.itemsColumnOrder = order;
+		Zotero.Prefs.set(TramaSettings.prefix + pref, JSON.stringify(order));
+		scheduleRender(win, 0);
+	});
+	header.addEventListener("dragend", () => {
+		st.kanbanColumnDrag = null;
+		for (const marker of grid.querySelectorAll("[data-drop-side]")) marker.removeAttribute("data-drop-side");
+	});
+}
+
+function bindReadingColumn(win, st, column, state) {
+	const canDrop = event => {
+		const drag = st.readingDrag;
+		const stateTags = G.settings.reading;
+		const tag = readingColumnTag(state, stateTags);
+		return drag && st.active && st.tab === "items" && st.itemsKanban
+			&& drag.collection === collSig(win) && !G.readingMoves.has(drag.item.id)
+			&& event.dataTransfer?.types.includes("application/x-trama-reading-item")
+			&& Zotero.Libraries.get(drag.item.libraryID)?.editable
+			&& itemsReadingColumn(drag.item) !== state
+			&& (tag || state === "unread");
+	};
+	column.addEventListener("dragover", event => {
+		if (!canDrop(event)) return;
+		event.preventDefault();
+		event.stopPropagation();
+		event.dataTransfer.dropEffect = "move";
+		column.classList.add("gnv-reading-drop");
+	});
+	column.addEventListener("dragleave", event => {
+		if (!column.contains(event.relatedTarget)) column.classList.remove("gnv-reading-drop");
+	});
+	column.addEventListener("drop", async event => {
+		column.classList.remove("gnv-reading-drop");
+		if (!canDrop(event)) return;
+		event.preventDefault();
+		event.stopPropagation();
+		const item = st.readingDrag.item;
+		clearPaperDrag(st);
+		const moves = G.readingMoves;
+		moves.add(item.id);
+		const previousTags = item.getTags();
+		try {
+			const stateTags = G.settings.reading;
+			const tag = readingColumnTag(state, stateTags);
+			removeReadingTags(item, stateTags);
+			if (tag) item.addTag(tag);
+			await item.saveTx();
+		}
+		catch (error) {
+			item.setTags(previousTags);
+			Zotero.logError(error);
+			showMessage(state === "unread" ? s("itemsUnread") : TramaSettings.readingLabel(state), s("readingMoveFailed"));
+		}
+		finally {
+			moves.delete(item.id);
+			scheduleRender(win, 0);
+		}
+	});
 }
 
 async function toggleItemQuickTag(win, item, tagName, color) {
@@ -1866,10 +2029,7 @@ async function toggleItemQuickTag(win, item, tagName, color) {
 	if (requestedState !== "unassigned") {
 		const tags = new Set(item.getTags().map(({ tag }) => tag));
 		const sameState = getReadingState(tags, stateTags) === requestedState;
-		const readingTags = new Set(Object.values(stateTags).flat());
-		for (const tag of tags) {
-			if (readingTags.has(tag)) item.removeTag(tag);
-		}
+		removeReadingTags(item, stateTags);
 		// The click on the current state clears it; a different one replaces it.
 		exists = sameState ? tagName : null;
 	}
@@ -2215,7 +2375,7 @@ async function onNewItemPDFDrop(win, st, paths) {
 	const reveal = async id => {
 		const selected = await pane.itemsView.selectItems([id], true);
 		if (!selected || !stillInView("")) return;
-		st.pendingReveal = id;
+		promoteSelectedItem(win, st, true);
 		await render(win);
 	};
 	if (!attachment.parentID) await reveal(attachment.id);
@@ -3958,7 +4118,9 @@ function renderNotesKanban(win, st, data) {
 		groups.get(color).push(entry);
 	}
 
-	for (const [color, entries] of groups) {
+	const columns = kanbanColumnOrder("notesColumnOrder", groups.keys());
+	for (const color of columns) {
+		const entries = groups.get(color);
 		const title = color === "none"
 			? s("neutralColor")
 			: annotationColorLabel(win, color);
@@ -3987,13 +4149,16 @@ function renderNotesKanban(win, st, data) {
 				"div",
 				{
 					class: "gnv-kanban-header",
-					style: `border-top:6px solid ${headerColor}`
+					style: `--gnv-kanban-color: ${headerColor}`,
 				},
-				`${title} (${entries.length})`
+				h(doc, "span", { class: "gnv-kanban-swatch", "aria-hidden": "true" }),
+				title,
+				` (${entries.length})`
 			),
 			body
 		);
 
+		bindKanbanColumnOrder(win, st, column.firstElementChild, color, "notesColumnOrder", () => columns);
 		grid.append(column);
 	}
 }
@@ -5278,6 +5443,19 @@ function initialFilters(settings) {
 	};
 }
 
+function matchesItemsSearch(item, terms) {
+	if (!terms.length) return true;
+	const fields = [item.getDisplayTitle(), ...item.getTags().map(({ tag }) => tag)];
+	if (item.isRegularItem()) {
+		for (const creator of item.getCreators()) fields.push(creator.firstName, creator.lastName);
+		for (const field of ["date", "publicationTitle", "DOI", "ISBN", "ISSN", "abstractNote", "extra", "url"]) {
+			fields.push(item.getField(field));
+		}
+	}
+	const text = cleanInlineText(fields.filter(Boolean).join(" ")).toLowerCase();
+	return terms.every(term => text.includes(term));
+}
+
 function filterGalleryItems(items, hiddenStates, stateTags, hideStandaloneNotes) {
 	if (!hiddenStates.length && !hideStandaloneNotes) return items;
 	const hidden = new Set(hiddenStates);
@@ -5287,6 +5465,138 @@ function filterGalleryItems(items, hiddenStates, stateTags, hideStandaloneNotes)
 		const tags = new Set(item.getTags().map(({ tag }) => tag));
 		return !hidden.has(getReadingState(tags, stateTags));
 	});
+}
+
+const ITEM_SORT_FIELDS = {
+	year: item => {
+		if (!item.isRegularItem()) return null;
+		const year = itemYear(item);
+		return /^\d{4}$/.test(year) ? Number(year) : null;
+	},
+	author: item => {
+		if (!item.isRegularItem()) return "";
+		const creator = item.getCreators()[0];
+		return creator?.lastName?.trim() || creator?.firstName?.trim() || "";
+	},
+	journal: item => item.isRegularItem() ? String(item.getField("publicationTitle") || "").trim() : "",
+	lastRead: item => {
+		if (!item.isRegularItem() && !item.isAttachment()) return null;
+		if (typeof item.getItemLastRead === "function") return item.getItemLastRead();
+		if (item.isAttachment()) return item.attachmentLastRead;
+		return Math.max(0, ...item.getAttachments(false).map(id => Zotero.Items.get(id)?.attachmentLastRead || 0));
+	},
+	dateAdded: item => item.dateAdded || "",
+};
+
+function itemSortCriterion(key, direction) {
+	return { key, direction: direction ?? (["year", "lastRead", "dateAdded"].includes(key) ? "desc" : "asc") };
+}
+
+function readItemSortOrder() {
+	const stored = TramaSettings.readJSON(TramaSettings.prefix + "itemsSort", []);
+	const criteria = new Map();
+	if (Array.isArray(stored)) {
+		for (const entry of stored) {
+			const key = typeof entry === "string" ? entry : entry?.key;
+			if (typeof key !== "string" || !Object.hasOwn(ITEM_SORT_FIELDS, key) || criteria.has(key)) continue;
+			const direction = entry?.direction;
+			criteria.set(key, itemSortCriterion(key, direction === "asc" || direction === "desc" ? direction : undefined));
+		}
+	}
+	return [...criteria.values()];
+}
+
+function sortGalleryItems(items, order) {
+	if (!order.length) return items;
+	const collator = new Intl.Collator(Zotero.locale || "en", { sensitivity: "base", numeric: true });
+	const keyed = items.map(item => ({ item, values: order.map(({ key }) => ITEM_SORT_FIELDS[key](item)) }));
+	keyed.sort((a, b) => {
+		for (const [index, { key, direction }] of order.entries()) {
+			const left = a.values[index];
+			const right = b.values[index];
+			if (!left || !right) {
+				if (Boolean(left) !== Boolean(right)) return left ? -1 : 1;
+				continue;
+			}
+			const result = typeof left === "number" ? left - right : collator.compare(left, right);
+			if (result) return direction === "desc" ? -result : result;
+		}
+		return 0;
+	});
+	return keyed.map(({ item }) => item);
+}
+
+function makeItemsSortControls(win, st) {
+	const doc = win.document;
+	const labels = { year: s("itemsSortYear"), author: s("itemsSortAuthor"), journal: s("itemsSortJournal"),
+		lastRead: s("itemsSortLastRead"), dateAdded: s("itemsSortDateAdded") };
+	const summary = h(doc, "summary");
+	const panel = h(doc, "div", { class: "gnv-items-sort-panel", role: "group", "aria-label": s("itemsSort") });
+	const details = h(doc, "details", { class: "gnv-items-sort gnv-reading-filter" }, summary, panel);
+	let renderedOrder;
+	const update = (order, focusKey) => {
+		G.itemsSort = order;
+		Zotero.Prefs.set(TramaSettings.prefix + "itemsSort", JSON.stringify(order));
+		refresh();
+		const focus = focusKey && panel.querySelector(`[data-sort-focus="${focusKey}"]:not(:disabled)`);
+		(focus || panel.querySelector("select") || summary).focus();
+		st.resetScroll = true;
+		st.limits.items = CARD_STEP;
+		scheduleRender(win, 0);
+	};
+	const refresh = () => {
+		const order = G.itemsSort;
+		if (renderedOrder === order) return;
+		renderedOrder = order;
+		const description = order.map(({ key, direction }) => labels[key] + (direction === "asc" ? " ↑" : " ↓"));
+		summary.textContent = description.length ? `${s("itemsSort")} · ${description.join(" · ")}` : s("itemsSort");
+		const rows = order.map(({ key, direction }, index) => {
+			const identifier = action => `${key}-${action}`;
+			const move = (offset, action) => {
+				const next = [...order];
+				const target = index + offset;
+				[next[index], next[target]] = [next[target], next[index]];
+				update(next, identifier(action));
+			};
+			const button = (action, symbol, label, disabled, onclick) => {
+				const name = `${label}: ${labels[key]}`;
+				return h(doc, "button", { type: "button", title: name, "aria-label": name,
+					"data-sort-focus": identifier(action), disabled: disabled ? "" : null, onclick }, symbol);
+			};
+			return h(doc, "li", { class: "gnv-items-sort-row" },
+				h(doc, "span", {}, labels[key]),
+				h(doc, "select", {
+					"aria-label": labels[key],
+					"data-sort-focus": identifier("direction"),
+					onchange: event => update(order.map(entry => entry.key === key
+						? itemSortCriterion(key, event.target.value) : entry), identifier("direction")),
+				}, ["asc", "desc"].map(value => h(doc, "option", {
+					value, selected: value === direction ? "" : null,
+				}, s(value === "asc" ? "itemsSortAsc" : "itemsSortDesc")))),
+				button("up", "↑", s("itemsSortUp"), index === 0, () => move(-1, "up")),
+				button("down", "↓", s("itemsSortDown"), index === order.length - 1, () => move(1, "down")),
+				button("remove", "×", s("itemsSortRemove"), false,
+					() => update(order.filter(entry => entry.key !== key), "add")));
+		});
+		const available = Object.entries(labels).filter(([key]) => !order.some(entry => entry.key === key));
+		const add = available.length ? h(doc, "select", {
+			"aria-label": s("itemsSortAdd"),
+			"data-sort-focus": "add",
+			onchange: event => {
+				const key = event.target.value;
+				if (key) update([...order, itemSortCriterion(key)], `${key}-direction`);
+			},
+		}, h(doc, "option", { value: "", disabled: "", selected: "" }, s("itemsSortAdd")),
+		available.map(([value, label]) => h(doc, "option", { value }, label))) : null;
+		panel.replaceChildren(...[
+			rows.length ? h(doc, "ol", {}, rows) : h(doc, "div", {}, s("itemsSortNative")),
+			add,
+			rows.length ? h(doc, "button", { type: "button", onclick: () => update([], "add") }, s("itemsSortNative")) : null,
+		].filter(Boolean));
+	};
+	st.refreshItemsSort = refresh;
+	refresh();
+	return details;
 }
 
 function makeReadingFilter(win, st) {
@@ -5327,8 +5637,7 @@ function makeReadingFilter(win, st) {
 	return h(doc, "details", { class: "gnv-reading-filter" }, summary, panel);
 }
 
-function updateOpenPaperIndicators(select) {
-	if (!select) return;
+function getOpenPaperIDs() {
 	const attachmentIDs = new Set((Zotero.Reader.getWindowStates?.() || []).map(reader => reader.itemID));
 	for (const win of Zotero.getMainWindows()) {
 		for (const tab of win.Zotero_Tabs?.getState() || []) {
@@ -5340,12 +5649,30 @@ function updateOpenPaperIndicators(select) {
 	const openPapers = new Set();
 	for (const id of attachmentIDs) {
 		const attachment = Zotero.Items.get(id);
-		if (attachment?.parentID) openPapers.add(String(attachment.parentID));
+		if (attachment) openPapers.add(attachment.parentID || attachment.id);
 	}
+	return openPapers;
+}
+
+function updateItemReaderBadges(st) {
+	if (!st.itemCards.size) return;
+	const openPapers = getOpenPaperIDs();
+	for (const [id, card] of st.itemCards) {
+		const badge = card._gnvReaderBadge;
+		if (badge) {
+			const hidden = !openPapers.has(id);
+			if (badge.hidden !== hidden) badge.hidden = hidden;
+		}
+	}
+}
+
+function updateOpenPaperIndicators(select) {
+	if (!select) return;
+	const openPapers = getOpenPaperIDs();
 	for (const option of select.options) {
 		const title = option.dataset.paperTitle;
 		if (title === undefined) continue;
-		const isOpen = openPapers.has(option.value);
+		const isOpen = openPapers.has(Number(option.value));
 		option.classList.toggle("gnv-paper-open", isOpen);
 		const label = isOpen ? `> ${title}` : title;
 		if (option.textContent !== label) option.textContent = label;
@@ -5464,26 +5791,28 @@ function renderAnnotationFilters(win, st, anns) {
 }
 
 function renderFilterSearch(st, tab, controls, renderResults) {
-	const el = st.filtersEl;
+	const items = tab === "items";
+	const el = items ? st.itemsFiltersEl : st.filtersEl;
 	const doc = el.ownerDocument;
 	const annotations = tab === "annotations";
 	const isIt = TramaSettings.italian();
 	const searchLabel = annotations
 		? (isIt ? "Cerca nelle annotazioni" : "Search annotations")
-		: (isIt ? "Cerca nelle note" : "Search notes");
+		: items ? (isIt ? "Cerca negli item" : "Search items")
+			: (isIt ? "Cerca nelle note" : "Search notes");
 	const group = el.querySelector(".gnv-filter-search-group") || h(doc, "div", { class: "gnv-filter-search-group" },
 		h(doc, "div", { class: "gnv-filter-search" },
 			h(doc, "input", { type: "text", role: "searchbox" }),
 			h(doc, "button", { type: "button", hidden: "",
 				"aria-label": isIt ? "Cancella ricerca" : "Clear search" }, "×")));
-	const search = group.lastElementChild;
+	const search = group.querySelector(".gnv-filter-search");
 	if (annotations) {
 		if (!group.contains(st.selInfoEl)) search.before(st.selInfoEl);
 	}
 	else st.selInfoEl.remove();
 
 	const [input, clear] = search.children;
-	const query = st.textQueries[tab];
+	const query = st.textQueries[tab] || "";
 	input.placeholder = searchLabel;
 	input.setAttribute("aria-label", searchLabel);
 	if (input.value !== query) input.value = query;
@@ -5493,7 +5822,7 @@ function renderFilterSearch(st, tab, controls, renderResults) {
 		st.textQueries[tab] = input.value;
 		clear.hidden = !input.value;
 		st.limits[tab] = CARD_STEP;
-		st.otherGrid.scrollTop = 0;
+		(items ? st.itemsGrid : st.otherGrid).scrollTop = 0;
 		renderResults();
 	};
 	input.oninput = update;
@@ -5504,10 +5833,14 @@ function renderFilterSearch(st, tab, controls, renderResults) {
 	};
 	if (!el.contains(group)) el.append(group);
 	// Keep the field mounted so collection refreshes preserve focus and caret.
-	for (const control of [...el.children]) {
-		if (control !== group) control.remove();
+	const next = controls.filter(Boolean);
+	const previous = [...el.children].filter(control => control !== group);
+	if (previous.length !== next.length || previous.some((control, index) => control !== next[index])) {
+		for (const control of previous) {
+			if (!next.includes(control)) control.remove();
+		}
+		group.before(...next);
 	}
-	group.before(...controls.filter(Boolean));
 }
 
 function filterAnnotations(anns, st) {
@@ -5696,6 +6029,39 @@ function bindItemsRefresh(win, st) {
 	refresh?.addListener(st.onItemsRefresh);
 }
 
+function showChristmasTree(date = new Date()) {
+	const month = date.getMonth();
+	const day = date.getDate();
+	return G.settings.appearance.decorativeIcons
+		&& ((month === 11 && day >= 20) || (month === 0 && day <= 6));
+}
+
+function stopChristmasSnow(win, st) {
+	st.christmasSnow?.remove();
+	st.christmasSnow = null;
+	win.clearTimeout(st.christmasSnowTimer);
+	st.christmasSnowTimer = null;
+}
+
+function updateChristmasSnow(win, st) {
+	const now = new Date();
+	if (!st.active || st.tab !== "items" || !isLibraryTabSelected(win)
+		|| !G.settings.appearance.decorativeIcons || now.getMonth() !== 11 || now.getDate() !== 25
+		|| win.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+		if (st.christmasSnow) stopChristmasSnow(win, st);
+		return;
+	}
+	if (G.christmasSnowWindows.has(win)) return;
+	G.christmasSnowWindows.add(win);
+	const doc = win.document;
+	const flakes = Array.from({ length: 28 }, () => h(doc, "span", {
+		style: `--flake-x:${Math.random() * 100}%;--flake-size:${2 + Math.random() * 3}px;--flake-speed:${7 + Math.random() * 8}s;--flake-delay:-${Math.random() * 15}s;`,
+	}));
+	st.christmasSnow = h(doc, "div", { class: "gnv-christmas-snow", "aria-hidden": "true" }, flakes);
+	st.overlay.append(st.christmasSnow);
+	st.christmasSnowTimer = win.setTimeout(() => stopChristmasSnow(win, st), 60_000);
+}
+
 function pollView(win) {
 	syncActiveLibraryView(win);
 	const st = G && G.windows.get(win);
@@ -5703,12 +6069,15 @@ function pollView(win) {
 	if (G.settings.navigation.collectionReadingSessions) bindItemsRefresh(win, st);
 	trackReadingSession(win, st);
 	if (!st.active) return;
+	st.christmasTree.hidden = !showChristmasTree();
+	updateChristmasSnow(win, st);
 	const readerSelected = !isLibraryTabSelected(win);
 	if (readerSelected !== st.previewPausedForReader) {
 		st.previewPausedForReader = readerSelected;
 		if (readerSelected) stopBackgroundPreviews(st);
 		else scheduleBackgroundPreviews(win, st);
 	}
+	if (st.tab === "items") updateItemReaderBadges(st);
 	if (st.tab === "annotations") {
 		updateOpenPaperIndicators(st.filtersEl.querySelector(".gnv-paper-select"));
 		syncOpenNoteAnnotations(win, st);
@@ -5753,7 +6122,7 @@ function itemCardSignature(item, noteCount, annColors) {
 }
 
 // Reconcile cards by ID so metadata changes and pagination keep existing covers mounted.
-function renderItems(win, st, entries, noteSources) {
+function renderItems(win, st, groups, noteSources) {
 	const doc = win.document;
 	const grid = st.itemsGrid;
 	const scroll = st.resetScroll ? 0 : grid.scrollTop;
@@ -5766,7 +6135,8 @@ function renderItems(win, st, entries, noteSources) {
 		}
 	}
 
-	const shown = entries.slice(0, st.limits.items);
+	const libraryID = st.itemsKanban ? win.ZoteroPane.getCollectionTreeRows()[0]?.ref?.libraryID : null;
+	const shown = [...groups.values()].flatMap(entries => entries.slice(0, st.limits.items));
 	const ids = new Set(shown.map(({ item }) => item.id));
 	for (const [id, card] of st.itemCards) {
 		if (ids.has(id)) continue;
@@ -5780,74 +6150,103 @@ function renderItems(win, st, entries, noteSources) {
 		st.itemCards.delete(id);
 	}
 
-	let next = grid.firstChild;
-	for (const { item, noteCount, colors } of shown) {
-		let card = st.itemCards.get(item.id);
-		if (item.isNote()) {
-			const sources = noteSources.get(item.id);
-			const signature = JSON.stringify([item.getNote(), item.getTags(), sources,
-				item.getTags().map(({ tag }) => Zotero.Tags.getColor(item.libraryID, tag))]);
-			if (card?._gnvSignature !== signature) {
-				const replacement = noteCard(win, { note: item, parent: null, sources, inItems: true });
-				replacement._gnvSignature = signature;
-				if (card === next) next = card.nextSibling;
-				if (card?._gnvSnippet) st.noteExcerptObserver?.unobserve(card._gnvSnippet);
-				if (card?._gnvLimitedTags) st.tagRowsObserver?.unobserve(card._gnvLimitedTags);
-				card?.remove();
-				card = replacement;
-				const snippet = card.querySelector(".gnv-note-snippet");
-				if (snippet) {
-					st.noteExcerptObserver ??= new win.ResizeObserver(entries => {
-						for (const { target } of entries) {
-							target.classList.toggle("gnv-note-snippet-overflow", target.scrollHeight > target.clientHeight);
-						}
-					});
-					card._gnvSnippet = snippet;
-					st.noteExcerptObserver.observe(snippet);
+	let columnIndex = 0;
+	for (const [state, entries] of groups) {
+		let container = grid;
+		if (state) {
+			let column = st.readingColumns.get(state);
+			if (!column) {
+				const swatch = h(doc, "span", { class: "gnv-kanban-swatch", "aria-hidden": "true" });
+				const title = h(doc, "span");
+				const count = h(doc, "span");
+				const header = h(doc, "div", { class: "gnv-kanban-header" }, swatch, title, count);
+				const body = h(doc, "div", { class: "gnv-kanban-body" });
+				const element = h(doc, "section", { class: "gnv-kanban-column" }, header, body);
+				if (state !== "standalone") bindReadingColumn(win, st, element, state);
+				bindKanbanColumnOrder(win, st, header, state, "itemsColumnOrder", () => G.itemsColumnOrder);
+				grid.append(element);
+				column = { element, title, count, body };
+				st.readingColumns.set(state, column);
+			}
+			const atIndex = grid.children[columnIndex++];
+			if (atIndex !== column.element) {
+				if (typeof grid.moveBefore === "function") grid.moveBefore(column.element, atIndex);
+				else grid.insertBefore(column.element, atIndex);
+			}
+			const label = state === "standalone" ? s("standaloneFilter")
+				: state === "unread" ? s("itemsUnread") : TramaSettings.readingLabel(state);
+			column.title.textContent = label;
+			column.count.textContent = `(${entries.length})`;
+			column.element.firstElementChild.title = label;
+			column.element.style.setProperty("--gnv-kanban-color",
+				readingTagColor(state, libraryID ?? entries[0]?.item.libraryID, state === "standalone" ? null : readingColumnTag(state, G.settings.reading)));
+			container = column.body;
+		}
+		let next = container.firstChild;
+		for (const { item, noteCount, colors } of entries.slice(0, st.limits.items)) {
+			let card = st.itemCards.get(item.id);
+			if (item.isNote()) {
+				const sources = noteSources.get(item.id);
+				const signature = JSON.stringify([item.getNote(), item.getTags(), sources,
+					item.getTags().map(({ tag }) => Zotero.Tags.getColor(item.libraryID, tag))]);
+				if (card?._gnvSignature !== signature) {
+					const replacement = noteCard(win, { note: item, parent: null, sources, inItems: true });
+					replacement._gnvSignature = signature;
+					if (card === next) next = card.nextSibling;
+					if (card?._gnvSnippet) st.noteExcerptObserver?.unobserve(card._gnvSnippet);
+					if (card?._gnvLimitedTags) st.tagRowsObserver?.unobserve(card._gnvLimitedTags);
+					card?.remove();
+					card = replacement;
+					const snippet = card.querySelector(".gnv-note-snippet");
+					if (snippet) {
+						st.noteExcerptObserver ??= new win.ResizeObserver(entries => {
+							for (const { target } of entries) {
+								target.classList.toggle("gnv-note-snippet-overflow", target.scrollHeight > target.clientHeight);
+							}
+						});
+						card._gnvSnippet = snippet;
+						st.noteExcerptObserver.observe(snippet);
+					}
+					st.itemCards.set(item.id, card);
 				}
-				st.itemCards.set(item.id, card);
+				card.classList.toggle("gnv-selected", st.selItem === item.id);
 			}
-			card.classList.toggle("gnv-selected", st.selItem === item.id);
-		}
-		else {
-			if (!card) {
-				card = itemCard(win, item);
-				st.itemCards.set(item.id, card);
+			else {
+				if (!card) {
+					card = itemCard(win, item);
+					st.itemCards.set(item.id, card);
+				}
+				const signature = itemCardSignature(item, noteCount, colors);
+				updateItemCard(win, st, card, item, signature, noteCount, colors);
 			}
-			const signature = itemCardSignature(item, noteCount, colors);
-			updateItemCard(win, st, card, item, signature, noteCount, colors);
-		}
-		if (card !== next) {
-			if (card.parentNode === grid && typeof grid.moveBefore === "function") grid.moveBefore(card, next);
-			else grid.insertBefore(card, next);
-		}
-		const tags = card.querySelector(".gnv-tags-limited");
-		if (tags !== card._gnvLimitedTags) {
-			if (card._gnvLimitedTags) st.tagRowsObserver?.unobserve(card._gnvLimitedTags);
-			card._gnvLimitedTags = tags;
-			if (tags) {
-				st.tagRowsObserver ??= new win.ResizeObserver(entries => {
-					for (const { target } of entries) fitTagRows(target);
-				});
-				st.tagRowsObserver.observe(tags);
+			if (card !== next) {
+				if (card.isConnected && typeof container.moveBefore === "function") container.moveBefore(card, next);
+				else container.insertBefore(card, next);
 			}
+			const tags = card.querySelector(".gnv-tags-limited");
+			if (tags !== card._gnvLimitedTags) {
+				if (card._gnvLimitedTags) st.tagRowsObserver?.unobserve(card._gnvLimitedTags);
+				card._gnvLimitedTags = tags;
+				if (tags) {
+					st.tagRowsObserver ??= new win.ResizeObserver(entries => {
+						for (const { target } of entries) fitTagRows(target);
+					});
+					st.tagRowsObserver.observe(tags);
+				}
+			}
+			next = card.nextSibling;
 		}
-		next = card.nextSibling;
+		const footerKey = entries.length ? Math.max(0, entries.length - st.limits.items) : "empty";
+		if (footerKey !== st.itemsFooterKeys.get(state)) {
+			st.itemsFooterKeys.set(state, footerKey);
+			container.querySelector(":scope > :is(.gnv-more, .gnv-empty)")?.remove();
+			if (!entries.length && !state) {
+				container.append(h(doc, "div", { class: "gnv-empty gnv-empty-import" }, s("empty"), " ", s("dropEmpty")));
+			}
+			else appendMore(doc, win, st, container, "items", entries.length);
+		}
 	}
-	const footerKey = shown.length ? entries.length - shown.length : "empty";
-	if (footerKey !== st.itemsFooterKey) {
-		st.itemsFooterKey = footerKey;
-		while (next) {
-			const node = next;
-			next = next.nextSibling;
-			node.remove();
-		}
-		if (!shown.length) {
-			const target = h(doc, "div", { class: "gnv-empty gnv-empty-import" }, s("empty"), " ", s("dropEmpty"));
-			grid.append(target);
-		}
-		else appendMore(doc, win, st, grid, "items", entries.length);
-	}
+	updateItemReaderBadges(st);
 	grid.scrollTop = scroll;
 }
 
@@ -5890,7 +6289,7 @@ function renderAnnotationsKanban(win, st, data) {
 	const groups = new Map();
 
 	for (const item of data) {
-		const key = byPaper ? item.parent?.id : (item.ann.annotationColor || "#ffd400").toLowerCase();
+		const key = byPaper ? (item.parent?.id ?? 0) : (item.ann.annotationColor || "#ffd400").toLowerCase();
 		if (!groups.has(key)) {
 			groups.set(key, []);
 		}
@@ -5898,9 +6297,11 @@ function renderAnnotationsKanban(win, st, data) {
 	}
 
 	const prefs = G.settings.colors;
-	const columns = !byPaper && prefs.customOrder
+	const preferred = !byPaper && prefs.customOrder
 		? TramaSettings.orderedColors([...groups.keys()], prefs.order)
 		: groups.keys();
+	const orderPref = byPaper ? `annotationPaperColumnOrder.${st.annColor.slice(1)}` : "annotationColorColumnOrder";
+	const columns = kanbanColumnOrder(orderPref, preferred);
 	for (const key of columns) {
 		const anns = groups.get(key);
 		const color = byPaper ? st.annColor : key;
@@ -5929,24 +6330,25 @@ function renderAnnotationsKanban(win, st, data) {
 				"div",
 				{
 					class: "gnv-kanban-header",
-					style: `border-top:6px solid ${prefs.display === "name" ? "transparent" : color}`,
+					style: `--gnv-kanban-color: ${color}`,
 					title,
 				},
-				!byPaper && prefs.display === "swatch"
-					? h(doc, "span", { class: "gnv-visually-hidden" }, title)
-					: label,
+				h(doc, "span", { class: "gnv-kanban-swatch", "aria-hidden": "true" }),
+				label,
 				` (${anns.length})`
 			),
 
 			body
 		);
 
+		bindKanbanColumnOrder(win, st, column.firstElementChild, key, orderPref, () => columns);
 		if (byPaper) {
 			grid.append(column);
 			continue;
 		}
 
 		column.addEventListener("dragover", (ev) => {
+			if (!ev.dataTransfer?.types.includes("application/x-gnv-annotation-id")) return;
 			ev.preventDefault();
 			column.classList.add("gnv-drop-target");
 		});
@@ -6115,8 +6517,29 @@ async function render(win) {
 
 	const candidates = await getTopItems(win, stale);
 	if (stale()) return;
-	const top = filterGalleryItems(candidates, st.hiddenReadingStates, G.settings.reading, st.hideStandaloneNotes);
 	const collection = collSig(win);
+	const added = st.newItems;
+	if (added && added.collection !== collection) st.newItems = null;
+	else if (added && st.tab === "items" && isLibraryTabSelected(win)) {
+		const ids = new Set(candidates.filter(item => !st.hideStandaloneNotes || !item.isNote())
+			.map(item => item.id));
+		const id = added.ids.find(id => ids.has(id));
+		if (id != null) {
+			const pane = win.ZoteroPane;
+			const selected = pane.getSelectedItems();
+			if (selected.length !== 1 || selected[0].id !== id) {
+				await pane.itemsView.selectItems([id], true);
+			}
+			if (stale() || collection !== collSig(win)) return;
+			if (st.newItems === added) st.newItems = null;
+			if (pane.getSelectedItems()[0]?.id === id) promoteSelectedItem(win, st, true);
+		}
+	}
+	const query = st.tab === "items" ? cleanInlineText(st.textQueries.items).toLowerCase() : "";
+	const terms = query ? query.split(/\s+/) : [];
+	const filtered = filterGalleryItems(candidates, st.hiddenReadingStates, G.settings.reading, st.hideStandaloneNotes)
+		.filter(item => matchesItemsSearch(item, terms));
+	const top = st.tab === "items" ? sortGalleryItems(filtered, G.itemsSort) : filtered;
 	if (st.leadingItem && st.leadingItem.collection !== collection) st.leadingItem = null;
 	const leadingItem = st.tab === "items" ? st.leadingItem : null;
 	let leadingIndex = leadingItem ? top.findIndex(item => item.id === leadingItem.id) : -1;
@@ -6125,18 +6548,27 @@ async function render(win) {
 		leadingIndex = 0;
 	}
 	else if (leadingIndex < 0 && leadingItem?.includeFiltered) {
-		const related = candidates.find(item => item.id === leadingItem.id && (!st.hideStandaloneNotes || !item.isNote()));
+		const related = candidates.find(item => item.id === leadingItem.id && (!st.hideStandaloneNotes || !item.isNote())
+			&& matchesItemsSearch(item, terms));
 		if (related) {
 			top.unshift(related);
 			leadingIndex = 0;
 		}
 	}
-	const rebuildItems = st.tab === "items" && st.itemsGridCollection !== collection;
-	if (rebuildItems && st.itemsGridCollection !== null) {
+	const itemsLayoutKey = st.tab === "items" ? collectionReadingSessionKey(win) || "other" : null;
+	const kanban = itemsLayoutKey !== null && G.itemsLayouts[itemsLayoutKey] === "kanban";
+	const itemsCollectionChanged = st.tab === "items" && st.itemsGridCollection !== collection;
+	const itemsLayoutChanged = st.tab === "items" && st.itemsKanban !== kanban;
+	if ((itemsCollectionChanged || itemsLayoutChanged) && st.itemsGridCollection !== null) {
 		st.resetScroll = true;
 		st.limits.items = CARD_STEP;
 	}
 	const { entries, counts } = getViewData(st, top);
+	const itemGroups = kanban ? new Map(G.itemsColumnOrder.map(state => [state, []]))
+		: new Map([[null, entries]]);
+	if (kanban) {
+		for (const entry of entries) itemGroups.get(itemsReadingColumn(entry.item)).push(entry);
+	}
 	const notes = st.tab === "notes" ? entries.flatMap(entry => entry.notes) : [];
 	const anns = st.tab === "annotations" ? entries.flatMap(entry => entry.annotations) : [];
 	if (st.tab === "notes") {
@@ -6154,12 +6586,13 @@ async function render(win) {
 	if (st.tab === "items") {
 		// The requested card may lie beyond the "Show more" limit.
 		if (st.pendingReveal != null) {
-			const index = top.findIndex(i => i.id === st.pendingReveal);
+			const index = Math.max(...Array.from(itemGroups.values(),
+				group => group.findIndex(({ item }) => item.id === st.pendingReveal)));
 			if (index >= st.limits.items) {
 				st.limits.items = Math.ceil((index + 1) / CARD_STEP) * CARD_STEP;
 			}
 		}
-		for (const { item } of entries.slice(0, st.limits.items)) {
+		for (const { item } of [...itemGroups.values()].flatMap(group => group.slice(0, st.limits.items))) {
 			if (!item.isNote()) continue;
 			const sources = await getNoteSources(win, item.getNote(), stale);
 			if (stale()) return;
@@ -6183,6 +6616,10 @@ async function render(win) {
 		}, s(name), h(doc, "span", { class: "gnv-count" }, counts[name]))));
 
 	const showItems = st.tab === "items";
+	updateChristmasSnow(win, st);
+	st.itemsFiltersEl.classList.toggle("gnv-grid-hidden", !showItems);
+	st.itemsLayoutSelect.value = kanban ? "kanban" : "grid";
+	if (showItems) st.refreshItemsSort();
 	const showAnns = st.tab === "annotations";
 	renderPinnedNote(win, st);
 
@@ -6192,24 +6629,52 @@ async function render(win) {
 		if (showAnns) renderAnnotationFilters(win, st, anns);
 	}
 
+	const hideKanbanHeaders = !G.settings.colors.showKanbanLabels;
+	st.itemsGrid.classList.toggle("gnv-hide-kanban-headers", hideKanbanHeaders);
+	st.otherGrid.classList.toggle("gnv-hide-kanban-headers", hideKanbanHeaders);
 	st.itemsGrid.classList.toggle("gnv-grid-hidden", !showItems);
 	st.otherGrid.classList.toggle("gnv-grid-hidden", showItems);
 	if (showItems) {
-		if (rebuildItems) {
+		if (itemsCollectionChanged || itemsLayoutChanged) {
 			cancelItemEntrance(st);
+			st.itemsFooterKeys.clear();
+			st.itemsGrid.scrollLeft = 0;
+		}
+		if (itemsCollectionChanged) {
 			teardownPreviews(st);
 			st.itemsGrid.replaceChildren();
-			st.itemsFooterKey = null;
+			st.readingColumns.clear();
 		}
-		if (leadingItem?.scroll && leadingIndex >= 0) {
+		else if (itemsLayoutChanged && kanban) {
+			st.itemsGrid.querySelector(":scope > :is(.gnv-more, .gnv-empty)")?.remove();
+		}
+		const revealLeading = leadingItem?.scroll && leadingIndex >= 0;
+		if (revealLeading) {
 			st.resetScroll = true;
 			leadingItem.scroll = false;
 		}
-		renderItems(win, st, entries, itemNoteSources);
+		st.itemsKanban = kanban;
+		st.itemsGrid.classList.toggle("gnv-items-kanban", kanban);
+		renderItems(win, st, itemGroups, itemNoteSources);
+		if (!kanban && itemsLayoutChanged) {
+			// Cards shared with the grid have already moved out of the columns.
+			for (const { element } of st.readingColumns.values()) element.remove();
+			st.readingColumns.clear();
+		}
+		if (kanban && revealLeading) {
+			const card = st.itemCards.get(leadingItem.id);
+			if (card) {
+				const grid = st.itemsGrid;
+				const gridRect = grid.getBoundingClientRect();
+				const cardRect = card.getBoundingClientRect();
+				grid.scrollLeft += cardRect.left < gridRect.left ? cardRect.left - gridRect.left
+					: Math.max(0, cardRect.right - gridRect.right);
+			}
+		}
 		revealPendingItem(st);
 		scheduleBackgroundPreviews(win, st);
 		st.itemsGridCollection = collection;
-		if (rebuildItems && st.overlay.classList.contains("gnv-visible")
+		if (itemsCollectionChanged && st.overlay.classList.contains("gnv-visible")
 			&& !win.matchMedia("(prefers-reduced-motion: reduce)").matches) {
 			animateItemEntrance(st);
 		}
@@ -6223,6 +6688,12 @@ async function render(win) {
 		stopBackgroundPreviews(st);
 		renderAnnotationResults(win, st, anns);
 	}
+	if (showItems) {
+		renderFilterSearch(st, "items", [st.itemsLayoutSelect, st.itemsSortControls], () => scheduleRender(win, 120));
+	}
+	const filterBar = showItems ? st.itemsFiltersEl : st.filtersEl;
+	const searchGroup = filterBar.querySelector(".gnv-filter-search-group");
+	if (searchGroup && st.readingFilter.parentNode !== searchGroup) searchGroup.append(st.readingFilter);
 	if (!st.overlay.classList.contains("gnv-visible")) fadeOverlay(win, st, true);
 }
 
@@ -6372,10 +6843,12 @@ function setActive(win, on) {
 	const st = G.windows.get(win);
 	if (st.active === on) return;
 	st.active = on;
+	if (!on) stopChristmasSnow(win, st);
 	if (st.noteHistory) st.noteHistory.bar.hidden = !on;
 	if (on) st.button.setAttribute("checked", "true");
 	else st.button.removeAttribute("checked");
 	if (on) {
+		st.christmasTree.hidden = !showChristmasTree();
 		if (!st.overlay.isConnected) {
 			st.overlay.inert = true;
 			st.overlay.classList.add("gnv-active");
@@ -6450,6 +6923,7 @@ function mountGallery(win, libraryView = null) {
 	host.classList.add("gnv-host");
 	const tabsEl = h(doc, "div", { id: "gnv-tabs" });
 	const itemsGrid = h(doc, "div", { id: "gnv-grid-items", class: "gnv-grid" });
+	const itemsFiltersEl = h(doc, "div", { id: "gnv-items-filters", class: "gnv-annot-filters gnv-grid-hidden" });
 	const filtersEl = h(doc, "div", { id: "gnv-annot-filters", class: "gnv-annot-filters gnv-grid-hidden" });
 	const otherGrid = h(doc, "div", { id: "gnv-grid-other", class: "gnv-grid gnv-grid-hidden" });
 	const selInfoEl = h(doc, "span", { class: "gnv-sel-info" });
@@ -6457,11 +6931,12 @@ function mountGallery(win, libraryView = null) {
 	doc.documentElement.appendChild(dragStyle);
 	const pinnedNotePane = h(doc, "aside", { id: "gnv-pinned-note", class: "gnv-pinned-note", hidden: "", "aria-label": s("pinnedNote") });
 	const pinnedNoteDivider = makePinnedNoteDivider(win, pinnedNotePane);
-	const stack = h(doc, "div", { id: "gnv-stack" }, itemsGrid, filtersEl, otherGrid, pinnedNotePane, pinnedNoteDivider);
+	const stack = h(doc, "div", { id: "gnv-stack" }, itemsGrid, itemsFiltersEl, filtersEl, otherGrid, pinnedNotePane, pinnedNoteDivider);
 	const previewOverlay = h(doc, "div", { id: "gnv-preview-overlay", class: "gnv-preview-hidden" });
 	previewOverlay.style.setProperty("--gnv-preview-text-scale", G.settings.notes.previewTextSize / 100);
 	const tabBar = h(doc, "div", { id: "gnv-tab-bar" }, tabsEl);
-	const overlay = h(doc, "div", { id: "gnv-overlay" }, tabBar, stack, previewOverlay);
+	const christmasTree = h(doc, "span", { class: "gnv-christmas-tree", hidden: "", "aria-hidden": "true" }, "🎄");
+	const overlay = h(doc, "div", { id: "gnv-overlay" }, tabBar, stack, christmasTree, previewOverlay);
 
 	const button = doc.createXULElement("toolbarbutton");
 	button.id = "gnv-toggle";
@@ -6512,6 +6987,9 @@ function mountGallery(win, libraryView = null) {
 
 		itemCards: new Map(),
 		itemsGridCollection: null,
+		itemsKanban: false,
+		readingColumns: new Map(),
+		itemsFooterKeys: new Map(),
 		itemsRefresh: null,
 		onItemsRefresh: () => {
 			trackReadingSession(win, st);
@@ -6521,7 +6999,6 @@ function mountGallery(win, libraryView = null) {
 		},
 		itemData: new Map(),
 		itemDataParents: new Map(),
-		itemsFooterKey: null,
 		otherTab: null,
 		resetScroll: false,
 		sig: "",
@@ -6539,6 +7016,7 @@ function mountGallery(win, libraryView = null) {
 
 		host,
 		overlay,
+		christmasTree,
 		previewOverlay,
 		pinnedNotePane,
 		pinnedNoteDivider,
@@ -6547,8 +7025,9 @@ function mountGallery(win, libraryView = null) {
 		tabsEl,
 		itemsGrid,
 		filtersEl,
+		itemsFiltersEl,
 		otherGrid,
-		textQueries: savedView?.textQueries ?? { notes: "", annotations: "" },
+		textQueries: { items: "", notes: "", annotations: "", ...savedView?.textQueries },
 		noteSearchText: new WeakMap(),
 		openNoteAnnotationsHTML: "",
 		openNoteAnnotations: new Set(),
@@ -6576,12 +7055,26 @@ function mountGallery(win, libraryView = null) {
 
 		selItem: null,
 		leadingItem: null,
+		newItems: null,
 		pendingReveal: null,
 		selSig: null
 	};
 
-	const readingFilter = makeReadingFilter(win, st);
-	tabBar.append(readingFilter);
+	const readingFilter = st.readingFilter = makeReadingFilter(win, st);
+	st.itemsLayoutSelect = h(doc, "select", {
+		class: "gnv-filter-select",
+		"aria-label": s("itemsLayout"),
+		onchange: event => {
+			const key = collectionReadingSessionKey(win) || "other";
+			if (event.target.value === "kanban") G.itemsLayouts[key] = "kanban";
+			else delete G.itemsLayouts[key];
+			Zotero.Prefs.set(TramaSettings.prefix + "itemsLayouts", JSON.stringify(G.itemsLayouts));
+			scheduleRender(win, 0);
+		},
+	}, h(doc, "option", { value: "grid" }, s("itemsGrid")),
+	h(doc, "option", { value: "kanban" }, "Kanban"));
+	const itemsSortControls = st.itemsSortControls = makeItemsSortControls(win, st);
+	itemsFiltersEl.append(st.itemsLayoutSelect, itemsSortControls, readingFilter);
 	bindFileDrop(itemsGrid, paths => onNewItemPDFDrop(win, st, paths));
 	st.finishAnnotationMarquee = bindAnnotationMarquee(win, st);
 
@@ -6606,8 +7099,10 @@ function mountGallery(win, libraryView = null) {
 	st.listeners.push([win, "resize", resize]);
 	st.filterResizeObserver = new win.ResizeObserver(() => {
 		stack.style.setProperty("--gnv-filter-height", `${filtersEl.offsetHeight}px`);
+		stack.style.setProperty("--gnv-items-filter-height", `${itemsFiltersEl.offsetHeight}px`);
 	});
 	st.filterResizeObserver.observe(filtersEl, { box: "border-box" });
+	st.filterResizeObserver.observe(itemsFiltersEl, { box: "border-box" });
 	const searchDeck = libraryElement(win, "zotero-advanced-search-pane-deck");
 	if (searchDeck) {
 		st.searchResizeObserver = new win.ResizeObserver(resize);
@@ -6617,6 +7112,13 @@ function mountGallery(win, libraryView = null) {
 	const onKeyDown = (ev) => {
 		if (!st.active || ev.code !== "Escape") return;
 		if (st.finishAnnotationMarquee(true)) {
+			ev.preventDefault();
+			ev.stopPropagation();
+			return;
+		}
+		if (itemsSortControls.open && st.tab === "items") {
+			itemsSortControls.open = false;
+			itemsSortControls.firstElementChild.focus();
 			ev.preventDefault();
 			ev.stopPropagation();
 			return;
@@ -6644,6 +7146,7 @@ function mountGallery(win, libraryView = null) {
 
 	const onOutsideMouseDown = (ev) => {
 		if (readingFilter.open && !readingFilter.contains(ev.target)) readingFilter.open = false;
+		if (itemsSortControls.open && !itemsSortControls.contains(ev.target)) itemsSortControls.open = false;
 		if (st.active && !ev.target.closest?.(".gnv-palette, .gnv-note-color-btn, .gnv-annotation-color-btn")) closeColorPalettes(st);
 	};
 	win.addEventListener("mousedown", onOutsideMouseDown, true);
@@ -6658,6 +7161,7 @@ function mountGallery(win, libraryView = null) {
 function onMainWindowUnload({ window: win }) {
 	const st = G && G.windows.get(win);
 	if (!st) return;
+	stopChristmasSnow(win, st);
 	if (st.libraryView) {
 		const { active, tab, viewMode, noteViewMode, pinnedNoteID, textQueries,
 			annColor, annPaper, noteScope, noteColor, hideStandaloneNotes, hiddenReadingStates } = st;
@@ -6742,6 +7246,8 @@ function applySettings() {
 		Zotero.Prefs.clear(TramaSettings.prefix + "filters");
 	}
 	for (const [win, st] of G.windows) {
+		st.christmasTree.hidden = !showChristmasTree();
+		updateChristmasSnow(win, st);
 		st.previewOverlay.style.setProperty("--gnv-preview-text-scale", settings.notes.previewTextSize / 100);
 		if (previous.navigation.collectionReadingSessions !== settings.navigation.collectionReadingSessions) {
 			if (settings.navigation.collectionReadingSessions) bindItemsRefresh(win, st);
@@ -6781,6 +7287,11 @@ async function startup({ id, version, rootURI }) {
 		settings: TramaSettings.read(),
 		windows: new Map(),
 		galleryViewStates: new WeakMap(),
+		christmasSnowWindows: new WeakSet(),
+		itemsLayouts: TramaSettings.readJSON(TramaSettings.prefix + "itemsLayouts", {}),
+		itemsSort: readItemSortOrder(),
+		itemsColumnOrder: readItemsColumnOrder(),
+		readingMoves: new Set(),
 		readerColorLabels: new Map(),
 		readerCitations: new Map(),
 		citationIndexes: new Map(),
@@ -6825,7 +7336,22 @@ async function startup({ id, version, rootURI }) {
 					|| ids.some(itemID => Zotero.Items.get(itemID)?.isRegularItem())) {
 					G.citationIndexes.clear();
 				}
-				if (event === "add") scheduleHighlightExtraction(ids);
+				if (event === "add") {
+					scheduleHighlightExtraction(ids);
+					const added = ids.filter(id => {
+						const item = Zotero.Items.get(id);
+						return item && !item.parentID && !extraData?.[id]?.skipSelect
+							&& (item.isRegularItem() || item.isNote() || item.isPDFAttachment());
+					});
+					if (added.length) {
+						for (const [win, st] of G.windows) {
+							if (!st.active || !isLibraryTabSelected(win)) continue;
+							const collection = collSig(win);
+							const pending = st.newItems?.collection === collection ? st.newItems.ids : [];
+							st.newItems = { collection, ids: [...added, ...pending] };
+						}
+					}
+				}
 				invalidateItemData(ids, extraData);
 				updatePreviewsForItemEvent(event, ids, extraData);
 				if (event === "add" || event === "modify") {

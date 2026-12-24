@@ -9,7 +9,7 @@ var TramaSettings = (() => {
 	};
 	const tabs = ["items", "notes", "annotations"];
 	const defaults = {
-		colors: { labels: {}, order: [], customOrder: false, display: "both" },
+		colors: { labels: {}, order: [], customOrder: false, showKanbanLabels: true },
 		items: { density: "standard", covers: true, journal: true, year: true, tags: true, notes: true, indicators: true, previewCacheMB: 256 },
 		navigation: { tab: "items", notes: "last", annotations: "last", filters: false, collectionReadingSessions: false },
 		reading: {
@@ -25,6 +25,7 @@ var TramaSettings = (() => {
 			],
 		},
 		copy: { text: true, comment: true, citation: true, page: true, color: false },
+		appearance: { decorativeIcons: true },
 	};
 	const italian = () => String(Zotero.locale || "en").toLowerCase().startsWith("it");
 	const originalLabel = color => palette[color]?.[italian() ? 1 : 0] || color;
@@ -51,7 +52,10 @@ var TramaSettings = (() => {
 		const stored = readJSON(key, {});
 		const cacheMB = stored.items?.previewCacheMB;
 		return {
-			colors: { ...defaults.colors, ...stored.colors },
+			colors: {
+				...defaults.colors, ...stored.colors,
+				showKanbanLabels: stored.colors?.showKanbanLabels ?? (stored.colors?.display !== "swatch"),
+			},
 			items: {
 				...defaults.items, ...stored.items,
 				previewCacheMB: Number.isSafeInteger(cacheMB) && cacheMB >= 0 && cacheMB <= maxPreviewCacheMB
@@ -73,6 +77,9 @@ var TramaSettings = (() => {
 			},
 			quickTags: { ...defaults.quickTags, ...stored.quickTags },
 			copy: { ...defaults.copy, ...stored.copy },
+			appearance: {
+				decorativeIcons: (stored.appearance?.decorativeIcons ?? stored.appearance?.christmasTree) !== false,
+			},
 		};
 	}
 

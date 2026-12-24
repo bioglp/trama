@@ -6,8 +6,7 @@ var TramaSettingsPane = (() => {
 		reading: ["Reading status", "Stati di lettura"],
 		readingHint: ["Separate equivalent Zotero tags with semicolons. Include # when present.", "Separa i tag equivalenti con un punto e virgola. Includi # quando presente."],
 		reset: ["Restore defaults", "Ripristina predefiniti"],
-		columns: ["Custom Kanban column order", "Ordine personalizzato delle colonne Kanban"],
-		display: ["Kanban color labels", "Etichette dei colori nel Kanban"],
+		showKanbanLabels: ["Show Kanban column headers", "Mostra le intestazioni delle colonne Kanban"],
 		exportLabels: ["Export color labels…", "Esporta etichette dei colori…"],
 		importLabels: ["Import color labels…", "Importa etichette dei colori…"],
 		exportedLabels: ["Color labels exported.", "Etichette dei colori esportate."],
@@ -16,9 +15,6 @@ var TramaSettingsPane = (() => {
 		invalidLabels: ["This file is not a valid Trama color label export.", "Il file non è un’esportazione valida delle etichette di Trama."],
 		exportFailed: ["Could not save the color labels file.", "Impossibile salvare il file delle etichette."],
 		importFailed: ["Could not open the color labels file.", "Impossibile aprire il file delle etichette."],
-		both: ["Swatch and name", "Campione e nome"],
-		swatch: ["Swatch only", "Solo campione"],
-		name: ["Name only", "Solo nome"],
 		up: ["Move up", "Sposta su"],
 		down: ["Move down", "Sposta giù"],
 		density: ["Card density", "Densità delle schede"],
@@ -66,6 +62,8 @@ var TramaSettingsPane = (() => {
 		citation: ["Include author and year", "Includi autore e anno"],
 		page: ["Include page number", "Includi il numero di pagina"],
 		color: ["Include color label", "Includi l’etichetta del colore"],
+		appearance: ["Appearance", "Aspetto"],
+		decorativeIcons: ["Show decorative icons", "Mostra icone decorative"],
 	};
 	const tr = key => strings[key][TramaSettings.italian() ? 1 : 0];
 	const html = (doc, tag) => doc.createElementNS("http://www.w3.org/1999/xhtml", tag);
@@ -276,15 +274,11 @@ var TramaSettingsPane = (() => {
 			controls.replaceChildren();
 			const prefs = TramaSettings.read()[section];
 			if (section === "colors") {
-				controls.append(setting(doc, tr("columns"), prefs.customOrder, null, value => {
-					save("customOrder", value);
-					draw();
-				}));
-				add("display", prefs.display, choices("both", "swatch", "name"));
+				add("showKanbanLabels", prefs.showKanbanLabels);
 				const colors = TramaSettings.orderedColors(
 					TramaSettings.baseColors(), prefs.order
 				);
-				for (const [index, color] of colors.entries()) {
+				for (const color of colors) {
 					const row = html(doc, "div");
 					row.className = "trama-setting-color";
 					const label = html(doc, "label");
@@ -306,23 +300,6 @@ var TramaSettingsPane = (() => {
 					});
 					label.append(swatch, original, input);
 					row.append(label);
-					if (prefs.customOrder) {
-						for (const [direction, offset] of [["up", -1], ["down", 1]]) {
-							const next = index + offset;
-							const move = button(doc, tr(direction), () => {
-								[colors[index], colors[next]] = [colors[next], colors[index]];
-								save("order", colors);
-								draw();
-								const movedRow = controls.querySelectorAll(".trama-setting-color")[next];
-								(movedRow.querySelector(`button[data-direction="${direction}"]:not(:disabled)`)
-									|| movedRow.querySelector("button:not(:disabled)"))?.focus();
-							});
-							move.dataset.direction = direction;
-							move.disabled = next < 0 || next >= colors.length;
-							move.setAttribute("aria-label", `${tr(direction)} · ${original}`);
-							row.append(move);
-						}
-					}
 					controls.append(row);
 				}
 				controls.append(colorLabelTransfer(doc, draw, message));
@@ -391,6 +368,10 @@ var TramaSettingsPane = (() => {
 			}
 			else if (section === "copy") {
 				for (const key of ["text", "comment", "citation", "page", "color"]) add(key, prefs[key]);
+			}
+			else if (section === "appearance") {
+				add("decorativeIcons", prefs.decorativeIcons);
+				return;
 			}
 			const reset = button(doc, tr("reset"), () => {
 				TramaSettings.update(section, TramaSettings.defaults[section]);
