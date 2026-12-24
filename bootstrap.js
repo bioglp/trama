@@ -154,8 +154,7 @@ const STR = {
 	},
 };
 
-// Inject the toolbar layout with the markup so an older cached stylesheet
-// cannot place the reading filter below the tabs after a plugin update.
+// Window-specific toolbar, filter and drag styles.
 const WINDOW_CSS = `
 #gnv-tab-bar {
   position: relative;
@@ -5539,7 +5538,7 @@ function makeItemsSortControls(win, st) {
 		Zotero.Prefs.set(TramaSettings.prefix + "itemsSort", JSON.stringify(order));
 		refresh();
 		const focus = focusKey && panel.querySelector(`[data-sort-focus="${focusKey}"]:not(:disabled)`);
-		(focus || panel.querySelector("select") || summary).focus();
+		(focus || panel.querySelector(".gnv-items-sort-fields button") || summary).focus();
 		st.resetScroll = true;
 		st.limits.items = CARD_STEP;
 		scheduleRender(win, 0);
@@ -5563,35 +5562,27 @@ function makeItemsSortControls(win, st) {
 				return h(doc, "button", { type: "button", title: name, "aria-label": name,
 					"data-sort-focus": identifier(action), disabled: disabled ? "" : null, onclick }, symbol);
 			};
+			const directionLabel = s(direction === "asc" ? "itemsSortAsc" : "itemsSortDesc");
 			return h(doc, "li", { class: "gnv-items-sort-row" },
 				h(doc, "span", {}, labels[key]),
-				h(doc, "select", {
-					"aria-label": labels[key],
-					"data-sort-focus": identifier("direction"),
-					onchange: event => update(order.map(entry => entry.key === key
-						? itemSortCriterion(key, event.target.value) : entry), identifier("direction")),
-				}, ["asc", "desc"].map(value => h(doc, "option", {
-					value, selected: value === direction ? "" : null,
-				}, s(value === "asc" ? "itemsSortAsc" : "itemsSortDesc")))),
+				button("direction", directionLabel, directionLabel, false,
+					() => update(order.map(entry => entry.key === key
+						? itemSortCriterion(key, direction === "asc" ? "desc" : "asc") : entry), identifier("direction"))),
 				button("up", "↑", s("itemsSortUp"), index === 0, () => move(-1, "up")),
 				button("down", "↓", s("itemsSortDown"), index === order.length - 1, () => move(1, "down")),
 				button("remove", "×", s("itemsSortRemove"), false,
-					() => update(order.filter(entry => entry.key !== key), "add")));
+					() => update(order.filter(entry => entry.key !== key))));
 		});
 		const available = Object.entries(labels).filter(([key]) => !order.some(entry => entry.key === key));
-		const add = available.length ? h(doc, "select", {
-			"aria-label": s("itemsSortAdd"),
-			"data-sort-focus": "add",
-			onchange: event => {
-				const key = event.target.value;
-				if (key) update([...order, itemSortCriterion(key)], `${key}-direction`);
-			},
-		}, h(doc, "option", { value: "", disabled: "", selected: "" }, s("itemsSortAdd")),
-		available.map(([value, label]) => h(doc, "option", { value }, label))) : null;
+		const add = available.length ? h(doc, "div", {
+			class: "gnv-items-sort-fields", role: "group", "aria-label": s("itemsSortAdd"),
+		}, available.map(([key, label]) => h(doc, "button", {
+			type: "button", onclick: () => update([...order, itemSortCriterion(key)], `${key}-direction`),
+		}, label))) : null;
 		panel.replaceChildren(...[
 			rows.length ? h(doc, "ol", {}, rows) : h(doc, "div", {}, s("itemsSortNative")),
 			add,
-			rows.length ? h(doc, "button", { type: "button", onclick: () => update([], "add") }, s("itemsSortNative")) : null,
+			rows.length ? h(doc, "button", { type: "button", onclick: () => update([]) }, s("itemsSortNative")) : null,
 		].filter(Boolean));
 	};
 	st.refreshItemsSort = refresh;
@@ -6914,11 +6905,10 @@ function mountGallery(win, libraryView = null) {
 	const toolbar = libraryElement(win, "zotero-items-toolbar", libraryView);
 	if (!host) { Zotero.debug("[gallery-notes-view] items pane not found"); return; }
 
-	const link = doc.createElement("link");
-	link.id = "gnv-style";
-	link.rel = "stylesheet";
-	link.href = G.rootURI + "style.css";
-	doc.documentElement.appendChild(link);
+	// Load the stylesheet from the current XPI so Zotero cannot reuse CSS from an earlier version.
+	G.galleryStyles ??= Zotero.File.getContentsFromURL(G.rootURI + "style.css");
+	const galleryStyle = h(doc, "style", { id: "gnv-style" }, G.galleryStyles);
+	doc.documentElement.appendChild(galleryStyle);
 
 	host.classList.add("gnv-host");
 	const tabsEl = h(doc, "div", { id: "gnv-tabs" });
@@ -7033,7 +7023,7 @@ function mountGallery(win, libraryView = null) {
 		openNoteAnnotations: new Set(),
 
 		button,
-		link,
+		galleryStyle,
 
 		listeners: [],
 		hidden: new Map(),
@@ -7192,7 +7182,7 @@ function onMainWindowUnload({ window: win }) {
 	st.host.classList.remove("gnv-host");
 	st.previewOverlay?.remove();
 	st.button.remove();
-	st.link.remove();
+	st.galleryStyle.remove();
 	st.dragStyle.remove();
 	G.windows.delete(win);
 }
