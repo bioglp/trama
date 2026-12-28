@@ -20,6 +20,9 @@ Start with a question, a method, or an emerging idea. Find relevant annotations 
 ### Annotations
 ![Annotations](docs/images/annotations.png)
 
+### Trama
+![Trama](docs/images/tramaView.png)
+
 ### Extraction
 ![Extract notes](docs/images/extractNotes.png)
 
