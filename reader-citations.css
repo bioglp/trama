@@ -154,3 +154,85 @@
   color: var(--fill-secondary, GrayText);
   font-size: 15px;
 }
+
+.toolbar .gnv-reminder-toggle {
+  position: relative;
+}
+
+.gnv-reminder-toggle svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linejoin: round;
+}
+
+.gnv-reminder-toggle.gnv-has-reminder svg {
+  fill: #f2c94c;
+  stroke: #b38113;
+}
+
+#gnv-reader-reminder {
+  position: fixed;
+  box-sizing: border-box;
+  width: 280px;
+  overflow: auto;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border, GrayText);
+  border-radius: 8px;
+  background: Canvas;
+  color: CanvasText;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 18%);
+  font: menu;
+  text-align: start;
+}
+
+#gnv-reader-reminder small {
+  color: var(--fill-secondary, GrayText);
+}
+
+#gnv-reader-reminder textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 6px 0;
+  padding: 6px;
+  resize: vertical;
+  border: 1px solid var(--color-border, GrayText);
+  border-radius: 4px;
+  background: Field;
+  color: FieldText;
+  font: inherit;
+}
+
+.gnv-reminder-text {
+  margin: 6px 0 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.gnv-reminder-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+.gnv-reminder-actions button {
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.gnv-reminder-actions button:not(:disabled):hover {
+  background: var(--color-button, ButtonFace);
+}
+
+.gnv-reminder-actions button:disabled {
+  opacity: .5;
+}

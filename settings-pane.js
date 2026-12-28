@@ -3,8 +3,18 @@ var TramaSettingsPane = (() => {
 		colors: ["Annotation colors", "Colori delle annotazioni"],
 		items: ["Item cards", "Schede Items"],
 		navigation: ["Navigation", "Navigazione"],
-		reading: ["Reading status", "Stati di lettura"],
-		readingHint: ["Separate equivalent Zotero tags with semicolons. Include # when present.", "Separa i tag equivalenti con un punto e virgola. Includi # quando presente."],
+		reading: ["Reading and cards", "Lettura e schede"],
+		readingStates: ["Reading states", "Stati di lettura"],
+		otherQuickTags: ["Other quick tags", "Altri tag rapidi"],
+		readingName: ["State name", "Nome dello stato"],
+		readingTag: ["Primary Zotero tag", "Tag Zotero principale"],
+		readingAliases: ["Equivalent tags (separate with semicolons)", "Tag equivalenti (separati da punto e virgola)"],
+		readingColor: ["State color", "Colore dello stato"],
+		readingQuick: ["Show quick reading button", "Mostra il pulsante rapido di lettura"],
+		readingAdd: ["Add reading state", "Aggiungi stato di lettura"],
+		readingRemove: ["Remove reading state", "Rimuovi stato di lettura"],
+		readingRequired: ["Enter a name and a primary tag.", "Inserisci un nome e un tag principale."],
+		readingTagUsed: ["Each tag can belong to only one reading state.", "Ogni tag può appartenere a un solo stato di lettura."],
 		reset: ["Restore defaults", "Ripristina predefiniti"],
 		showKanbanLabels: ["Show Kanban column headers", "Mostra le intestazioni delle colonne Kanban"],
 		exportLabels: ["Export color labels…", "Esporta etichette dei colori…"],
@@ -33,6 +43,7 @@ var TramaSettingsPane = (() => {
 		itemsTab: ["Items", "Elementi"],
 		notesTab: ["Notes", "Note"],
 		annotationsTab: ["Annotations", "Annotazioni"],
+		connectionsTab: ["Connections", "Connessioni"],
 		noteView: ["Initial Notes view", "Vista iniziale delle note"],
 		annotationView: ["Initial Annotations view", "Vista iniziale delle annotazioni"],
 		last: ["Last used", "Ultima usata"],
@@ -49,7 +60,15 @@ var TramaSettingsPane = (() => {
 		long: ["Long", "Lunga"],
 		sources: ["Show sources on standalone notes", "Mostra le fonti nelle note autonome"],
 		updateOnHighlight: ["Update the open Trama note when highlighting a PDF", "Aggiorna la nota Trama aperta quando evidenzi nel PDF"],
-		quickTags: ["Quick tags and rating", "Tag rapidi e valutazione"],
+		typingSound: ["Play a sound while typing notes", "Suono durante la digitazione delle note"],
+		typingSoundChoose: ["Choose sound folder…", "Scegli cartella dei suoni…"],
+		typingSoundMissing: ["No sound folder selected", "Nessuna cartella dei suoni selezionata"],
+		typingSoundInvalid: ["No WAV or MP3 sounds found in this folder.", "Nessun suono WAV o MP3 trovato nella cartella."],
+		typingSoundKey: ["Regular keys", "Tasti normali"],
+		typingSoundSpace: ["Space", "Spazio"],
+		typingSoundEnter: ["Return", "Invio"],
+		typingSoundSame: ["Same as regular keys", "Come i tasti normali"],
+		typingSoundVariants: ["Taptix variations", "Varianti Taptix"],
 		rating: ["Show quality rating (#Q1–#Q3)", "Mostra la valutazione di qualità (#Q1–#Q3)"],
 		tagName: ["Tag name", "Nome del tag"],
 		tagColor: ["Button color", "Colore del pulsante"],
@@ -175,13 +194,14 @@ var TramaSettingsPane = (() => {
 		return row;
 	}
 
-	function drawQuickTags(doc, controls, buttons, save, redraw) {
+	function drawQuickTags(doc, controls, buttons, save, redraw, readingTags) {
 		const rows = html(doc, "div");
 		rows.className = "trama-settings-controls";
 		const validate = (input, index) => {
 			const tag = input.value.trim();
-			const valid = tag && !buttons.some((entry, i) => i !== index && entry.tag.toLowerCase() === tag.toLowerCase());
-			input.setCustomValidity(valid ? "" : tr("duplicate"));
+			const reserved = readingTags.has(tag.toLowerCase());
+			const valid = tag && !reserved && !buttons.some((entry, i) => i !== index && entry.tag.toLowerCase() === tag.toLowerCase());
+			input.setCustomValidity(valid ? "" : tr(reserved ? "readingTagUsed" : "duplicate"));
 			if (!valid) input.reportValidity();
 			return valid ? tag : "";
 		};
@@ -256,6 +276,219 @@ var TramaSettingsPane = (() => {
 		});
 		addRow.append(input, add);
 		controls.append(rows, addRow);
+	}
+
+	function drawReadingStates(doc, controls, states, save, redraw) {
+		const field = (row, label, value, type = "text") => {
+			const wrapper = html(doc, "label");
+			const input = html(doc, "input");
+			input.type = type;
+			if (type === "checkbox") input.checked = value;
+			else input.value = value;
+			input.addEventListener("input", () => input.setCustomValidity(""));
+			wrapper.append(tr(label), input);
+			row.append(wrapper);
+			return input;
+		};
+		const checkTags = (input, tags, id) => {
+			const otherTags = new Set(states.filter(state => state.id !== id).flatMap(state => state.tags)
+				.map(tag => tag.toLowerCase()));
+			const valid = !tags.some(tag => otherTags.has(tag.toLowerCase()));
+			input.setCustomValidity(valid ? "" : tr("readingTagUsed"));
+			if (!valid) input.reportValidity();
+			return valid;
+		};
+		const rows = html(doc, "div");
+		rows.className = "trama-reading-states";
+		for (const state of states) {
+			const details = html(doc, "details");
+			const summary = html(doc, "summary");
+			const swatch = html(doc, "span");
+			swatch.className = "trama-setting-swatch";
+			swatch.setAttribute("aria-hidden", "true");
+			const title = html(doc, "span");
+			const tagLabel = html(doc, "code");
+			const refreshSummary = () => {
+				swatch.style.backgroundColor = state.color;
+				title.textContent = TramaSettings.readingLabel(state.id, states);
+				tagLabel.textContent = state.tags[0] || "";
+				tagLabel.hidden = !state.tags[0];
+			};
+			summary.append(swatch, title, tagLabel);
+			refreshSummary();
+			const row = html(doc, "div");
+			row.className = "trama-reading-fields";
+			const name = field(row, "readingName", TramaSettings.readingLabel(state.id, states));
+			const primary = field(row, "readingTag", state.tags[0] || "");
+			const aliases = field(row, "readingAliases", state.tags.slice(1).join("; "));
+			const color = field(row, "readingColor", state.color, "color");
+			const quick = field(row, "readingQuick", state.quick, "checkbox");
+			const commit = event => {
+				const label = name.value.trim();
+				const tag = primary.value.trim();
+				const equivalents = [...new Set(aliases.value.split(";").map(tag => tag.trim()).filter(Boolean))]
+					.filter(alias => alias !== tag);
+				if (!label || (!tag && equivalents.length)) {
+					const invalid = label ? primary : name;
+					invalid.setCustomValidity(tr("readingRequired"));
+					invalid.reportValidity();
+					return;
+				}
+				const tags = tag ? [tag, ...equivalents] : [];
+				if (!checkTags(event.target, tags, state.id)) return;
+				primary.value = tag;
+				aliases.value = equivalents.join("; ");
+				const updated = { id: state.id, label, tags, color: color.value, quick: quick.checked };
+				Object.assign(state, updated);
+				refreshSummary();
+				save(states);
+			};
+			for (const input of [name, primary, aliases, color, quick]) input.addEventListener("change", commit);
+			row.append(button(doc, tr("readingRemove"), () => {
+				save(states.filter(entry => entry.id !== state.id));
+				redraw();
+			}));
+			details.append(summary, row);
+			rows.append(details);
+		}
+		const addState = html(doc, "details");
+		const addSummary = html(doc, "summary");
+		addSummary.textContent = tr("readingAdd");
+		const addRow = html(doc, "div");
+		addRow.className = "trama-reading-fields";
+		const name = field(addRow, "readingName", "");
+		const primary = field(addRow, "readingTag", "");
+		const add = button(doc, tr("readingAdd"), () => {
+			const label = name.value.trim();
+			const tag = primary.value.trim();
+			if (!label || !tag) {
+				const invalid = label ? primary : name;
+				invalid.setCustomValidity(tr("readingRequired"));
+				invalid.reportValidity();
+				return;
+			}
+			if (!checkTags(primary, [tag])) return;
+			save([...states, { id: "state-" + Zotero.Utilities.randomString(12), label, tags: [tag], color: "#5b7cba", quick: true }]);
+			redraw();
+		});
+		addRow.append(add);
+		addState.append(addSummary, addRow);
+		controls.append(rows, addState);
+	}
+
+	function drawReadingAndCards(doc, controls, states, saveStates, redraw) {
+		const statesHeading = html(doc, "h3");
+		statesHeading.textContent = tr("readingStates");
+		const quickHeading = html(doc, "h3");
+		quickHeading.textContent = tr("otherQuickTags");
+		const quickControls = html(doc, "div");
+		quickControls.className = "trama-settings-controls";
+		const drawGenericTags = () => {
+			quickControls.replaceChildren();
+			const readingTags = new Set(TramaSettings.read().reading.states.flatMap(state => state.tags)
+				.map(tag => tag.toLowerCase()));
+			const prefs = TramaSettings.read().quickTags;
+			const isReading = entry => readingTags.has(entry.tag.toLowerCase());
+			drawQuickTags(doc, quickControls, prefs.buttons.filter(entry => !isReading(entry)).map(entry => ({ ...entry })),
+				buttons => {
+					const current = TramaSettings.read().quickTags;
+					TramaSettings.update("quickTags", { ...current, buttons: [...current.buttons.filter(isReading), ...buttons] });
+				}, drawGenericTags, readingTags);
+		};
+		controls.append(statesHeading);
+		drawReadingStates(doc, controls, states, entries => {
+			saveStates(entries);
+			drawGenericTags();
+		}, redraw);
+		drawGenericTags();
+		controls.append(quickHeading, quickControls, setting(doc, tr("rating"),
+			TramaSettings.read().quickTags.rating, null, value => {
+				TramaSettings.update("quickTags", { ...TramaSettings.read().quickTags, rating: value });
+			}));
+	}
+
+	function typingSoundControls(doc, prefs) {
+		const controls = html(doc, "div");
+		controls.className = "trama-settings-controls";
+		const row = html(doc, "div");
+		row.className = "trama-setting-tag";
+		const status = html(doc, "span");
+		status.setAttribute("role", "status");
+		const menus = html(doc, "div");
+		menus.className = "trama-settings-controls";
+		const listSounds = async folder => (await IOUtils.getChildren(folder))
+			.map(path => PathUtils.filename(path)).filter(TramaSettings.isTypingSoundFile)
+			.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+		const show = (folder, names, files) => {
+			status.textContent = PathUtils.filename(folder);
+			const labels = { key: "typingSoundKey", space: "typingSoundSpace", enter: "typingSoundEnter" };
+			const choices = names.map(name => [name, name]);
+			menus.replaceChildren(...TramaSettings.typingSoundKinds.map(kind => {
+				const options = kind === "key"
+					? (TramaSettings.typingSoundVariants(names).length > 1
+						? [["variants", tr("typingSoundVariants")], ...choices] : choices)
+					: [["", tr("typingSoundSame")], ...choices];
+				return setting(doc, tr(labels[kind]), files[kind], options, value => {
+					const notes = TramaSettings.read().notes;
+					if (notes.typingSoundFolder !== folder) return;
+					TramaSettings.update("notes", { ...notes, typingSoundFiles: { ...notes.typingSoundFiles, [kind]: value } });
+				});
+			}));
+		};
+		status.textContent = prefs.typingSoundFolder ? PathUtils.filename(prefs.typingSoundFolder)
+			: prefs.typingSoundPath ? PathUtils.filename(prefs.typingSoundPath) : tr("typingSoundMissing");
+		const choose = button(doc, tr("typingSoundChoose"), async () => {
+			choose.disabled = true;
+			try {
+				const { FilePicker } = ChromeUtils.importESModule("chrome://zotero/content/modules/filePicker.mjs");
+				const picker = new FilePicker();
+				picker.init(doc.defaultView, tr("typingSoundChoose"), picker.modeGetFolder);
+				const notes = TramaSettings.read().notes;
+				const directory = notes.typingSoundFolder || (notes.typingSoundPath && PathUtils.parent(notes.typingSoundPath));
+				if (directory && await IOUtils.exists(directory)) picker.displayDirectory = directory;
+				if (await picker.show() !== picker.returnOK) return;
+				const folder = picker.file;
+				const names = await listSounds(folder);
+				if (!names.length) {
+					status.textContent = tr("typingSoundInvalid");
+					return;
+				}
+				const current = TramaSettings.read().notes;
+				const files = {
+					key: names.find(name => /^down1\.(wav|mp3)$/i.test(name)) ?? names[0],
+					space: names.find(name => /^down_space\.(wav|mp3)$/i.test(name)) ?? "",
+					enter: names.find(name => /^down_enter\.(wav|mp3)$/i.test(name)) ?? "",
+				};
+				if (current.typingSoundFolder === folder) {
+					for (const kind of TramaSettings.typingSoundKinds) {
+						const previous = current.typingSoundFiles[kind];
+						if (names.includes(previous) || (!previous && kind !== "key")
+							|| (previous === "variants" && TramaSettings.typingSoundVariants(names).length > 1)) files[kind] = previous;
+					}
+				}
+				else if (current.typingSoundPath && PathUtils.parent(current.typingSoundPath) === folder) {
+					const previous = PathUtils.filename(current.typingSoundPath);
+					if (names.includes(previous)) files.key = previous;
+				}
+				TramaSettings.update("notes", { ...current, typingSoundFolder: folder, typingSoundFiles: files });
+				show(folder, names, files);
+			}
+			catch (error) {
+				Zotero.logError(error);
+				status.textContent = tr("typingSoundInvalid");
+			}
+			finally { choose.disabled = false; }
+		});
+		row.append(choose, status);
+		controls.append(row, menus);
+		if (prefs.typingSoundFolder) {
+			listSounds(prefs.typingSoundFolder).then(names => {
+				if (TramaSettings.read().notes.typingSoundFolder !== prefs.typingSoundFolder) return;
+				if (names.length) show(prefs.typingSoundFolder, names, TramaSettings.read().notes.typingSoundFiles);
+				else status.textContent = tr("typingSoundInvalid");
+			}).catch(() => { status.textContent = tr("typingSoundInvalid"); });
+		}
+		return controls;
 	}
 
 	function init(group, section) {
@@ -335,25 +568,7 @@ var TramaSettingsPane = (() => {
 				add("collectionReadingSessions", prefs.collectionReadingSessions);
 			}
 			else if (section === "reading") {
-				const hint = html(doc, "div");
-				hint.textContent = tr("readingHint");
-				controls.append(hint);
-				const fields = html(doc, "div");
-				fields.className = "trama-reading-fields";
-				for (const [state, tags] of Object.entries(prefs)) {
-					const label = html(doc, "label");
-					const input = html(doc, "input");
-					input.type = "text";
-					input.value = tags.join("; ");
-					input.addEventListener("change", () => {
-						const tags = [...new Set(input.value.split(";").map(tag => tag.trim()).filter(Boolean))];
-						input.value = tags.join("; ");
-						save(state, tags);
-					});
-					label.append(TramaSettings.readingLabel(state), input);
-					fields.append(label);
-				}
-				controls.append(fields);
+				drawReadingAndCards(doc, controls, prefs.states, states => save("states", states), draw);
 			}
 			else if (section === "notes") {
 				add("length", prefs.length, choices("auto", "short", "medium", "long"));
@@ -361,10 +576,8 @@ var TramaSettingsPane = (() => {
 					TramaSettings.previewTextSizes.map(size => [size, `${size}%`]));
 				add("sources", prefs.sources);
 				add("updateOnHighlight", prefs.updateOnHighlight);
-			}
-			else if (section === "quickTags") {
-				add("rating", prefs.rating);
-				drawQuickTags(doc, controls, prefs.buttons.map(entry => ({ ...entry })), buttons => save("buttons", buttons), draw);
+				add("typingSound", prefs.typingSound);
+				controls.append(typingSoundControls(doc, prefs));
 			}
 			else if (section === "copy") {
 				for (const key of ["text", "comment", "citation", "page", "color"]) add(key, prefs[key]);
@@ -375,6 +588,7 @@ var TramaSettingsPane = (() => {
 			}
 			const reset = button(doc, tr("reset"), () => {
 				TramaSettings.update(section, TramaSettings.defaults[section]);
+				if (section === "reading") TramaSettings.update("quickTags", TramaSettings.defaults.quickTags);
 				draw();
 				controls.lastElementChild.focus();
 			});

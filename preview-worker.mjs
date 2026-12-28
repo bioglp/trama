@@ -29,7 +29,7 @@ document.defaultView.tramaPreviewWorker = {
 			canvas.width = Math.max(1, Math.round(viewport.width));
 			canvas.height = Math.max(1, Math.round(viewport.height));
 			await page.render({ canvas, canvasContext: canvas.getContext("2d"), viewport, background: "white" }).promise;
-			return { src: canvas.toDataURL("image/jpeg", 0.82), ratio: natural.width / natural.height };
+			return { src: canvas.toDataURL("image/jpeg", 0.82), ratio: natural.width / natural.height, pageCount: pdf.numPages };
 		}
 		finally {
 			if (cancelCurrent === cancel) cancelCurrent = null;

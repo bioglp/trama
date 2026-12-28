@@ -36,26 +36,54 @@
 	gap: 8px;
 }
 
-.trama-reading-fields {
+.trama-reading-states {
 	display: grid;
-	grid-template-columns: max-content minmax(0, 22em);
-	align-items: center;
-	gap: 6px 12px;
+	gap: 2px;
 	width: 100%;
+}
+
+.trama-reading-states summary {
+	padding: 6px 0;
+	cursor: pointer;
+}
+
+.trama-reading-states summary > span,
+.trama-reading-states summary > code {
+	margin-inline-start: 8px;
+	vertical-align: middle;
+}
+
+.trama-reading-states summary .trama-setting-swatch {
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+}
+
+.trama-reading-states summary code {
+	color: var(--fill-secondary, GrayText);
+}
+
+.trama-reading-fields {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	gap: 6px 12px;
+	padding-block: 8px;
+	border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent);
 }
 
 .trama-reading-fields label {
 	display: grid;
-	grid-column: span 2;
-	grid-template-columns: subgrid;
 	align-items: center;
+	gap: 4px;
 }
 
-.trama-reading-fields input {
+.trama-reading-fields input[type="text"] {
 	box-sizing: border-box;
-	min-width: 0;
-	width: 100%;
+	width: 16em;
+	max-width: 100%;
 }
+
 .trama-preview-cache-size {
 	width: 7em;
 }

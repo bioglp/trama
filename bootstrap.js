@@ -15,6 +15,27 @@ var TramaSettings;
 const STR = {
 	en: {
 		citations: "Trama: Citations in library", citationsLoading: "Checking references…",
+		connections: "Trama", connectionSelect: "Select an item or note in Zotero to see its connections.",
+		connectionCenter: "Center here", connectionExpand: "Expand connections", connectionCollapse: "Collapse connections",
+		connectionOpen: "Open", connectionMore: "Show more connections",
+		readerSwitchToPaperNote: "Paper note", readerSwitchToWorkNote: "Pinned note",
+		connectionFit: "Fit map", connectionZoomIn: "Zoom in", connectionZoomOut: "Zoom out",
+		connectionResetLayout: "Reset layout",
+		connectionBack: "Back", connectionForward: "Forward", connectionLinkStart: "Link…", connectionLink: "Link", connectionLinkCancel: "Cancel",
+		connectionLinkPick: "Select a second item in the same library.", connectionLinkExisting: "Already linked in Zotero.",
+		connectionLinkDrag: "Drag to another item to link it",
+		connectionCollectionPapers: "Papers in this collection", connectionCollectionSearch: "Search by title, author or year",
+		connectionCollectionEmpty: "No matching papers.", connectionCollectionAdd: "Link paper to note",
+		connectionInterchange: "Paper linked to multiple standalone notes",
+		connectionEvidence: "Annotations for this connection", connectionEvidenceEmpty: "No matching passages were found in the linked notes.",
+		connectionPassages: "Passages in the note", connectionRelated: "Related connection",
+		connectionPassageUnavailable: "The passage could not be located in the note.",
+		connectionEvidenceResize: "Resize connection panel",
+		connectionLinkError: "Could not link the selected items.",
+		connectionNone: "No related items match the current filters.", connectionLoadError: "Could not load connections.",
+		readerReminder: "Reading reminder", readerReminderPage: "Page {page}", readerReminderPlaceholder: "What do you want to remember?",
+		readerReminderSave: "Save", readerReminderEdit: "Edit", readerReminderDone: "Done", readerReminderGo: "Go to page",
+		readerReminderWaiting: "Wait for the PDF to finish loading.", readerReminderError: "Could not open the saved page.",
 		citationsUnavailable: "Bibliography unavailable in Crossref.",
 		citationsNoDOI: "This item has no DOI.",
 		citationsFailed: "Could not retrieve or check the references.",
@@ -40,7 +61,7 @@ const STR = {
 		resizePinnedNote: "Resize pinned note",
 		noteBack: "Previous note", noteForward: "Next note", noteHistory: "Note history",
 		recentNotes: "Recent notes",
-		itemOpenInReader: "Open in Zotero reader", itemsUnread: "Unread / No status", itemsGrid: "Grid", itemsLayout: "Items layout",
+		itemOpenInReader: "Open in Zotero reader", itemReadingPosition: "Reading position", itemsGrid: "Grid", itemsLayout: "Items layout",
 		itemsSort: "Sort by", itemsSortYear: "Year", itemsSortAuthor: "Author", itemsSortJournal: "Journal",
 		itemsSortLastRead: "Last read", itemsSortDateAdded: "Date added",
 		itemsSortNative: "Zotero order", itemsSortAdd: "Add field", itemsSortAsc: "Ascending", itemsSortDesc: "Descending",
@@ -85,6 +106,27 @@ const STR = {
 
 	it: {
 		citations: "Trama: Citazioni in libreria", citationsLoading: "Ricerca dei riferimenti…",
+		connections: "Trama", connectionSelect: "Seleziona un item o una nota in Zotero per vedere le connessioni.",
+		connectionCenter: "Metti al centro", connectionExpand: "Espandi connessioni", connectionCollapse: "Riduci connessioni",
+		connectionOpen: "Apri", connectionMore: "Mostra altre connessioni",
+		readerSwitchToPaperNote: "Nota del paper", readerSwitchToWorkNote: "Nota fissata",
+		connectionFit: "Adatta mappa", connectionZoomIn: "Ingrandisci", connectionZoomOut: "Riduci zoom",
+		connectionResetLayout: "Ripristina layout",
+		connectionBack: "Indietro", connectionForward: "Avanti", connectionLinkStart: "Collega…", connectionLink: "Collega", connectionLinkCancel: "Annulla",
+		connectionLinkPick: "Seleziona un secondo elemento nella stessa libreria.", connectionLinkExisting: "Già collegati in Zotero.",
+		connectionLinkDrag: "Trascina su un altro elemento per collegarlo",
+		connectionCollectionPapers: "Paper della collezione", connectionCollectionSearch: "Cerca per titolo, autore o anno",
+		connectionCollectionEmpty: "Nessun paper corrispondente.", connectionCollectionAdd: "Collega il paper alla nota",
+		connectionInterchange: "Paper collegato a più note standalone",
+		connectionEvidence: "Annotazioni del collegamento", connectionEvidenceEmpty: "Nessun passaggio corrispondente nelle note collegate.",
+		connectionPassages: "Passaggi nella nota", connectionRelated: "Collegamento Related",
+		connectionPassageUnavailable: "Impossibile ritrovare il passaggio nella nota.",
+		connectionEvidenceResize: "Ridimensiona il pannello del collegamento",
+		connectionLinkError: "Impossibile collegare gli elementi selezionati.",
+		connectionNone: "Nessun elemento correlato corrisponde ai filtri attivi.", connectionLoadError: "Impossibile caricare le connessioni.",
+		readerReminder: "Promemoria di lettura", readerReminderPage: "Pagina {page}", readerReminderPlaceholder: "Che cosa vuoi ricordare?",
+		readerReminderSave: "Salva", readerReminderEdit: "Modifica", readerReminderDone: "Fatto", readerReminderGo: "Vai alla pagina",
+		readerReminderWaiting: "Attendi il caricamento del PDF.", readerReminderError: "Impossibile aprire la pagina salvata.",
 		citationsUnavailable: "Bibliografia non disponibile in Crossref.",
 		citationsNoDOI: "Questo elemento non ha un DOI.",
 		citationsFailed: "Impossibile recuperare o verificare i riferimenti.",
@@ -110,7 +152,7 @@ const STR = {
 		resizePinnedNote: "Ridimensiona la nota fissata",
 		noteBack: "Nota precedente", noteForward: "Nota successiva", noteHistory: "Cronologia delle note",
 		recentNotes: "Note recenti",
-		itemOpenInReader: "Aperto nel lettore Zotero", itemsUnread: "Non letto / Senza stato", itemsGrid: "Griglia", itemsLayout: "Vista Items",
+		itemOpenInReader: "Aperto nel lettore Zotero", itemReadingPosition: "Posizione di lettura", itemsGrid: "Griglia", itemsLayout: "Vista Items",
 		itemsSort: "Ordina per", itemsSortYear: "Anno", itemsSortAuthor: "Autore", itemsSortJournal: "Rivista",
 		itemsSortLastRead: "Ultima lettura", itemsSortDateAdded: "Data di aggiunta",
 		itemsSortNative: "Ordine Zotero", itemsSortAdd: "Aggiungi campo", itemsSortAsc: "Crescente", itemsSortDesc: "Decrescente",
@@ -274,6 +316,7 @@ const ICONS = {
 	star: [["path", { d: "M12 2.8 14.9 8.7 21.4 9.6 16.7 14.2 17.8 20.7 12 17.6 6.2 20.7 7.3 14.2 2.6 9.6 9.1 8.7Z" }]],
 	person: [["circle", { cx: 12, cy: 8, r: 4 }], ["path", { d: "M4 21a8 8 0 0 1 16 0" }]],
 	calendar: [["rect", { x: 3, y: 4, width: 18, height: 18, rx: 2 }], ["path", { d: "M16 2v4M8 2v4M3 10h18" }]],
+	bookmark: [["path", { d: "M6 3h12v18l-6-4-6 4z" }]],
 	journal: [["path", { d: "M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z" }], ["path", { d: "M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z" }]],
 	status: [["circle", { cx: 12, cy: 12, r: 8 }], ["circle", { cx: 12, cy: 12, r: 3 }]],
 	tag: [["path", { d: "M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z" }], ["circle", { cx: 7, cy: 7, r: 1 }]],
@@ -288,6 +331,13 @@ const ICONS = {
 		["circle", { cx: 12, cy: 12, r: 3 }],
 	],
 	pin: [["path", { d: "M16 3l5 5-2 2-1.5-.5-3 3v3L12 18l-6-6 2.5-2.5h3l3-3L14 5zM9 15l-6 6" }]],
+	network: [
+		["path", { d: "M12 9V6.5m-2.5 7-3.1 3m8.1-3 3.1 3" }],
+		["circle", { cx: 12, cy: 12, r: 3 }],
+		["circle", { cx: 12, cy: 4, r: 2.5 }],
+		["circle", { cx: 4.5, cy: 18.5, r: 2.5 }],
+		["circle", { cx: 19.5, cy: 18.5, r: 2.5 }],
+	],
 	bulb: [["path", { d: "M9 18h6M10 22h4" }], ["path", { d: "M9 15c0-2-4-3.500-4-7a7 7 0 0 1 14 0c0 3.500-4 5-4 7z" }]],
 };
 
@@ -531,6 +581,7 @@ async function getPersistentPreview(cacheKey, stale) {
 		const entry = {
 			src: bytesToDataURL(bytes, "image/jpeg"),
 			ratio: meta.ratio || 0.75,
+			pageCount: meta.pageCount,
 		};
 		meta.lastUsed = Date.now();
 		putPreviewCache(cacheKey, entry);
@@ -581,6 +632,7 @@ async function putPersistentPreview(id, cacheKey, extracted, invalidated) {
 			file,
 			bytes: bytes.length,
 			ratio: extracted.ratio || 0.75,
+			pageCount: extracted.pageCount,
 			lastUsed: Date.now(),
 		};
 
@@ -633,6 +685,49 @@ function invalidatePreviewCache(ids) {
 	return pending;
 }
 
+function displayedReaderPageStats(reader) {
+	const state = reader?._internalReader?._state;
+	return state?.primary === false ? state.secondaryViewStats : state?.primaryViewStats;
+}
+
+function updateCoverReadingProgress(cover) {
+	const line = cover._gnvReadingProgress;
+	const image = cover._gnvEl;
+	if (!line || !image) return;
+	const attachment = Zotero.Items.get(cover._gnvAttachmentID);
+	if (!attachment?.isPDFAttachment()) {
+		line.hidden = true;
+		return;
+	}
+	const reader = (Zotero.Reader._readers || []).find(reader => reader.itemID === attachment.id
+		&& !reader._isTabClosed && reader._internalReader);
+	const stats = displayedReaderPageStats(reader);
+	const page = stats?.pageIndex ?? reader?.getPrimaryViewState?.()?.pageIndex
+		?? attachment.getAttachmentLastPageIndex?.();
+	if (Number.isSafeInteger(stats?.pagesCount) && stats.pagesCount > 0) image._gnvPageCount = stats.pagesCount;
+	const pageCount = image._gnvPageCount;
+	const hasPosition = Number.isSafeInteger(page) && page >= 0;
+	if (!pageCount && hasPosition && !image._gnvPageCountRequested && Zotero.Fulltext?.getPages) {
+		// Old cached JPEGs have no page count. Use the existing full-text index.
+		image._gnvPageCountRequested = true;
+		Zotero.Fulltext.getPages(attachment.id).then(result => {
+			if (cover._gnvEl !== image || !result?.total) return;
+			image._gnvPageCount = result.total;
+			updateCoverReadingProgress(cover);
+		}).catch(error => Zotero.logError(error));
+	}
+	if (!hasPosition || !Number.isSafeInteger(pageCount) || pageCount <= 0) {
+		if (!line.hidden) line.hidden = true;
+		return;
+	}
+	const percent = Math.min(100, Math.floor(100 * (page + 1) / pageCount));
+	if (line.getAttribute("aria-valuenow") !== String(percent)) {
+		line.setAttribute("aria-valuenow", percent);
+		line.style.setProperty("--gnv-reading-percent", `${percent}%`);
+	}
+	if (line.hidden) line.hidden = false;
+}
+
 function mountCachedPreview(win, st, cover, cached) {
 	const img = h(win.document, "img", {
 		class: "gnv-cached-preview gnv-preview-surface",
@@ -641,8 +736,11 @@ function mountCachedPreview(win, st, cover, cached) {
 	cover.append(img);
 	st.live.add(img);
 	cover._gnvEl = img;
+	img._gnvPageCount = cached.pageCount;
 	img.addEventListener("load", () => {
-		if (cover._gnvEl === img) img.classList.add("gnv-preview-ready");
+		if (cover._gnvEl !== img) return;
+		img.classList.add("gnv-preview-ready");
+		updateCoverReadingProgress(cover);
 	}, { once: true });
 	img.src = cached.src;
 }
@@ -792,6 +890,7 @@ function clearPreview(st, cover) {
 		st.live.delete(el);
 	}
 	cover._gnvEl = null;
+	if (cover._gnvReadingProgress) cover._gnvReadingProgress.hidden = true;
 	cover._gnvPreviewKey = null;
 }
 
@@ -1687,6 +1786,11 @@ function itemCard(win, item) {
 		"data-item-key": item.key,
 	}, h(doc, "span", { class: "gnv-cover-label" }, Zotero.ItemTypes.getLocalizedString(item.itemType)));
 	cover._gnvItem = item;
+	cover._gnvReadingProgress = h(doc, "span", {
+		class: "gnv-reading-progress", hidden: "", role: "progressbar",
+		"aria-label": s("itemReadingPosition"),
+	});
+	cover.append(cover._gnvReadingProgress);
 	if (st.io) st.io.observe(cover);
 
 	const readerBadge = h(doc, "span", {
@@ -1697,18 +1801,20 @@ function itemCard(win, item) {
 	card._gnvReaderBadge = readerBadge;
 	card._gnvCover = cover;
 	card._gnvItemID = item.id;
-	card.addEventListener("click", () => {
-		for (const c of st.itemsGrid.querySelectorAll(".gnv-card.gnv-selected")) c.classList.remove("gnv-selected");
-		card.classList.add("gnv-selected");
-		st.selItem = item.id;
-		win.ZoteroPane.selectItem(item.id);
+	card.addEventListener("click", event => {
+		if (event.detail <= 1) selectItemCard(win, st, item, event);
 	});
-	card.addEventListener("dblclick", () => {
-		openPaperWithNotes(win, cover._gnvItem).catch(error => Zotero.logError(error));
+	card.addEventListener("dblclick", event => {
+		if (event.shiftKey || event.metaKey || event.ctrlKey) return;
+		const paper = cover._gnvItem;
+		st.itemSelectionQueue.then(async () => {
+			const pinned = await savePinnedReaderNote(st, paper.libraryID);
+			await openPaperWithNotes(win, paper, pinned);
+		}).catch(error => Zotero.logError(error));
 	});
 	bindItemContextMenu(win, st, card, item, cover);
 
-	if (item.isRegularItem() && item.isTopLevelItem()) bindPaperDrag(win, st, card, item);
+	if (item.isRegularItem() && item.isTopLevelItem()) bindCollectionItemDrag(win, st, card, item, "items");
 	bindFileDrop(card, paths => onItemFileDrop(win, cover._gnvItem, paths));
 	return card;
 }
@@ -1721,20 +1827,24 @@ function clearPaperDrag(st) {
 	st.readingDrag = null;
 }
 
-function bindPaperDrag(win, st, card, item) {
-	card.draggable = true;
-	card.addEventListener("dragstart", event => {
+function bindCollectionItemDrag(win, st, handle, item, tab) {
+	handle.draggable = true;
+	handle.addEventListener("dragstart", event => {
 		const view = win.ZoteroPane.itemsView;
 		const source = view?.collectionTreeRows?.[0] || view?.collectionTreeRow;
-		if (!st.active || st.tab !== "items" || !event.dataTransfer || !source
+		if (!st.active || st.tab !== tab || !event.dataTransfer || !source
 			|| event.target.closest?.("button")) {
 			event.preventDefault();
 			return;
 		}
 		st.paperDragSource = Zotero.DragDrop.currentDragSource = source;
 		try {
-			Zotero.Utilities.Internal.onDragItems(event, [item.id], card);
-			if (st.itemsKanban) {
+			const ids = tab === "items" && st.selItems.has(item.id)
+				? [...st.itemsGrid.querySelectorAll(".gnv-item-card")].map(card => card._gnvItemID)
+					.filter(id => st.selItems.has(id))
+				: [item.id];
+			Zotero.Utilities.Internal.onDragItems(event, ids.length ? ids : [item.id], handle);
+			if (tab === "items" && item.isRegularItem() && st.itemsKanban) {
 				event.dataTransfer.setData("application/x-trama-reading-item", String(item.id));
 				st.readingDrag = { item, collection: st.itemsGridCollection };
 			}
@@ -1745,7 +1855,73 @@ function bindPaperDrag(win, st, card, item) {
 			Zotero.logError(error);
 		}
 	});
-	card.addEventListener("dragend", () => clearPaperDrag(st));
+	handle.addEventListener("dragend", () => clearPaperDrag(st));
+}
+
+function itemCardSelection(st, id, { shiftKey, metaKey, ctrlKey }, isMac) {
+	const toggle = isMac ? metaKey : ctrlKey;
+	const cards = [...st.itemsGrid.querySelectorAll(".gnv-item-card")].map(card => card._gnvItemID);
+	const selected = new Set(toggle ? cards.filter(cardID => st.selItems.has(cardID)) : []);
+	const anchor = cards.indexOf(st.itemSelectionAnchor);
+	const target = cards.indexOf(id);
+	if (shiftKey && anchor >= 0 && target >= 0) {
+		for (const cardID of cards.slice(Math.min(anchor, target), Math.max(anchor, target) + 1)) selected.add(cardID);
+	}
+	else {
+		st.itemSelectionAnchor = id;
+		if (selected.has(id)) selected.delete(id);
+		else selected.add(id);
+	}
+	return selected;
+}
+
+function paintItemCardSelection(st, ids = st.selItems) {
+	for (const card of st.itemsGrid.querySelectorAll(".gnv-item-card")) {
+		card.classList.toggle("gnv-selected", ids.has(card._gnvItemID));
+	}
+}
+
+function applyItemCardSelection(win, st, ids, openNote = false) {
+	const pane = win.ZoteroPane;
+	const view = pane.itemsView;
+	const collection = collSig(win);
+	const request = st.itemSelectionRequest = {};
+	st.selItems = ids;
+	st.selItem = ids.values().next().value ?? null;
+	paintItemCardSelection(st, ids);
+	const current = () => G?.windows.get(win) === st && st.active && st.tab === "items"
+		&& st.itemSelectionRequest === request && pane.itemsView === view && collSig(win) === collection;
+	const run = st.itemSelectionQueue.then(async () => {
+		if (!current()) return false;
+		if (openNote && pane.itemPane?.collapsed) {
+			pane.itemPane.collapsed = false;
+			pane.updateLayoutConstraints?.();
+		}
+		const selected = pane.getSelectedItems();
+		if (selected.length !== ids.size || selected.some(item => !ids.has(item.id))) {
+			if (ids.size) await view.selectItems([...ids], true, true);
+			else view.selection.clearSelection();
+		}
+		if (!current()) return false;
+		const actual = pane.getSelectedItems();
+		return actual.length === ids.size && actual.every(item => ids.has(item.id));
+	}).catch(error => {
+		Zotero.logError(error);
+		return false;
+	}).finally(() => {
+		if (st.itemSelectionRequest !== request) return;
+		st.itemSelectionRequest = null;
+		if (G?.windows.get(win) === st && st.active) syncSelection(win, st, true);
+	});
+	st.itemSelectionQueue = run;
+	return run;
+}
+
+function selectItemCard(win, st, item, event) {
+	if (!st.active || st.tab !== "items") return;
+	st.itemMenuRequest = null;
+	const ids = itemCardSelection(st, item.id, event, Zotero.isMac);
+	applyItemCardSelection(win, st, ids, item.isNote() && !(event.shiftKey || event.metaKey || event.ctrlKey));
 }
 
 function bindItemContextMenu(win, st, card, item, cover) {
@@ -1754,17 +1930,22 @@ function bindItemContextMenu(win, st, card, item, cover) {
 		ev.preventDefault();
 		ev.stopPropagation();
 		const request = st.itemMenuRequest = Symbol();
-		if (G.settings.items.covers && cover?.contains(ev.target)) {
+		if (ev.altKey && G.settings.items.covers && cover?.contains(ev.target)) {
 			startPreview(win, st, cover, { force: true });
 			return;
 		}
 
 		const pane = win.ZoteroPane;
+		const ids = new Set([item.id]);
+		if (st.selItems.has(item.id)) {
+			for (const cardID of st.itemCards.keys()) {
+				if (st.selItems.has(cardID)) ids.add(cardID);
+			}
+		}
+		else st.itemSelectionAnchor = item.id;
 		try {
-			await pane.selectItem(item.id);
-			if (!st.active || st.tab !== "items" || st.itemMenuRequest !== request) return;
-			const selected = pane.getSelectedItems();
-			if (selected.length !== 1 || selected[0].id !== item.id) return;
+			const synchronized = await applyItemCardSelection(win, st, ids);
+			if (!synchronized || !st.active || st.tab !== "items" || st.itemMenuRequest !== request) return;
 			await pane.onItemsContextMenuOpen(ev);
 		}
 		catch (error) {
@@ -1777,7 +1958,7 @@ function updateItemCard(win, st, card, item, signature, noteCount, annColors) {
 	const doc = win.document;
 	const cover = card._gnvCover;
 	cover._gnvItem = item;
-	card.classList.toggle("gnv-selected", st.selItem === item.id);
+	card.classList.toggle("gnv-selected", st.selItems.has(item.id));
 	const readingColor = itemReadingColor(item);
 	if (readingColor) card.style.setProperty("--gnv-reading-color", readingColor);
 	else card.style.removeProperty("--gnv-reading-color");
@@ -1849,59 +2030,40 @@ function itemHasTag(item, tagName) {
 }
 
 function itemReadingColor(item) {
-	const tags = new Set(item.getTags().map(({ tag }) => tag));
-	const stateTags = G.settings.reading;
-	const state = getReadingState(tags, stateTags);
-	if (state === "unassigned") return "";
-	const tag = stateTags[state].find(tag => tags.has(tag));
-	return readingTagColor(state, item.libraryID, tag);
+	const states = G.settings.reading.states;
+	const id = getReadingState(new Set(item.getTags().map(({ tag }) => tag)), states);
+	return states.find(state => state.id === id)?.color;
 }
 
 function supportsQuickTags(item) {
 	return item && (item.isRegularItem() || (item.isNote() && !item.parentID));
 }
 
-// Older records may contain multiple states. Use a single state consistently in the view.
-const READING_STATE_PRIORITY = ["read", "reading", "toRead", "unread"];
-
-function getReadingState(tags, stateTags) {
-	return READING_STATE_PRIORITY.find(state => stateTags[state].some(tag => tags.has(tag))) || "unassigned";
+// For older items with several states, use the furthest matching stage.
+function getReadingState(tags, states) {
+	return states.findLast(state => state.tags.some(tag => tags.has(tag)))?.id || "unassigned";
 }
-
-const ITEMS_READING_COLUMNS = ["unread", "toRead", "reading", "read", "standalone"];
 
 function itemsReadingColumn(item) {
 	if (item.isNote()) return "standalone";
-	const state = item.isRegularItem()
-		? getReadingState(new Set(item.getTags().map(({ tag }) => tag)), G.settings.reading)
+	return item.isRegularItem()
+		? getReadingState(new Set(item.getTags().map(({ tag }) => tag)), G.settings.reading.states)
 		: "unassigned";
-	return state === "unassigned" ? "unread" : state;
 }
 
-function removeReadingTags(item, stateTags) {
-	const readingTags = new Set(Object.values(stateTags).flat());
+function removeReadingTags(item, states) {
+	const readingTags = new Set(states.flatMap(state => state.tags));
 	for (const { tag } of item.getTags()) {
 		if (readingTags.has(tag)) item.removeTag(tag);
 	}
 }
 
-function readingColumnTag(state, stateTags) {
-	return stateTags[state].find(tag => getReadingState(new Set([tag]), stateTags) === state);
+function readingColumnTag(id, states) {
+	return states.find(state => state.id === id)?.tags[0];
 }
 
-function readingTagColor(state, libraryID, tag) {
-	const lookup = buttons => buttons.find(entry => entry.tag.toLowerCase() === tag?.toLowerCase())?.color;
-	return (tag && libraryID != null && Zotero.Tags.getColor(libraryID, tag)?.color)
-		|| lookup(G.settings.quickTags.buttons)
-		|| lookup(TramaSettings.defaults.quickTags.buttons)
-		|| TramaSettings.defaults.quickTags.buttons[["toRead", "reading", "read"].indexOf(state)]?.color
-		|| "#888";
-}
-
-function readItemsColumnOrder() {
-	const saved = TramaSettings.readJSON(TramaSettings.prefix + "itemsColumnOrder", []);
-	return [...new Set([...(Array.isArray(saved) ? saved.filter(state => ITEMS_READING_COLUMNS.includes(state)) : []),
-		...ITEMS_READING_COLUMNS])];
+function readItemsColumnOrder(states) {
+	return kanbanColumnOrder("itemsColumnOrder", ["unassigned", ...states.map(state => state.id), "standalone"]);
 }
 
 function kanbanColumnOrder(pref, columns) {
@@ -1955,8 +2117,8 @@ function bindKanbanColumnOrder(win, st, header, state, pref, columns) {
 		const order = [...new Set([...(Array.isArray(stored) ? stored : []), ...columns()])]
 			.filter(key => key !== source);
 		order.splice(order.indexOf(state) + Number(side === "after"), 0, source);
-		if (tab === "items") G.itemsColumnOrder = order;
 		Zotero.Prefs.set(TramaSettings.prefix + pref, JSON.stringify(order));
+		if (tab === "items") G.itemsColumnOrder = readItemsColumnOrder(G.settings.reading.states);
 		scheduleRender(win, 0);
 	});
 	header.addEventListener("dragend", () => {
@@ -1968,14 +2130,14 @@ function bindKanbanColumnOrder(win, st, header, state, pref, columns) {
 function bindReadingColumn(win, st, column, state) {
 	const canDrop = event => {
 		const drag = st.readingDrag;
-		const stateTags = G.settings.reading;
+		const stateTags = G.settings.reading.states;
 		const tag = readingColumnTag(state, stateTags);
 		return drag && st.active && st.tab === "items" && st.itemsKanban
 			&& drag.collection === collSig(win) && !G.readingMoves.has(drag.item.id)
 			&& event.dataTransfer?.types.includes("application/x-trama-reading-item")
 			&& Zotero.Libraries.get(drag.item.libraryID)?.editable
 			&& itemsReadingColumn(drag.item) !== state
-			&& (tag || state === "unread");
+			&& (tag || state === "unassigned");
 	};
 	column.addEventListener("dragover", event => {
 		if (!canDrop(event)) return;
@@ -1998,7 +2160,7 @@ function bindReadingColumn(win, st, column, state) {
 		moves.add(item.id);
 		const previousTags = item.getTags();
 		try {
-			const stateTags = G.settings.reading;
+			const stateTags = G.settings.reading.states;
 			const tag = readingColumnTag(state, stateTags);
 			removeReadingTags(item, stateTags);
 			if (tag) item.addTag(tag);
@@ -2007,7 +2169,7 @@ function bindReadingColumn(win, st, column, state) {
 		catch (error) {
 			item.setTags(previousTags);
 			Zotero.logError(error);
-			showMessage(state === "unread" ? s("itemsUnread") : TramaSettings.readingLabel(state), s("readingMoveFailed"));
+			showMessage(TramaSettings.readingLabel(state, G.settings.reading.states), s("readingMoveFailed"));
 		}
 		finally {
 			moves.delete(item.id);
@@ -2022,7 +2184,7 @@ async function toggleItemQuickTag(win, item, tagName, color) {
 		return showMessage(tagName, s("dropReadOnly"));
 	}
 
-	const stateTags = G.settings.reading;
+	const stateTags = G.settings.reading.states;
 	const requestedState = item.isRegularItem() ? getReadingState(new Set([tagName]), stateTags) : "unassigned";
 	let exists = itemHasTag(item, tagName);
 	if (requestedState !== "unassigned") {
@@ -2064,17 +2226,23 @@ async function toggleItemQuickTag(win, item, tagName, color) {
 function quickTagBar(win, item) {
 	if (!supportsQuickTags(item)) return null;
 	const doc = win.document;
-	const stateTags = G.settings.reading;
+	const stateTags = G.settings.reading.states;
 	const state = item.isRegularItem()
 		? getReadingState(new Set(item.getTags().map(({ tag }) => tag)), stateTags) : "unassigned";
-	const buttons = G.settings.quickTags.buttons.map(({ tag, color }) => {
-		const buttonState = item.isRegularItem() ? getReadingState(new Set([tag]), stateTags) : "unassigned";
+	const regular = item.isRegularItem();
+	const configured = G.settings.quickTags.buttons.filter(({ tag }) =>
+		!regular || getReadingState(new Set([tag]), stateTags) === "unassigned");
+	const reading = regular ? stateTags.filter(state => state.quick && state.tags[0]).map(state => ({
+		tag: state.tags[0], color: state.color, label: TramaSettings.readingLabel(state.id, stateTags),
+	})) : [];
+	const buttons = [...reading, ...configured].map(({ tag, color, label = tag }) => {
+		const buttonState = regular ? getReadingState(new Set([tag]), stateTags) : "unassigned";
 		const active = buttonState === "unassigned" ? itemHasTag(item, tag) : state === buttonState;
 		const btn = h(doc, "button", {
 			type: "button",
 			class: "gnv-item-tag-btn" + (active ? " is-active" : ""),
-			title: tag,
-			"aria-label": tag,
+			title: label,
+			"aria-label": label,
 			"aria-pressed": String(Boolean(active)),
 			style: `--qtag-color:${color};`,
 		}, icon(doc, "tag"));
@@ -2541,24 +2709,44 @@ async function openNoteSource(win, st, note, parent) {
 	}
 }
 
-async function openPaperWithNotes(win, paper) {
+async function savePinnedReaderNote(st, libraryID) {
+	const editor = st.pinnedNotePane.hidden ? null : st.pinnedNoteEditor;
+	const note = editor?.item;
+	if (!note?.isNote() || note.deleted || note.libraryID !== libraryID) return null;
+	if (editor.mode === "edit") {
+		try { await editor.saveSync(); }
+		catch (error) { Zotero.logError(error); }
+	}
+	return note;
+}
+
+async function openPaperWithNotes(win, paper, preferredNote = null) {
 	const pdf = paper.isRegularItem() ? await findAvailablePDF(paper) : null;
 	if (!pdf) return win.ZoteroPane.viewItems([paper]);
+	if (preferredNote && !preferredNote.deleted && preferredNote.libraryID === pdf.libraryID) {
+		return openNoteInReader(win, pdf, preferredNote, null, { rememberWorkNote: true });
+	}
 	return openNoteInReader(win, pdf, null, paper);
 }
 
-async function openNoteInReader(win, pdf, note, paper) {
+async function openNoteInReader(win, pdf, note, paper, { rememberWorkNote = false, location = null, annotationID = null } = {}) {
 	const gallery = G?.windows.get(win);
 	if (gallery?.active) stopBackgroundPreviews(gallery);
 	// The Notes pane belongs to the tabbed reader.
-	let reader = await Zotero.Reader.open(pdf.id, null, { openInWindow: false });
+	let reader = await Zotero.Reader.open(pdf.id, location, { openInWindow: false });
 	if (reader && !reader.tabID) {
-		reader = await Zotero.Reader.open(pdf.id, null, { openInWindow: false, allowDuplicate: true });
+		reader = await Zotero.Reader.open(pdf.id, location, { openInWindow: false, allowDuplicate: true });
 	}
 	const readerWindow = reader?._window || Zotero.getMainWindow() || win;
 	const tabs = readerWindow.Zotero_Tabs;
 	const tabID = reader?.tabID || tabs.getTabIDByItemID(pdf.id);
 	if (!tabID) return;
+	if (rememberWorkNote && G) {
+		let noteSwitches = G.readerNoteSwitches.get(readerWindow);
+		if (!noteSwitches) G.readerNoteSwitches.set(readerWindow, noteSwitches = new Map());
+		const previous = noteSwitches.get(tabID);
+		if (previous?.workNoteID !== note.id) noteSwitches.set(tabID, { workNoteID: note.id });
+	}
 
 	const sidebar = readerWindow.ZoteroContextPane;
 	const context = sidebar?.context;
@@ -2569,6 +2757,11 @@ async function openNoteInReader(win, pdf, note, paper) {
 		const notes = context._getCurrentNotesContext();
 		reader = Zotero.Reader.getByTabID(tabID);
 		if (reader?._internalReader && notes?.libraryID === pdf.libraryID) {
+			if (annotationID) {
+				try { await reader.navigate({ annotationID }); }
+				catch (error) { Zotero.logError(error); }
+				if (tabs.selectedID !== tabID) return;
+			}
 			sidebar.collapsed = false;
 			context.mode = "notes";
 			notes.switchToTab(tabID);
@@ -2586,7 +2779,10 @@ async function openNoteInReader(win, pdf, note, paper) {
 				refreshExisting = notes.editable && (!result.created
 					|| pdf.getAnnotations().some(annotation => ["image", "ink"].includes(annotation.annotationType)));
 			}
-			let editor = notes.mode === "childNote" ? notes._getCurrentEditor() : null;
+			// A tab's child-note editor is only for notes belonging to its paper.
+			// A thematic note must open through Zotero's own pinned-note path.
+			const belongsToPaper = note?.parentID && note.parentID === pdf.parentID;
+			let editor = belongsToPaper && notes.mode === "childNote" ? notes._getCurrentEditor() : null;
 			if (editor) {
 				if (editor.item?.id !== note.id) {
 					editor.mode = notes.editable ? "edit" : "view";
@@ -2791,14 +2987,12 @@ async function getPaperReaderNote(win, pdf, paper, editable, current) {
 		note.setNote(doc.body.innerHTML);
 		note.addTag(EXTRACTION_TAG + pdf.key, 1);
 		await note.save();
-		const stateTags = G.settings.reading;
+		const stateTags = G.settings.reading.states;
 		const tags = new Set(paper.getTags().map(({ tag }) => tag));
 		if (getReadingState(tags, stateTags) === "unread") {
-			const readingTag = stateTags.reading.find(tag => !stateTags.read.includes(tag));
+			const readingTag = readingColumnTag("reading", stateTags);
 			if (readingTag) {
-				for (const tag of stateTags.unread) {
-					if (tags.has(tag)) paper.removeTag(tag);
-				}
+				removeReadingTags(paper, stateTags);
 				paper.addTag(readingTag);
 				await paper.save();
 			}
@@ -3051,6 +3245,27 @@ function addAnnotationBulletColor(item, color) {
 	textBlock.prepend(h(item.ownerDocument, "span", { style: `color: ${color}` }, "\u2060"));
 }
 
+function retainDroppedAnnotationReference(bullets, annotation) {
+	if (bullets.querySelector("[data-annotation]") || !annotation.id) return;
+	const attachment = Zotero.Items.get(annotation.attachmentItemID);
+	if (!attachment) return;
+	const doc = bullets.ownerDocument;
+	const walker = doc.createTreeWalker(bullets, 4);
+	for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+		if (!text.data.trim() || text.parentElement.closest("[data-citation], .citation")) continue;
+		const citation = readNoteMetadata(bullets.querySelector("[data-citation]")?.getAttribute("data-citation"));
+		const reference = {
+			attachmentURI: Zotero.URI.getItemURI(attachment), annotationKey: annotation.id,
+			color: annotation.color, pageLabel: annotation.pageLabel, position: annotation.position,
+			citationItem: citation?.citationItems?.[0],
+		};
+		text.replaceWith(h(doc, "span", {
+			class: "highlight", "data-annotation": encodeURIComponent(JSON.stringify(reference)),
+		}, text.data));
+		return;
+	}
+}
+
 function stripOuterAnnotationQuotes(element) {
 	const walker = element.ownerDocument.createTreeWalker(element, 4); // SHOW_TEXT
 	const textNodes = [];
@@ -3177,6 +3392,80 @@ function readNoteMetadata(value) {
 	try { return JSON.parse(decodeURIComponent(value)); } catch (e) { return null; }
 }
 
+function findPaperReferencesInNote(content, paperURI, attachmentURIs, author, year) {
+	const matches = new Set();
+	const matchesCitation = items => Array.isArray(items) && items.some(item =>
+		Array.isArray(item?.uris) && item.uris.includes(paperURI));
+	for (const element of content.querySelectorAll("[data-annotation], [data-citation]")) {
+		const annotation = readNoteMetadata(element.getAttribute("data-annotation"));
+		const citation = readNoteMetadata(element.getAttribute("data-citation"));
+		if (attachmentURIs.has(annotation?.attachmentURI) || matchesCitation([annotation?.citationItem])
+			|| matchesCitation(citation?.citationItems)) {
+			matches.add(element.closest("p, blockquote, li") || element);
+		}
+	}
+	if (author && year) {
+		const escape = value => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+		const citationText = new RegExp(`(?:^|[^\\p{L}\\p{N}])${escape(author)}(?![\\p{L}\\p{N}])[^;()]{0,80}\\b${escape(year)}[a-z]?\\b`, "iu");
+		for (const block of content.querySelectorAll("p, li:not(:has(p, li))")) {
+			const text = cleanInlineText(block.textContent);
+			if ([...text.matchAll(/\(([^()]*)\)/g)].some(([, group]) =>
+				group.split(";").some(reference => citationText.test(reference)))) matches.add(block);
+		}
+	}
+	return [...matches].filter(block => block !== content && content.contains(block))
+		.sort((a, b) => a.compareDocumentPosition(b) & 4 ? -1 : 1);
+}
+
+function paperReferencesInNote(content, paper) {
+	const attachments = Zotero.Items.get(paper.getAttachments());
+	const attachmentURIs = new Set(attachments.map(attachment => Zotero.URI.getItemURI(attachment)));
+	return findPaperReferencesInNote(content, Zotero.URI.getItemURI(paper), attachmentURIs,
+		paper.getCreators()[0]?.lastName, itemYear(paper));
+}
+
+function revealConnectionCitation(win, st, item) {
+	st.clearConnectionCitation?.();
+	const previous = st.connectionCitationCursor;
+	st.connectionCitationCursor = null;
+	const paper = item.isRegularItem() ? item : item.isPDFAttachment() ? item.parentItem : null;
+	if (!paper) return;
+	const editor = workNoteEditor(win, st);
+	if (!editor?.item?.isNote()) return;
+	const doc = (editor.getCurrentInstance?.()?._iframeWindow || editor._iframe?.contentWindow)?.document;
+	const content = doc?.querySelector(".ProseMirror");
+	if (!content) return;
+	const matches = paperReferencesInNote(content, paper);
+	if (!matches.length) return;
+	const noteID = editor.item.id;
+	const current = previous?.paperID === paper.id && previous.noteID === noteID && previous.doc === doc
+		? matches.indexOf(previous.block) : -1;
+	const block = matches[(current + 1) % matches.length];
+	st.connectionCitationCursor = { paperID: paper.id, noteID, doc, block };
+	highlightConnectionPassage(win, st, content, block);
+}
+
+function highlightConnectionPassage(win, st, content, block) {
+	st.clearConnectionCitation?.();
+	const doc = content.ownerDocument;
+	const steps = [];
+	for (let element = block; element !== content; element = element.parentElement) {
+		steps.unshift(`:nth-child(${Array.prototype.indexOf.call(element.parentElement.children, element) + 1})`);
+	}
+	const style = h(doc, "style", {}, `.ProseMirror > ${steps.join(" > ")} {
+		background-color: rgb(0 168 198 / 18%);
+		box-shadow: -3px 0 0 #00a8c6;
+	}`);
+	doc.head.append(style);
+	const timer = win.setTimeout(() => st.clearConnectionCitation?.(), 15000);
+	st.clearConnectionCitation = () => {
+		win.clearTimeout(timer);
+		style.remove();
+		st.clearConnectionCitation = null;
+	};
+	block.scrollIntoView({ block: "center", inline: "nearest" });
+}
+
 function restoreDroppedNoteCitations(win, list, sourceNote) {
 	const source = new win.DOMParser().parseFromString(sourceNote.getNote(), "text/html");
 	const paper = sourceNote.parentItem;
@@ -3297,6 +3586,12 @@ async function relateItems(source, destination, collection = null) {
 	if (changed.length) await Zotero.Notifier.trigger("modify", "item", changed);
 }
 
+function zoteroItemSelectURL(item) {
+	const library = item.libraryID === Zotero.Libraries.userLibraryID
+		? "library" : `groups/${Zotero.Groups.getGroupIDFromLibraryID(item.libraryID)}`;
+	return `zotero://select/${library}/items/${item.key}`;
+}
+
 function installNoteLinkMenu(win, editor, doc, isCurrent) {
 	let session, popup, timer;
 	const frame = () => editor.getCurrentInstance()?._iframeWindow?.wrappedJSObject;
@@ -3326,10 +3621,8 @@ function installNoteLinkMenu(win, editor, doc, isCurrent) {
 			return;
 		}
 		const { view: target, note: source } = session;
-		const library = item.libraryID === Zotero.Libraries.userLibraryID
-			? "library" : `groups/${Zotero.Groups.getGroupIDFromLibraryID(item.libraryID)}`;
 		const mark = target.state.schema.marks.link.create(Components.utils.cloneInto({
-			href: `zotero://select/${library}/items/${item.key}`,
+			href: zoteroItemSelectURL(item),
 		}, frame()));
 		close();
 		target.dispatch(target.state.tr.setMeta("closeHistory$", true)
@@ -3465,13 +3758,185 @@ function installNoteLinkMenu(win, editor, doc, isCurrent) {
 	};
 }
 
+function makeNoteTypingSound(win) {
+	let context;
+	let output;
+	let sample;
+	let configuredPrefs;
+	const prepare = () => {
+		const prefs = G?.settings.notes;
+		if (!prefs?.typingSound || !(prefs.typingSoundFolder || prefs.typingSoundPath)) return;
+		if (prefs === configuredPrefs) return sample;
+		const folder = prefs.typingSoundFolder;
+		const files = prefs.typingSoundFiles;
+		const signature = folder ? JSON.stringify([folder, files]) : prefs.typingSoundPath;
+		if (!context) {
+			context = new win.AudioContext({ latencyHint: "interactive" });
+			output = context.createGain();
+			output.gain.value = 0.18;
+			output.connect(context.destination);
+		}
+		if (sample?.signature !== signature) {
+			const audio = context;
+			const entry = sample = { signature, buffers: { key: [], space: [], enter: [] } };
+			const load = async (kind, path, maxDuration) => {
+				if (kind !== "key" && !await IOUtils.exists(path)) return;
+				const bytes = await IOUtils.read(path);
+				if (sample !== entry || context !== audio) return;
+				const buffer = await audio.decodeAudioData(new win.Uint8Array(bytes).buffer);
+				if (sample !== entry || context !== audio) return;
+				// Bake the short tail into the sample once, before the editor needs it.
+				const frames = Math.min(buffer.length, Math.round(buffer.sampleRate * maxDuration));
+				const fade = Math.min(frames, Math.round(buffer.sampleRate * 0.012));
+				const click = audio.createBuffer(buffer.numberOfChannels, frames, buffer.sampleRate);
+				for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
+					const data = click.getChannelData(channel);
+					data.set(buffer.getChannelData(channel).subarray(0, frames));
+					for (let i = 0; i < fade; i++) data[frames - 1 - i] *= i / fade;
+				}
+				entry.buffers[kind].push(click);
+			};
+			const preload = (kind, path, duration) => load(kind, path, duration).catch(error => Zotero.logError(error));
+			if (folder) {
+				entry.ready = (async () => {
+					if (files.key === "variants") {
+						const names = (await IOUtils.getChildren(folder)).map(path => PathUtils.filename(path));
+						await Promise.all(TramaSettings.typingSoundVariants(names)
+							.map(name => preload("key", PathUtils.join(folder, name), 0.045)));
+					}
+					else if (files.key) await preload("key", PathUtils.join(folder, files.key), 0.045);
+				})().catch(error => Zotero.logError(error));
+				for (const kind of ["space", "enter"]) {
+					if (files[kind]) preload(kind, PathUtils.join(folder, files[kind]), 0.065);
+				}
+			}
+			else {
+				entry.ready = preload("key", prefs.typingSoundPath, 0.045);
+				const taptixKey = /(^|[\\/])down\d+(\.(?:wav|mp3))$/i;
+				if (taptixKey.test(prefs.typingSoundPath)) {
+					for (const kind of ["space", "enter"]) {
+						const path = prefs.typingSoundPath.replace(taptixKey, (_, separator, extension) => `${separator}down_${kind}${extension}`);
+						preload(kind, path, 0.065);
+					}
+				}
+			}
+		}
+		configuredPrefs = prefs;
+		return sample;
+	};
+	const play = async (event, editor) => {
+		if (!event.isTrusted || event.isComposing || event.repeat || event.ctrlKey || event.metaKey
+			|| editor.mode !== "edit" || !event.target.closest?.(".ProseMirror")?.isContentEditable) return;
+		if (event.key.length !== 1 && !["Enter", "Backspace", "Delete"].includes(event.key)) return;
+		try {
+			const entry = prepare();
+			if (!entry) return;
+			const prefs = configuredPrefs;
+			const audio = context;
+			const pressedAt = win.performance.now();
+			if (audio.state !== "running") await audio.resume();
+			const kind = event.key === " " ? "space" : event.key === "Enter" ? "enter" : "key";
+			if (!entry.buffers[kind].length && !entry.buffers.key.length) await entry.ready;
+			const choices = entry.buffers[kind].length ? entry.buffers[kind] : entry.buffers.key;
+			if (context !== audio || sample !== entry || !choices.length || win.performance.now() - pressedAt > 45
+				|| G?.settings.notes !== prefs) return;
+			const buffer = choices[choices.length === 1 ? 0 : Math.floor(Math.random() * choices.length)];
+
+			const source = audio.createBufferSource();
+			source.buffer = buffer;
+			source.connect(output);
+			source.onended = () => source.disconnect();
+			source.start();
+		}
+		catch (error) {
+			Zotero.logError(error);
+		}
+	};
+	return {
+		play,
+		preload() {
+			try { prepare(); } catch (error) { Zotero.logError(error); }
+		},
+		warmUp() {
+			try {
+				if (prepare() && context.state !== "running") context.resume().catch(error => Zotero.logError(error));
+			}
+			catch (error) { Zotero.logError(error); }
+		},
+		close() {
+			context?.close().catch(error => Zotero.logError(error));
+			context = output = sample = configuredPrefs = null;
+		},
+	};
+}
+
 function installReaderExtraction(win) {
 	let busy = false;
+	let readerNoteSwitch;
+	let switchingReaderNote = false;
+	const typingSound = makeNoteTypingSound(win);
 	const contextPane = win.document.getElementById("zotero-context-pane-inner");
 	const watchedEditors = new Map();
 	let openedNote;
 	let draggedNote;
 	const activeEditor = () => win.ZoteroContextPane?.context?.activeEditor;
+	const syncReaderNoteSwitch = () => {
+		const tabID = win.Zotero_Tabs?.selectedID;
+		const pair = G?.readerNoteSwitches.get(win)?.get(tabID);
+		const sidebar = win.ZoteroContextPane;
+		const notes = sidebar?.context?._getCurrentNotesContext?.();
+		const editor = activeEditor();
+		const workNote = pair && Zotero.Items.get(pair.workNoteID);
+		const reader = pair && Zotero.Reader.getByTabID(tabID);
+		const pdf = reader && Zotero.Items.get(reader.itemID);
+		const header = notes?.selectedPanel?.querySelector(".parent-title-container");
+		if (!workNote?.isNote() || workNote.deleted || !pdf?.parentItem || !header || !editor?.item?.isNote()
+			|| isLibraryTabSelected(win) || sidebar.collapsed || sidebar.context.mode !== "notes") {
+			readerNoteSwitch?.remove();
+			return;
+		}
+		if (editor.item.parentID === pdf.parentID && editor.item.id !== workNote.id) pair.paperNoteID = editor.item.id;
+		const paperNote = pair.paperNoteID && Zotero.Items.get(pair.paperNoteID);
+		if (paperNote?.id === workNote.id || workNote.parentID === pdf.parentID && !paperNote) {
+			readerNoteSwitch?.remove();
+			return;
+		}
+		const label = s(editor.item.id === workNote.id ? "readerSwitchToPaperNote" : "readerSwitchToWorkNote");
+		readerNoteSwitch ||= h(win.document, "button", {
+			type: "button", class: "gnv-reader-note-switch",
+			onclick: async () => {
+				if (switchingReaderNote) return;
+				const activeTabID = win.Zotero_Tabs.selectedID;
+				const activePair = G?.readerNoteSwitches.get(win)?.get(activeTabID);
+				const current = activeEditor();
+				const activeReader = activePair && Zotero.Reader.getByTabID(activeTabID);
+				const attachment = activeReader && Zotero.Items.get(activeReader.itemID);
+				const parent = attachment?.parentItem;
+				const pinned = activePair && Zotero.Items.get(activePair.workNoteID);
+				if (!current?.item || !parent || !pinned || pinned.deleted) return;
+				switchingReaderNote = true;
+				try {
+					if (current.mode === "edit") await current.saveSync();
+					if (win.Zotero_Tabs.selectedID !== activeTabID || activeEditor() !== current) return;
+					if (current.item.id !== pinned.id) await openNoteInReader(win, attachment, pinned);
+					else {
+						const saved = activePair.paperNoteID && Zotero.Items.get(activePair.paperNoteID);
+						const target = saved?.parentID === parent.id && !saved.deleted ? saved : mostRecentlyModifiedNote(parent);
+						if (target) await openNoteInReader(win, attachment, target);
+						else await openNoteInReader(win, attachment, null, parent);
+					}
+				}
+				catch (error) {
+					Zotero.logError(error);
+				}
+				finally {
+					switchingReaderNote = false;
+				}
+			},
+		});
+		if (readerNoteSwitch.textContent !== label) readerNoteSwitch.textContent = label;
+		if (readerNoteSwitch.parentNode !== header) header.append(readerNoteSwitch);
+	};
 	const editorDocument = editor =>
 		(editor?.getCurrentInstance?.()?._iframeWindow || editor?._iframe?.contentWindow)?.document;
 	const libraryNoteEditor = () => libraryElement(win, "zotero-note-editor");
@@ -3483,7 +3948,7 @@ function installReaderExtraction(win) {
 		const pane = win.ZoteroPane.itemPane;
 		const library = pane?.mode === "note" && !pane.collapsed
 			? libraryNoteEditor() : null;
-		const pinned = inNotes && !st.pinnedNotePane.hidden ? st.pinnedNoteEditor : null;
+		const pinned = st.pinnedNotePane.hidden ? null : st.pinnedNoteEditor;
 		return [library, pinned].filter(Boolean);
 	};
 	const editorIsCurrent = editor => activeEditor() === editor || libraryEditors().includes(editor);
@@ -3508,7 +3973,13 @@ function installReaderExtraction(win) {
 				st.previewOverlay.classList.remove("gnv-note-excerpt-drag");
 			}
 			if (!transfer || transfer.files.length || editor.mode !== "edit" || !acceptsAnnotations()) return;
-			const annotationData = transfer.getData("zotero/annotation")
+			const readerAnnotations = transfer.getData("zotero/annotation");
+			const centralReaderNote = st?.tab === "connections" && !isLibraryTabSelected(win)
+				&& activeEditor() === editor && (st.connectionNavigator?.rootID === editor.item?.id
+					|| st.pinnedNoteID === editor.item?.id);
+			// Let the native reader drop import its annotations into the pinned note.
+			if (readerAnnotations && centralReaderNote) return;
+			const annotationData = readerAnnotations
 				|| (st?.active && st.tab === "annotations" ? st.annotationDragData : "");
 			const debug = Zotero.TramaAnnotationDropDebug;
 			if (Array.isArray(debug)) debug.push({ stage: "drop formats", types: Array.from(transfer.types) });
@@ -3540,6 +4011,7 @@ function installReaderExtraction(win) {
 			event.stopImmediatePropagation();
 			try {
 				let list;
+				const insertedReferences = new Set();
 				if (annotationData) {
 					const annotations = JSON.parse(annotationData);
 					await instance.importImages(annotations);
@@ -3552,6 +4024,11 @@ function installReaderExtraction(win) {
 						}
 						const bullets = droppedBulletList(win, [html]);
 						removeEmptyAnnotationBullets(bullets);
+						retainDroppedAnnotationReference(bullets, annotation);
+						const attachment = bullets.children.length && Zotero.Items.get(annotation.attachmentItemID);
+						if (attachment && annotation.id) {
+							insertedReferences.add(annotationReferenceID(attachment.libraryID, attachment.key, annotation.id));
+						}
 						for (const item of [...bullets.children]) {
 							addAnnotationBulletColor(item, annotation.color);
 							list.append(item);
@@ -3597,6 +4074,15 @@ function installReaderExtraction(win) {
 						if (editor.item === note && editor.getCurrentInstance() === instance && getView() === currentView) {
 							traceAnnotationDrop(debug, "next frame before cleanup", currentView.state.doc);
 							cleanInsertedAnnotationBullets(currentView, before);
+							if (st?.active && st.tab === "annotations" && editor === workNoteEditor(win, st)) {
+								if (insertedReferences.size && !currentView.state.doc.eq(before)) {
+									if (st.recentAnnotationDrop?.noteID !== note.id) {
+										st.recentAnnotationDrop = { noteID: note.id, references: new Map() };
+									}
+									for (const reference of insertedReferences) st.recentAnnotationDrop.references.set(reference, before);
+								}
+								syncOpenNoteAnnotations(win, st);
+							}
 							traceAnnotationDrop(debug, "next frame after cleanup", currentView.state.doc);
 							traceAnnotationDrop(debug, "next frame visible DOM", currentView.dom);
 							if (sourceNote && !note.deleted && note.isEditable() && !currentView.state.doc.eq(before)) {
@@ -3679,6 +4165,9 @@ function installReaderExtraction(win) {
 	const detach = ([editor, entry]) => {
 		entry.observer.disconnect();
 		if (!Components.utils.isDeadWrapper(entry.doc)) {
+			entry.doc.removeEventListener("keydown", entry.onTyping, true);
+			entry.doc.removeEventListener("focusin", entry.onTypingFocus, true);
+			entry.doc.removeEventListener("pointerdown", entry.onTypingPointerDown, true);
 			entry.removeBulletDrops();
 			entry.removeNoteLinkMenu();
 			entry.markerStyles?.remove();
@@ -3688,6 +4177,7 @@ function installReaderExtraction(win) {
 	};
 
 	const sync = () => {
+		syncReaderNoteSwitch();
 		const editors = new Set(contextPane?.querySelectorAll("note-editor") || []);
 		const library = libraryNoteEditor();
 		if (library) editors.add(library);
@@ -3714,10 +4204,29 @@ function installReaderExtraction(win) {
 				// its own document even while another reader tab is active.
 				const entry = {
 					doc, markerStyles: null,
+					onTyping: event => typingSound.play(event, editor),
+					onTypingFocus: event => {
+						if (editor.mode === "edit" && event.target.closest?.(".ProseMirror")?.isContentEditable) {
+							typingSound.preload();
+						}
+					},
+					onTypingPointerDown: event => {
+						const gallery = G?.windows.get(win);
+						if (event.button === 0 && gallery?.active && gallery.tab === "connections"
+							&& libraryEditors({ forMarkerStyling: true }).includes(editor)) {
+							gallery.clearConnectionSelection?.();
+						}
+						if (event.isTrusted && editor.mode === "edit" && event.target.closest?.(".ProseMirror")?.isContentEditable) {
+							typingSound.warmUp();
+						}
+					},
 					removeBulletDrops: listenForBulletDrops(editor, doc),
 					removeNoteLinkMenu: installNoteLinkMenu(win, editor, doc,
 						noteEditor => activeEditor() === noteEditor || libraryEditors({ forMarkerStyling: true }).includes(noteEditor)),
 				};
+				doc.addEventListener("keydown", entry.onTyping, true);
+				doc.addEventListener("focusin", entry.onTypingFocus, true);
+				doc.addEventListener("pointerdown", entry.onTypingPointerDown, true);
 				entry.observer = new win.MutationObserver(() => {
 					if (editorDocument(editor) !== doc) return;
 					populate(editor, doc);
@@ -3739,25 +4248,31 @@ function installReaderExtraction(win) {
 	return () => {
 		win.clearInterval(timer);
 		paneObserver.disconnect();
+		readerNoteSwitch?.remove();
 		for (const entry of watchedEditors) detach(entry);
+		typingSound.close();
 	};
 }
 
 // Switches to the Items tab and selects the card of the given item.
 async function showItemCard(win, st, item) {
 	st.tab = "items";
-	st.selItem = item.id;
 	// Consumed by the first render that gets as far as drawing the Items grid, even if the one started here is superseded by another.
 	st.pendingReveal = item.id;
 	// Same effect as clicking the card: keeps Zotero's selection in step with it.
 	await win.ZoteroPane.selectItem(item.id);
+	syncSelection(win, st, true);
 	await render(win);
 }
 
 // Text of the first non-empty H1 in the note (author and year), or "" if there is none.
 function getNoteHeading(win, noteHtml) {
 	const doc = new win.DOMParser().parseFromString(noteHtml || "", "text/html");
-	for (const heading of doc.querySelectorAll("h1")) {
+	return firstNoteHeading(doc, "h1");
+}
+
+function firstNoteHeading(doc, selector) {
+	for (const heading of doc.querySelectorAll(selector)) {
 		const text = cleanInlineText(heading.textContent);
 		if (text) return text;
 	}
@@ -3768,13 +4283,15 @@ function getNoteHeading(win, noteHtml) {
 
 // Annotations quoted in a note, read from the data-annotation attributes written by Zotero's note editor. The current colour of an annotation wins over the one saved in the note.
 function noteAnnotationReferences(Parser, noteHtml) {
+	const doc = new Parser().parseFromString(noteHtml || "", "text/html");
+	return { ...collectNoteAnnotationReferences(doc), doc };
+}
+
+function collectNoteAnnotationReferences(content) {
 	const references = new Map();
 	let complete = true;
-	const doc = new Parser().parseFromString(noteHtml || "", "text/html");
-	for (const el of doc.querySelectorAll("[data-annotation]")) {
-		let data;
-		try { data = JSON.parse(decodeURIComponent(el.getAttribute("data-annotation"))); }
-		catch (e) { complete = false; continue; }
+	for (const el of content.querySelectorAll("[data-annotation]")) {
+		const data = readNoteMetadata(el.getAttribute("data-annotation"));
 		if (!data?.annotationKey) {
 			complete = false;
 			continue;
@@ -3828,28 +4345,38 @@ function canSyncNoteRelations(note) {
 async function resolveNotePapers(note, html) {
 	const parsed = noteAnnotationReferences(DOMParser, html);
 	const papers = new Map();
+	const resolved = new Map();
 	let complete = parsed.complete;
-	for (const data of parsed.references.values()) {
-		const attachment = data.attachmentURI && await Zotero.URI.getURIItem(data.attachmentURI);
-		let paper = attachment?.parentItem;
-		if (!paper?.isRegularItem()) {
-			const uris = data.citationItem?.uris;
-			for (const uri of Array.isArray(uris) ? uris : []) {
-				if (typeof uri !== "string") continue;
-				const item = await Zotero.URI.getURIItem(uri);
-				if (item?.isRegularItem()) {
-					paper = item;
-					break;
-				}
-			}
+	const resolve = uri => {
+		if (!resolved.has(uri)) resolved.set(uri, Zotero.URI.getURIItem(uri));
+		return resolved.get(uri);
+	};
+	const resolveCitation = async citationItem => {
+		const uris = citationItem?.uris;
+		for (const uri of Array.isArray(uris) ? uris : []) {
+			if (typeof uri !== "string") continue;
+			const item = await resolve(uri);
+			if (item?.isRegularItem()) return item;
 		}
-		if (!paper?.isRegularItem()) {
+		return null;
+	};
+	const addPaper = paper => {
+		if (!paper?.isRegularItem()) complete = false;
+		else if (paper.libraryID === note.libraryID) papers.set(Zotero.URI.getItemURI(paper), paper);
+	};
+	for (const data of parsed.references.values()) {
+		const attachment = data.attachmentURI && await resolve(data.attachmentURI);
+		const parent = attachment?.parentItem;
+		addPaper(parent?.isRegularItem() ? parent : await resolveCitation(data.citationItem));
+	}
+	// Dropping an item into Zotero's editor inserts a citation, without an annotation.
+	for (const node of parsed.doc.querySelectorAll("[data-citation]")) {
+		const citation = readNoteMetadata(node.getAttribute("data-citation"));
+		if (!Array.isArray(citation?.citationItems) || !citation.citationItems.length) {
 			complete = false;
 			continue;
 		}
-		if (paper.libraryID === note.libraryID) {
-			papers.set(Zotero.URI.getItemURI(paper), paper);
-		}
+		for (const item of citation.citationItems) addPaper(await resolveCitation(item));
 	}
 	return { papers, complete };
 }
@@ -3865,39 +4392,55 @@ async function syncNoteRelations(note) {
 	const predicate = Zotero.Relations.relatedItemPredicate;
 	const noteURI = Zotero.URI.getItemURI(note);
 	const current = new Set(note.getRelationsByPredicate(predicate));
-	const additions = [...papers].filter(([uri, paper]) => !paper.deleted && !current.has(uri));
+	const additions = [...papers].filter(([uri, paper]) => !paper.deleted
+		&& (!current.has(uri) || !paper.getRelationsByPredicate(predicate).includes(noteURI)));
 	const removals = complete ? [...managed].filter(uri => !papers.has(uri)) : [];
 	if (!additions.length && !removals.length) return;
 
 	const removedPapers = new Map();
 	for (const uri of removals) removedPapers.set(uri, await Zotero.URI.getURIItem(uri));
+	const updated = new Set();
 	await Zotero.DB.executeTransaction(async () => {
 		if (!canSyncNoteRelations(note) || note.getNote() !== html) return;
 		const saveOptions = { skipDateModifiedUpdate: true };
 		let changed = false;
 		for (const [uri, paper] of additions) {
-			// A pre-existing link in either direction belongs to the user.
-			if (paper.getRelationsByPredicate(predicate).includes(noteURI)) continue;
-			if (!paper.isEditable() || !note.addRelatedItem(paper)) continue;
-			managed.add(uri);
-			changed = true;
-			if (paper.addRelatedItem(note)) await paper.save(saveOptions);
+			if (!paper.isEditable()) continue;
+			const hadForward = note.getRelationsByPredicate(predicate).includes(uri);
+			const hadReverse = paper.getRelationsByPredicate(predicate).includes(noteURI);
+			const forward = !hadForward && note.addRelatedItem(paper);
+			const reverse = !hadReverse && paper.addRelatedItem(note);
+			// Only a wholly new pair may be removed later by Trama.
+			if (forward && reverse) managed.add(uri);
+			changed ||= forward;
+			if (reverse) {
+				await paper.save(saveOptions);
+				updated.add(paper.id);
+			}
 		}
 		for (const uri of removals) {
 			const paper = removedPapers.get(uri);
 			if (paper && !paper.isEditable()) continue;
 			if (note.removeRelation(predicate, uri)) {
 				changed = true;
-				if (paper?.removeRelation(predicate, noteURI)) await paper.save(saveOptions);
+				if (paper?.removeRelation(predicate, noteURI)) {
+					await paper.save(saveOptions);
+					updated.add(paper.id);
+				}
 			}
 			managed.delete(uri);
 		}
-		if (changed) await note.save(saveOptions);
+		if (changed) {
+			await note.save(saveOptions);
+			updated.add(note.id);
+		}
 	});
 
-	if (managed.size === saved.size && [...managed].every(uri => saved.has(uri))) return;
-	if (managed.size) Zotero.Prefs.set(key, JSON.stringify([...managed]));
-	else Zotero.Prefs.clear(key);
+	if (managed.size !== saved.size || [...managed].some(uri => !saved.has(uri))) {
+		if (managed.size) Zotero.Prefs.set(key, JSON.stringify([...managed]));
+		else Zotero.Prefs.clear(key);
+	}
+	if (updated.size) await refreshRelatedSections([...updated]);
 }
 
 function getNoteColorChoice(note) {
@@ -4199,10 +4742,11 @@ function noteCard(win, { note, parent, sources, inItems = false }) {
 	const doc = win.document;
 	const st = G.windows.get(win);
 	const rawHtml = note.getNote();
-	const title = getNoteHeading(win, rawHtml) || note.getNoteTitle() || s("untitled");
 	const hasParent = Boolean(parent);
 	const parentTitle = hasParent ? (parent.getDisplayTitle() || s("untitled")) : s("standalone");
 	const parsed = new win.DOMParser().parseFromString(rawHtml || "", "text/html");
+	const title = firstNoteHeading(parsed, hasParent ? "h1" : "h1, h2, h3, h4, h5, h6") || note.getNoteTitle() || s("untitled");
+	const bannerTitle = hasParent ? parentTitle : title;
 	const blocks = getNoteBlocks(parsed.body);
 	const prefs = G.settings.notes;
 	const length = inItems ? null : NOTE_EXCERPT_LENGTHS[prefs.length];
@@ -4216,16 +4760,38 @@ function noteCard(win, { note, parent, sources, inItems = false }) {
 	const ratingBar = inItems && G.settings.quickTags.rating && quickRatingBar(win, note);
 	const tags = (!inItems || G.settings.items.tags) && tagChips(doc, note, Boolean(ratingBar), inItems);
 
+	const pinBtn = h(doc, "button", {
+		type: "button",
+		class: inItems ? "gnv-note-banner-action gnv-note-pin" : "gnv-annot-eye gnv-note-pin",
+		onclick: event => {
+			event.stopPropagation();
+			if (event.detail <= 1) togglePinnedNote(win, st, note);
+		},
+		ondblclick: event => event.stopPropagation(),
+	}, icon(doc, "pin"));
+	updateNotePinButton(pinBtn, st.pinnedNoteID === note.id);
+
 	const card = h(doc, "div", {
 		class: "gnv-card gnv-note" + (hasParent ? "" : " gnv-note-standalone")
 			+ (inItems ? " gnv-item-card gnv-note-compact" : "")
-			+ ((inItems ? st.selItem : st.selNote) === note.id ? " gnv-selected" : ""),
+			+ ((inItems ? st.selItems.has(note.id) : st.selNote === note.id) ? " gnv-selected" : ""),
 	},
 		h(doc, "div", { class: "gnv-note-banner" },
 			h(doc, "span", { class: "gnv-note-badge" }, icon(doc, hasParent ? "journal" : "bulb")),
-			h(doc, "span", { class: "gnv-note-paper", title: parentTitle }, parentTitle)),
+			h(doc, "span", { class: "gnv-note-paper", title: bannerTitle }, bannerTitle),
+			inItems && !hasParent && h(doc, "button", {
+				type: "button", class: "gnv-note-banner-action", title: s("connections"), "aria-label": s("connections"),
+				onclick: event => {
+					event.stopPropagation();
+					const sourceID = win.ZoteroPane.getSelectedItems()?.[0]?.id;
+					st.connectionNavigator = createConnectionNavigator(note.id, sourceID);
+					switchTramaTab(win, st, "connections");
+				},
+				ondblclick: event => event.stopPropagation(),
+			}, icon(doc, "network")),
+			inItems && pinBtn),
 		h(doc, "div", { class: "gnv-body gnv-note-body" },
-			h(doc, "div", { class: "gnv-title gnv-note-title", title }, title),
+			hasParent && h(doc, "div", { class: "gnv-title gnv-note-title", title }, title),
 			hasSummary && h(doc, "span", { class: "gnv-note-summary-badge" }, s("summaryLabel")),
 			cardText && h(doc, "div", {
 				class: "gnv-snippet gnv-note-snippet" + (hasSummary ? " gnv-note-summary-text" : ""),
@@ -4236,13 +4802,15 @@ function noteCard(win, { note, parent, sources, inItems = false }) {
 
 	decorateNoteColor(win, card, note, hasParent ? null : sources);
 	if (!hasParent) decorateStandaloneNoteSources(win, card, sources);
+	if (!note.parentID) {
+		bindCollectionItemDrag(win, st, card.querySelector(".gnv-note-banner"), note, inItems ? "items" : "notes");
+	}
 
 	card._gnvNoteID = note.id;
 	const selectNote = () => {
-		const grid = inItems ? st.itemsGrid : st.otherGrid;
+		const grid = st.otherGrid;
 		for (const c of grid.querySelectorAll(".gnv-card.gnv-selected")) c.classList.remove("gnv-selected");
 		card.classList.add("gnv-selected");
-		if (inItems) st.selItem = note.id;
 		st.selNote = note.id;
 		st.noteSelection = st.noteSelection
 			.then(() => showInItemPane(win, note))
@@ -4252,7 +4820,7 @@ function noteCard(win, { note, parent, sources, inItems = false }) {
 		card._gnvItemID = note.id;
 		bindItemContextMenu(win, st, card, note);
 		card.addEventListener("click", event => {
-			if (event.detail <= 1) selectNote();
+			if (event.detail <= 1) selectItemCard(win, st, note, event);
 		});
 	}
 	else {
@@ -4284,16 +4852,6 @@ function noteCard(win, { note, parent, sources, inItems = false }) {
 			showQuickLook();
 		});
 		eyeBtn.addEventListener("dblclick", (ev) => ev.stopPropagation());
-		const pinBtn = h(doc, "button", {
-			type: "button",
-			class: "gnv-annot-eye gnv-note-pin",
-			onclick: event => {
-				event.stopPropagation();
-				if (event.detail <= 1) togglePinnedNote(win, st, note);
-			},
-			ondblclick: event => event.stopPropagation(),
-		}, icon(doc, "pin"));
-		updateNotePinButton(pinBtn, st.pinnedNoteID === note.id);
 		card.append(eyeBtn, pinBtn);
 		bindCardPreview(win, st, card, "notes", showQuickLook, selectNote);
 	}
@@ -4439,7 +4997,7 @@ function renderPinnedNote(win, st) {
 	const item = st.pinnedNoteID ? Zotero.Items.get(st.pinnedNoteID) : null;
 	const note = item?.isNote() && !item.deleted ? item : null;
 	if (!note) st.pinnedNoteID = null;
-	const visible = Boolean(note && st.tab === "notes");
+	const visible = Boolean(note && (st.tab === "items" || st.tab === "notes" || st.tab === "annotations" || st.tab === "connections"));
 	const panel = st.pinnedNotePane;
 	const editor = st.pinnedNoteEditor;
 	const mode = note?.isEditable() ? "edit" : "view";
@@ -4447,7 +5005,9 @@ function renderPinnedNote(win, st) {
 	panel.hidden = !visible;
 	st.pinnedNoteDivider.hidden = !visible;
 	st.overlay.classList.toggle("gnv-has-pinned-note", visible);
-	for (const card of st.otherGrid.querySelectorAll(".gnv-note")) {
+	st.overlay.classList.toggle("gnv-items-pinned-note", visible && st.tab === "items");
+	st.overlay.classList.toggle("gnv-connection-pinned-note", visible && st.tab === "connections");
+	for (const card of st.overlay.querySelectorAll(".gnv-note")) {
 		const pin = card.querySelector(".gnv-note-pin");
 		if (pin) updateNotePinButton(pin, card._gnvNoteID === st.pinnedNoteID);
 	}
@@ -4469,8 +5029,7 @@ function renderPinnedNote(win, st) {
 		h(doc, "div", { class: "gnv-pinned-note-header" },
 			h(doc, "span", {}, s("pinnedNote")),
 			h(doc, "button", { type: "button", class: "gnv-preview-edit", onclick: () => {
-				st.pinnedNoteID = null;
-				renderPinnedNote(win, st);
+				togglePinnedNote(win, st, note);
 			} }, s("unpinNote"))),
 		noteEditor
 	);
@@ -4491,6 +5050,7 @@ function updateNotePinButton(button, pinned) {
 function togglePinnedNote(win, st, note) {
 	st.pinnedNoteID = st.pinnedNoteID === note.id ? null : note.id;
 	renderPinnedNote(win, st);
+	if (st.tab === "annotations") syncOpenNoteAnnotations(win, st);
 }
 
 function makePinnedNoteDivider(win, panel) {
@@ -4590,10 +5150,18 @@ async function findLoadedReader(itemID, timeout = 6000) {
 	return null;
 }
 
-async function openAnnotation(att, ann) {
+async function openAnnotation(win, st, att, ann) {
 	const opts = { allowDuplicate: false };
 	let position = null;
 	try { position = JSON.parse(ann.annotationPosition); } catch (e) { }
+	const pinned = await savePinnedReaderNote(st, att.libraryID);
+	if (pinned) {
+		return openNoteInReader(win, att, pinned, null, {
+			rememberWorkNote: true,
+			location: position ? { position } : { annotationID: ann.key },
+			annotationID: position ? ann.key : null,
+		});
+	}
 	if (!position) {
 		await Zotero.Reader.open(att.id, { annotationID: ann.key }, opts);
 		return;
@@ -4623,22 +5191,56 @@ function annotationReferenceID(libraryID, attachmentKey, annotationKey) {
 	return `${libraryID}:${attachmentKey}:${annotationKey}`;
 }
 
-function syncOpenNoteAnnotations(win, st) {
+function workNoteEditor(win, st) {
+	if (!st.pinnedNotePane.hidden && st.pinnedNoteEditor) return st.pinnedNoteEditor;
 	const pane = win.ZoteroPane.itemPane;
-	const note = !pane?.collapsed && pane?.mode === "note"
-		? libraryElement(win, "zotero-note-editor")?.item : null;
-	const html = note?.isNote() && !note.deleted ? note.getNote() : "";
-	if (st.openNoteAnnotationsHTML === html) return;
+	return !pane?.collapsed && pane?.mode === "note" ? libraryElement(win, "zotero-note-editor") : null;
+}
+
+function syncOpenNoteAnnotations(win, st) {
+	const editor = workNoteEditor(win, st);
+	const note = editor?.item;
+	const valid = note?.isNote() && !note.deleted;
+	const html = valid ? note.getNote() : "";
+	let liveHTML = "";
+	let currentDoc;
+	if (valid) {
+		const instance = editor.getCurrentInstance?.();
+		if (instance?._item?.id === note.id) {
+			try {
+				const frame = instance._iframeWindow?.wrappedJSObject;
+				liveHTML = frame?.getDataSync?.(true)?.html || "";
+				if (st.recentAnnotationDrop?.noteID === note.id) currentDoc = frame?._currentEditorInstance?._getHistoryView()?.state.doc;
+			}
+			catch (error) {
+				// The editor may still be loading. Saved references remain available.
+			}
+		}
+	}
+	if (!valid || st.recentAnnotationDrop?.noteID !== note.id) st.recentAnnotationDrop = null;
+	const pending = st.recentAnnotationDrop?.references;
+	if (st.openNoteAnnotationsNoteID === note?.id && st.openNoteAnnotationsHTML === html
+		&& st.openNoteAnnotationsLiveHTML === liveHTML && !pending?.size) return;
+	st.openNoteAnnotationsNoteID = note?.id;
 	st.openNoteAnnotationsHTML = html;
+	st.openNoteAnnotationsLiveHTML = liveHTML;
 	st.openNoteAnnotations.clear();
-	if (html) {
-		const { references } = noteAnnotationReferences(win.DOMParser, html);
+	st.openNoteAnnotationURIs = new Set();
+	st.openNoteExcerptDocuments = [];
+	st.openNoteExcerptsByPaper = new Map();
+	for (const source of new Set([html, liveHTML])) {
+		if (!source) continue;
+		const { references, doc } = noteAnnotationReferences(win.DOMParser, source);
+		st.openNoteExcerptDocuments.push(doc.body);
 		for (const { attachmentURI, annotationKey } of references.values()) {
 			if (!attachmentURI) continue;
+			st.openNoteAnnotationURIs.add(`${attachmentURI}|${annotationKey}`);
 			try {
 				const attachment = Zotero.URI.getURIItemLibraryKey(attachmentURI);
 				if (attachment) {
-					st.openNoteAnnotations.add(annotationReferenceID(attachment.libraryID, attachment.key, annotationKey));
+					const id = annotationReferenceID(attachment.libraryID, attachment.key, annotationKey);
+					st.openNoteAnnotations.add(id);
+					if (source === html) pending?.delete(id);
 				}
 			}
 			catch (error) {
@@ -4646,9 +5248,44 @@ function syncOpenNoteAnnotations(win, st) {
 			}
 		}
 	}
-	for (const card of annotationCards(st)) {
-		card._gnv.noteCorner.hidden = !st.openNoteAnnotations.has(card._gnv.referenceID);
+	for (const [id, before] of pending || []) {
+		if (currentDoc?.eq(before)) pending.delete(id);
+		else st.openNoteAnnotations.add(id);
 	}
+	for (const card of annotationCards(st)) {
+		updateAnnotationNoteIndicator(st, card);
+	}
+}
+
+function annotationExcerptInOpenNote(st, ann, paper) {
+	const excerpt = cleanInlineText(visibleBulletText(ann.annotationText || ""));
+	if (!paper || excerpt.length < 24 || !st.openNoteExcerptDocuments?.length) return false;
+	let passages = st.openNoteExcerptsByPaper.get(paper.id);
+	if (!passages) {
+		passages = st.openNoteExcerptDocuments.flatMap(content => paperReferencesInNote(content, paper)
+			.map(block => cleanInlineText(visibleBulletText(block.textContent))));
+		st.openNoteExcerptsByPaper.set(paper.id, passages);
+	}
+	return passages.some(passage => {
+		const quote = passage.replace(/^[“"«]\s*/, "");
+		if (!quote.startsWith(excerpt)) return false;
+		const rest = quote.slice(excerpt.length).trimStart();
+		return !rest || /^[”"»(]/.test(rest);
+	});
+}
+
+function updateAnnotationNoteIndicator(st, card) {
+	const { referenceID, uriReference, colorIndicator, ann, parent } = card._gnv;
+	const linked = st.openNoteAnnotations.has(referenceID)
+		|| st.openNoteAnnotationURIs?.has(uriReference)
+		|| annotationExcerptInOpenNote(st, ann, parent);
+	const status = TramaSettings.italian() ? "Già presente nella nota aperta" : "Already in the open note";
+	const action = ann.isEditable() ? s("changeAnnotationColor") : "";
+	const label = [action, linked ? status : ""].filter(Boolean).join(" · ");
+	card.classList.toggle("gnv-annotation-in-note", linked);
+	if (!ann.isEditable()) colorIndicator.hidden = !linked;
+	colorIndicator.title = label;
+	colorIndicator.setAttribute("aria-label", label);
 }
 
 function syncAnnotationSelection(st) {
@@ -4661,8 +5298,16 @@ function syncAnnotationSelection(st) {
 	if (st.selInfoEl) st.selInfoEl.textContent = n ? `${n} ${s("selected")}` : "";
 }
 
-function bindAnnotationMarquee(win, st) {
-	const grid = st.otherGrid;
+function bindCardMarquee(win, st, tab) {
+	const items = tab === "items";
+	const grid = items ? st.itemsGrid : st.otherGrid;
+	const paint = selected => {
+		if (items) paintItemCardSelection(st, selected);
+		else {
+			st.selAnn = selected;
+			syncAnnotationSelection(st);
+		}
+	};
 	let gesture;
 	const finish = (restore = false) => {
 		if (!gesture) return false;
@@ -4671,8 +5316,7 @@ function bindAnnotationMarquee(win, st) {
 		box?.remove();
 		if (grid.hasPointerCapture(id)) grid.releasePointerCapture(id);
 		if (restore && box) {
-			st.selAnn = previous;
-			syncAnnotationSelection(st);
+			paint(items ? st.selItems : previous);
 		}
 		return Boolean(box);
 	};
@@ -4687,10 +5331,11 @@ function bindAnnotationMarquee(win, st) {
 		const bottom = Math.min(bounds.top + grid.clientHeight, Math.max(anchorY, y));
 		const selected = new Set(additive ? previous : []);
 		if (left < right && top < bottom) {
-			for (const card of annotationCards(st)) {
+			const cards = items ? grid.querySelectorAll(".gnv-item-card") : annotationCards(st);
+			for (const card of cards) {
 				const rect = card.getBoundingClientRect();
 				if (left < rect.right && right > rect.left && top < rect.bottom && bottom > rect.top) {
-					selected.add(card._gnv.ann.key);
+					selected.add(items ? card._gnvItemID : card._gnv.ann.key);
 				}
 			}
 		}
@@ -4698,18 +5343,20 @@ function bindAnnotationMarquee(win, st) {
 			left: `${left}px`, top: `${top}px`,
 			width: `${Math.max(0, right - left)}px`, height: `${Math.max(0, bottom - top)}px`,
 		});
-		st.selAnn = selected;
-		syncAnnotationSelection(st);
+		gesture.selection = selected;
+		paint(selected);
 	};
 	grid.addEventListener("pointerdown", event => {
-		if (gesture || !st.active || st.tab !== "annotations" || event.button !== 0 || event.pointerType !== "mouse"
-			|| (event.target !== grid && !event.target.matches?.(".gnv-kanban-body, .gnv-kanban-column"))) return;
+		if (gesture || !st.active || st.tab !== tab || event.button !== 0 || event.pointerType !== "mouse"
+			|| (items && Zotero.isMac && event.ctrlKey)
+			|| (event.target !== grid && !event.target.matches?.(".gnv-kanban-body, .gnv-kanban-column")
+				&& !(items && event.target.matches?.(".gnv-empty")))) return;
 		const bounds = grid.getBoundingClientRect();
 		if (event.clientX >= bounds.left + grid.clientWidth || event.clientY >= bounds.top + grid.clientHeight) return;
 		gesture = {
 			id: event.pointerId, startX: event.clientX, startY: event.clientY,
 			scrollX: grid.scrollLeft, scrollY: grid.scrollTop,
-			additive: event.shiftKey || event.ctrlKey || event.metaKey, previous: new Set(st.selAnn),
+			additive: event.shiftKey || event.ctrlKey || event.metaKey, previous: new Set(items ? st.selItems : st.selAnn),
 		};
 		grid.setPointerCapture(event.pointerId);
 		event.preventDefault();
@@ -4719,7 +5366,7 @@ function bindAnnotationMarquee(win, st) {
 		if (!gesture.box) {
 			if (Math.hypot(event.clientX - gesture.startX, event.clientY - gesture.startY) < 4) return;
 			cancelCardPreview(win, st);
-			gesture.box = h(win.document, "div", { class: "gnv-annotation-marquee", "aria-hidden": "true" });
+			gesture.box = h(win.document, "div", { class: "gnv-selection-marquee", "aria-hidden": "true" });
 			st.overlay.append(gesture.box);
 		}
 		gesture.x = event.clientX;
@@ -4733,9 +5380,15 @@ function bindAnnotationMarquee(win, st) {
 			gesture.x = event.clientX;
 			gesture.y = event.clientY;
 			update();
-			st.selAnchor = null;
+			if (!items) st.selAnchor = null;
 		}
+		const { selection } = gesture;
 		finish();
+		if (items) {
+			st.itemSelectionAnchor = null;
+			st.itemMenuRequest = null;
+			applyItemCardSelection(win, st, selection ?? new Set());
+		}
 	});
 	for (const type of ["pointercancel", "lostpointercapture"]) {
 		grid.addEventListener(type, event => { if (gesture?.id === event.pointerId) finish(true); });
@@ -4843,13 +5496,17 @@ function onAnnotationDragEnd(st) {
 }
 
 
-// Shows in the item pane the most recently modified note of the annotated paper, or the paper itself if it has no notes.
+function mostRecentlyModifiedNote(parent) {
+	return parent.getNotes()
+		.map(id => Zotero.Items.get(id))
+		.filter(note => note && !note.deleted)
+		.sort((a, b) => (b.dateModified || "").localeCompare(a.dateModified || ""))[0];
+}
+
+// Shows the latest note of the annotated paper, or the paper itself if it has no notes.
 function showAnnotationSource(win, st, parent) {
 	if (!parent) return;
-	const note = parent.getNotes()
-		.map(id => Zotero.Items.get(id))
-		.filter(Boolean)
-		.sort((a, b) => (b.dateModified || "").localeCompare(a.dateModified || ""))[0];
+	const note = mostRecentlyModifiedNote(parent);
 	st.noteSelection = st.noteSelection
 		.then(() => showInItemPane(win, note || parent))
 		.catch(e => Zotero.logError(e));
@@ -4903,6 +5560,7 @@ function annotationCard(win, { ann, att, parent }) {
 	});
 	eyeBtn.addEventListener("dblclick", (ev) => ev.stopPropagation());
 	card.append(eyeBtn);
+	let colorIndicator;
 	if (ann.isEditable()) {
 		const colorButton = h(doc, "button", {
 			type: "button", class: "gnv-annot-eye gnv-annotation-color-btn", draggable: "false",
@@ -4920,15 +5578,17 @@ function annotationCard(win, { ann, att, parent }) {
 			},
 			ondblclick: event => event.stopPropagation(),
 		});
-		card.append(colorButton);
+		colorIndicator = colorButton;
 	}
+	else {
+		colorIndicator = h(doc, "span", { class: "gnv-annot-eye gnv-annotation-color-btn", role: "img", hidden: "" });
+	}
+	card.append(colorIndicator);
 
 	const referenceID = annotationReferenceID(att?.libraryID, att?.key, ann.key);
-	const label = TramaSettings.italian() ? "Già presente nella nota aperta" : "Already in the open note";
-	const noteCorner = h(doc, "span", { class: "gnv-note-corner", title: label, role: "img", "aria-label": label });
-	noteCorner.hidden = !st.openNoteAnnotations.has(referenceID);
-	card.append(noteCorner);
-	card._gnv = { ann, att, parent, referenceID, noteCorner };
+	const uriReference = att ? `${Zotero.URI.getItemURI(att)}|${ann.key}` : null;
+	card._gnv = { ann, att, parent, referenceID, uriReference, colorIndicator };
+	updateAnnotationNoteIndicator(st, card);
 	bindCardPreview(win, st, card, "annotations",
 		() => openAnnotationQuickLook(win, st, card),
 		() => showAnnotationSource(win, st, parent),
@@ -4937,7 +5597,7 @@ function annotationCard(win, { ann, att, parent }) {
 		ev.preventDefault();
 		// Wait for the item pane selection, so that it cannot interfere with opening the PDF.
 		st.noteSelection
-			.then(() => openAnnotation(att, ann))
+			.then(() => openAnnotation(win, st, att, ann))
 			.catch(e => Zotero.logError(e));
 	});
 
@@ -5226,6 +5886,111 @@ function scheduleReaderCitations(reader, win, load, onError) {
 	};
 }
 
+function makeReaderReminder(doc, reader, attachment) {
+	const title = s("readerReminder");
+	const pref = `${TramaSettings.prefix}readerReminder.${attachment.libraryID}.${attachment.key}`;
+	const read = () => {
+		const saved = TramaSettings.readJSON(pref, null);
+		return typeof saved?.text === "string" && Number.isSafeInteger(saved.pageIndex) && saved.pageIndex >= 0
+			? saved : null;
+	};
+	const currentPage = () => {
+		const stats = displayedReaderPageStats(reader);
+		const pageIndex = stats?.pageIndex ?? reader.getPrimaryViewState?.()?.pageIndex;
+		return Number.isSafeInteger(pageIndex) && pageIndex >= 0
+			? { pageIndex, pageLabel: stats?.pageLabel || reader.getCurrentPage?.() || String(pageIndex + 1) }
+			: null;
+	};
+	const pageLabel = page => s("readerReminderPage").replace("{page}", page.pageLabel || page.pageIndex + 1);
+	const bookmark = icon(doc, "bookmark");
+	bookmark.setAttribute("aria-hidden", "true");
+	const button = h(doc, "button", {
+		class: "toolbar-button gnv-reminder-toggle", type: "button", title, "aria-label": title,
+		"aria-expanded": "false", "aria-controls": "gnv-reader-reminder", popovertarget: "gnv-reader-reminder",
+	}, bookmark);
+	const panel = h(doc, "section", { id: "gnv-reader-reminder", popover: "auto", "aria-label": title });
+	const action = (label, run) => h(doc, "button", { type: "button", onclick: run }, s(label));
+	const close = () => {
+		if (panel.matches(":popover-open")) panel.hidePopover();
+		button.focus();
+	};
+	const refreshBadge = () => button.classList.toggle("gnv-has-reminder", Boolean(read()));
+	const edit = (page, text = "") => {
+		if (!page) {
+			panel.replaceChildren(h(doc, "p", { role: "status" }, s("readerReminderWaiting")));
+			return;
+		}
+		const input = h(doc, "textarea", { rows: 3, placeholder: s("readerReminderPlaceholder"),
+			"aria-label": s("readerReminderPlaceholder") });
+		input.value = text;
+		const save = h(doc, "button", { type: "submit" }, s("readerReminderSave"));
+		save.disabled = !text.trim();
+		input.addEventListener("input", () => { save.disabled = !input.value.trim(); });
+		const form = h(doc, "form", { onsubmit: event => {
+			event.preventDefault();
+			const value = input.value.trim();
+			if (!value) return;
+			Zotero.Prefs.set(pref, JSON.stringify({ pageIndex: page.pageIndex, pageLabel: page.pageLabel, text: value }));
+			refreshBadge();
+			render();
+			panel.querySelector("button")?.focus();
+		} },
+		h(doc, "small", {}, pageLabel(page)), input, h(doc, "div", { class: "gnv-reminder-actions" }, save));
+		panel.replaceChildren(form);
+		if (panel.matches(":popover-open")) input.focus();
+	};
+	const render = () => {
+		const saved = read();
+		if (!saved) return edit(currentPage());
+		const status = h(doc, "small", { role: "status", hidden: "" });
+		panel.replaceChildren(h(doc, "small", {}, pageLabel(saved)),
+			h(doc, "p", { class: "gnv-reminder-text" }, saved.text), status,
+			h(doc, "div", { class: "gnv-reminder-actions" },
+				action("readerReminderGo", async () => {
+					try {
+						await reader.navigate({ pageIndex: saved.pageIndex });
+						close();
+					}
+					catch (error) {
+						Zotero.logError(error);
+						status.textContent = s("readerReminderError");
+						status.hidden = false;
+					}
+				}),
+				action("readerReminderEdit", () => edit(saved, saved.text)),
+				action("readerReminderDone", () => {
+					Zotero.Prefs.clear(pref);
+					refreshBadge();
+					close();
+				})));
+	};
+	button.addEventListener("click", event => {
+		event.preventDefault();
+		event.stopPropagation();
+		if (panel.matches(":popover-open")) return close();
+		const bounds = button.getBoundingClientRect();
+		const right = Math.max(8, doc.defaultView.innerWidth - bounds.right);
+		panel.style.inset = `${bounds.bottom + 5}px ${right}px auto auto`;
+		panel.style.maxWidth = `calc(100vw - ${right + 8}px)`;
+		panel.style.maxHeight = `calc(100vh - ${bounds.bottom + 13}px)`;
+		refreshBadge();
+		render();
+		panel.showPopover();
+		panel.querySelector("textarea, button")?.focus();
+	});
+	panel.addEventListener("toggle", () =>
+		button.setAttribute("aria-expanded", String(panel.matches(":popover-open"))));
+	panel.addEventListener("keydown", event => {
+		if (event.key !== "Escape") return;
+		event.stopPropagation();
+		event.preventDefault();
+		close();
+	});
+	refreshBadge();
+	doc.body.append(panel);
+	return { button, cleanup() { button.remove(); panel.remove(); } };
+}
+
 function mountReaderCitations({ reader, append }) {
 	const state = G;
 	const doc = reader?._iframeWindow?.document;
@@ -5260,6 +6025,11 @@ function mountReaderCitations({ reader, append }) {
 	const windowUtils = doc.defaultView.windowUtils;
 	windowUtils.loadSheetUsingURIString(sheetURL, windowUtils.AUTHOR_SHEET);
 	doc.body.append(panel);
+	const reminder = makeReaderReminder(doc, reader, attachment);
+	const toolbarGroup = h(doc, "span", {
+		class: "gnv-reader-toolbar-group",
+		style: "display:inline-flex;flex:none;flex-flow:row nowrap;align-items:center;gap:2px",
+	}, button, reminder.button);
 	let revision = 0;
 	let cancelPrefetch;
 	const isCurrent = () => G === state && state.readerCitations.get(doc)?.mount === mount;
@@ -5399,15 +6169,16 @@ function mountReaderCitations({ reader, append }) {
 		close();
 	});
 	function mount(appendToToolbar) {
-		if (button.isConnected) return;
-		if (appendToToolbar) appendToToolbar(button);
-		else doc.querySelector(".toolbar .custom-sections, .toolbar .end")?.append(button);
+		if (toolbarGroup.isConnected) return;
+		if (appendToToolbar) appendToToolbar(toolbarGroup);
+		else doc.querySelector(".toolbar .custom-sections, .toolbar .end")?.append(toolbarGroup);
 	}
 	const cleanup = () => {
 		cancelPrefetch?.();
 		state.readerCitations.delete(doc);
 		doc.defaultView?.removeEventListener("pagehide", cleanup);
-		button.remove();
+		reminder.cleanup();
+		toolbarGroup.remove();
 		panel.remove();
 		windowUtils.removeSheetUsingURIString(sheetURL, windowUtils.AUTHOR_SHEET);
 	};
@@ -5437,7 +6208,7 @@ function initialFilters(settings) {
 		noteColor: typeof saved.noteColor === "string" ? saved.noteColor : "",
 		hideStandaloneNotes: saved.hideStandaloneNotes === true,
 		hiddenReadingStates: Array.isArray(saved.hiddenReadingStates)
-			? [...new Set(saved.hiddenReadingStates.filter(state => Object.hasOwn(TramaSettings.readingStates, state)))]
+			? [...new Set(saved.hiddenReadingStates.filter(state => state === "unassigned" || G.settings.reading.states.some(entry => entry.id === state)))]
 			: [],
 	};
 }
@@ -5610,11 +6381,6 @@ function makeReadingFilter(win, st) {
 		render(win).catch(error => Zotero.logError(error));
 	};
 	const panel = h(doc, "div", { class: "gnv-reading-options", role: "group", "aria-label": s("readingFilter") });
-	for (const state of Object.keys(TramaSettings.readingStates)) {
-		const box = h(doc, "input", { type: "checkbox", onchange: apply });
-		boxes.set(state, box);
-		panel.append(h(doc, "label", {}, box, TramaSettings.readingLabel(state)));
-	}
 	const standalone = h(doc, "input", { type: "checkbox", onchange: apply });
 	panel.append(h(doc, "label", {}, standalone, s("standaloneFilter")));
 	const reset = h(doc, "button", { type: "button", class: "gnv-filter-reset", onclick: () => {
@@ -5624,7 +6390,19 @@ function makeReadingFilter(win, st) {
 		summary.focus();
 	} }, s("readingShowAll"));
 	panel.append(reset);
-	refresh();
+	st.refreshReadingFilter = () => {
+		for (const box of boxes.values()) box.parentNode.remove();
+		boxes.clear();
+		const states = G.settings.reading.states;
+		for (const state of [...states.map(entry => entry.id), "unassigned"]) {
+			const box = h(doc, "input", { type: "checkbox", onchange: apply });
+			boxes.set(state, box);
+			standalone.parentNode.before(h(doc, "label", {}, box, TramaSettings.readingLabel(state, states)));
+		}
+		st.hiddenReadingStates = st.hiddenReadingStates.filter(state => boxes.has(state));
+		refresh();
+	};
+	st.refreshReadingFilter();
 	return h(doc, "details", { class: "gnv-reading-filter" }, summary, panel);
 }
 
@@ -5660,14 +6438,23 @@ function updateItemReaderBadges(st) {
 function updateOpenPaperIndicators(select) {
 	if (!select) return;
 	const openPapers = getOpenPaperIDs();
+	const papers = [];
 	for (const option of select.options) {
-		const title = option.dataset.paperTitle;
-		if (title === undefined) continue;
+		const paperLabel = option.dataset.paperLabel;
+		if (paperLabel === undefined) continue;
 		const isOpen = openPapers.has(Number(option.value));
 		option.classList.toggle("gnv-paper-open", isOpen);
-		const label = isOpen ? `> ${title}` : title;
+		const label = isOpen ? `> ${paperLabel}` : paperLabel;
 		if (option.textContent !== label) option.textContent = label;
+		papers.push({ option, isOpen, order: Number(option.dataset.paperOrder) });
 	}
+	papers.sort((a, b) => Number(b.isOpen) - Number(a.isOpen) || a.order - b.order);
+	const selected = select.value;
+	for (const [index, { option }] of papers.entries()) {
+		const current = select.options[index + 1];
+		if (current !== option) select.insertBefore(option, current);
+	}
+	if (select.value !== selected) select.value = selected;
 }
 
 function renderAnnotationFilters(win, st, anns) {
@@ -5689,19 +6476,34 @@ function renderAnnotationFilters(win, st, anns) {
 		if (!a.parent) continue;
 		const key = String(a.parent.id);
 		if (!papersMap.has(key)) {
-			papersMap.set(key, a.parent.getDisplayTitle() || s("untitled"));
+			papersMap.set(key, a.parent);
 		}
 	}
-	const papers = [...papersMap.entries()].sort((a, b) => a[1].localeCompare(b[1]));
+	const collator = Zotero.getLocaleCollation();
+	const papers = [...papersMap.entries()].map(([id, paper]) => ({
+		id,
+		author: paper.getCreators()[0]?.lastName || paper.firstCreator || "",
+		displayAuthor: paper.firstCreator,
+		year: itemYear(paper),
+		title: paper.getDisplayTitle() || s("untitled"),
+	})).sort((a, b) => Number(!a.author) - Number(!b.author)
+		|| collator.compareString(1, a.author, b.author)
+		|| Number(!a.year) - Number(!b.year)
+		|| collator.compareString(1, a.year, b.year)
+		|| collator.compareString(1, a.title, b.title));
 	const titleSegments = new Intl.Segmenter(Zotero.locale || "en");
-	const paperOptions = papers.map(([id, title]) => {
+	const paperOptions = papers.map(({ id, displayAuthor, year, title }, index) => {
+		const prefix = [displayAuthor, year].filter(Boolean).join(" · ");
 		const characters = Array.from(titleSegments.segment(title), part => part.segment);
-		const truncated = characters.length > 80;
-		const label = truncated ? characters.slice(0, 79).join("").trimEnd() + "…" : title;
+		const maxTitleLength = 48;
+		const excerpt = characters.length > maxTitleLength
+			? characters.slice(0, maxTitleLength - 1).join("").trimEnd() + "…" : title;
+		const label = [prefix, excerpt].filter(Boolean).join(" — ");
 		return h(doc, "option", {
 			value: id,
-			"data-paper-title": label,
-			title: truncated ? title : null,
+			"data-paper-label": label,
+			"data-paper-order": index,
+			title: [prefix, title].filter(Boolean).join(" — "),
 			selected: st.annPaper === id ? "selected" : null,
 		}, label);
 	});
@@ -6068,12 +6870,24 @@ function pollView(win) {
 		if (readerSelected) stopBackgroundPreviews(st);
 		else scheduleBackgroundPreviews(win, st);
 	}
-	if (st.tab === "items") updateItemReaderBadges(st);
+	if (st.tab === "items") {
+		updateItemReaderBadges(st);
+		for (const { _gnvCover: cover } of st.itemCards.values()) {
+			if (cover?._gnvEl?.classList.contains("gnv-preview-ready")) updateCoverReadingProgress(cover);
+		}
+	}
 	if (st.tab === "annotations") {
 		updateOpenPaperIndicators(st.filtersEl.querySelector(".gnv-paper-select"));
 		syncOpenNoteAnnotations(win, st);
 	}
 	syncSelection(win, st);
+	if (st.tab === "connections") {
+		const selectedID = win.ZoteroPane.getSelectedItems()?.[0]?.id;
+		const collectionID = win.ZoteroPane.getSelectedCollections?.()[0]?.id;
+		if (collectionID !== st.connectionCollectionID
+			|| (!st.connectionNoteOpening && selectedID !== st.connectionNavigator?.sourceID)) scheduleRender(win, 0);
+		return;
+	}
 	const c = collSig(win);
 	if (c !== st.collSig) {
 		st.collSig = c;
@@ -6126,7 +6940,6 @@ function renderItems(win, st, groups, noteSources) {
 		}
 	}
 
-	const libraryID = st.itemsKanban ? win.ZoteroPane.getCollectionTreeRows()[0]?.ref?.libraryID : null;
 	const shown = [...groups.values()].flatMap(entries => entries.slice(0, st.limits.items));
 	const ids = new Set(shown.map(({ item }) => item.id));
 	for (const [id, card] of st.itemCards) {
@@ -6141,6 +6954,12 @@ function renderItems(win, st, groups, noteSources) {
 		st.itemCards.delete(id);
 	}
 
+	for (const [state, column] of st.readingColumns) {
+		if (!st.itemsKanban || groups.has(state)) continue;
+		column.element.remove();
+		st.readingColumns.delete(state);
+		st.itemsFooterKeys.delete(state);
+	}
 	let columnIndex = 0;
 	for (const [state, entries] of groups) {
 		let container = grid;
@@ -6165,12 +6984,12 @@ function renderItems(win, st, groups, noteSources) {
 				else grid.insertBefore(column.element, atIndex);
 			}
 			const label = state === "standalone" ? s("standaloneFilter")
-				: state === "unread" ? s("itemsUnread") : TramaSettings.readingLabel(state);
+				: TramaSettings.readingLabel(state, G.settings.reading.states);
 			column.title.textContent = label;
 			column.count.textContent = `(${entries.length})`;
 			column.element.firstElementChild.title = label;
 			column.element.style.setProperty("--gnv-kanban-color",
-				readingTagColor(state, libraryID ?? entries[0]?.item.libraryID, state === "standalone" ? null : readingColumnTag(state, G.settings.reading)));
+				G.settings.reading.states.find(entry => entry.id === state)?.color || "#888888");
 			container = column.body;
 		}
 		let next = container.firstChild;
@@ -6200,7 +7019,7 @@ function renderItems(win, st, groups, noteSources) {
 					}
 					st.itemCards.set(item.id, card);
 				}
-				card.classList.toggle("gnv-selected", st.selItem === item.id);
+				card.classList.toggle("gnv-selected", st.selItems.has(item.id));
 			}
 			else {
 				if (!card) {
@@ -6390,6 +7209,7 @@ function renderAnnotationsKanban(win, st, data) {
 
 // Avoid undoing a card click while Zotero is still updating its selection.
 function syncSelection(win, st, force = false) {
+	if (st.itemSelectionRequest) return;
 	let selected = [];
 	try { selected = win.ZoteroPane.getSelectedItems() || []; }
 	catch (e) { return; }
@@ -6407,16 +7227,15 @@ function syncSelection(win, st, force = false) {
 	st.selSig = sig;
 
 	// Notes, attachments and annotations are traced back to their top-level item.
-	let top = first;
-	while (top && top.parentItem) top = top.parentItem;
-
-	st.selItem = top ? top.id : null;
+	st.selItems = new Set(selected.map(item => {
+		while (item.parentItem) item = item.parentItem;
+		return item.id;
+	}));
+	st.selItem = st.selItems.values().next().value ?? null;
 	st.selNote = first && first.isNote() ? first.id : null;
 	if (st.pendingReveal != null) st.pendingReveal = st.selItem;
 
-	for (const card of st.itemsGrid.querySelectorAll(".gnv-item-card")) {
-		card.classList.toggle("gnv-selected", card._gnvItemID === st.selItem);
-	}
+	paintItemCardSelection(st);
 	for (const card of st.otherGrid.querySelectorAll(".gnv-note")) {
 		card.classList.toggle("gnv-selected", card._gnvNoteID === st.selNote);
 	}
@@ -6486,7 +7305,6 @@ function revealPendingItem(st) {
 	let target = null;
 	for (const card of grid.querySelectorAll(".gnv-item-card")) {
 		const match = card._gnvItemID === id;
-		card.classList.toggle("gnv-selected", match);
 		if (match) target = card;
 	}
 	if (!target) return;
@@ -6497,6 +7315,2108 @@ function revealPendingItem(st) {
 	grid.scrollTop += cardRect.top - gridRect.top - (gridRect.height - cardRect.height) / 2;
 }
 
+const CONNECTION_PAGE_SIZE = 80;
+const CONNECTION_MIN_ZOOM = 0.7;
+const CONNECTION_MAX_ZOOM = 1.5;
+
+async function getConnectedItems(item) {
+	const predicate = Zotero.Relations.relatedItemPredicate;
+	const uri = Zotero.URI.getItemURI(item);
+	const [outgoing, incoming] = await Promise.all([
+		Promise.all(item.getRelationsByPredicate(predicate).map(target => Zotero.URI.getURIItem(target))),
+		Zotero.Relations.getByObject("item", uri),
+	]);
+	const related = new Map();
+	for (const target of [...outgoing, ...incoming.filter(edge => edge.predicate === predicate).map(edge => edge.subject)]) {
+		if (target && !target.deleted && target.id !== item.id) related.set(target.id, target);
+	}
+	return [...related.values()];
+}
+
+async function connectionGraph(root, expanded, limit, isVisible, stale) {
+	const nodes = new Map([[root.id, { item: root, level: 0 }]]);
+	let depth = 1;
+	let limited = false;
+	for (const node of nodes.values()) {
+		const neighbors = await getConnectedItems(node.item);
+		if (stale()) return null;
+		node.neighbors = neighbors.filter(item => item.id === root.id || isVisible(item));
+		if (node.item.id !== root.id && !expanded.has(node.item.id)) continue;
+		for (const item of node.neighbors) {
+			if (nodes.has(item.id)) continue;
+			if (nodes.size >= limit) limited = true;
+			else {
+				const level = node.level + 1;
+				nodes.set(item.id, { item, level, parentID: node.item.id });
+				depth = Math.max(depth, level);
+			}
+		}
+	}
+	return { nodes, limited, depth };
+}
+
+function shortestVisibleConnectionPath(edges, rootID, targetID) {
+	const path = new Map();
+	if (targetID === rootID) return path;
+	const neighbors = new Map();
+	for (const { from, to } of edges) {
+		if (!neighbors.has(from)) neighbors.set(from, []);
+		if (!neighbors.has(to)) neighbors.set(to, []);
+		neighbors.get(from).push(to);
+		neighbors.get(to).push(from);
+	}
+	const queue = [rootID];
+	const predecessors = new Map([[rootID, null]]);
+	for (const id of queue) {
+		if (id === targetID) {
+			for (let node = id; node !== rootID; node = predecessors.get(node)) {
+				path.set(node, predecessors.get(node));
+			}
+			break;
+		}
+		for (const neighbor of neighbors.get(id) || []) {
+			if (predecessors.has(neighbor)) continue;
+			predecessors.set(neighbor, id);
+			queue.push(neighbor);
+		}
+	}
+	return path;
+}
+
+function connectionPositions(nodes, previous, aspect, branchID, manualLayout) {
+	const widths = [];
+	for (const { element } of nodes.values()) {
+		const label = element.querySelector(".gnv-connection-label-text");
+		if (!label?.firstChild) continue;
+		const range = element.ownerDocument.createRange();
+		range.selectNodeContents(label);
+		const lines = [...range.getClientRects()];
+		if (lines.length < 2) continue;
+		const textWidth = Math.ceil(Math.max(...lines.map(line => line.width))) + 1;
+		const reduction = label.clientWidth - textWidth;
+		if (reduction > 2) widths.push({ element, width: element.offsetWidth - reduction, height: element.offsetHeight });
+	}
+	for (const { element, width } of widths) element.style.width = `${width}px`;
+	const rewrapped = widths.filter(({ element, height }) => element.offsetHeight > height);
+	for (const { element } of rewrapped) element.style.removeProperty("width");
+	const rings = new Map();
+	for (const node of nodes.values()) {
+		node.width = node.element.offsetWidth || (node.item.isNote() ? 184 : 210);
+		node.height = node.element.offsetHeight || 48;
+		if (!rings.has(node.level)) rings.set(node.level, []);
+		rings.get(node.level).push(node);
+	}
+	const root = nodes.values().next().value;
+	if (previous?.has(root.item.id)) {
+		placeMetroExpansion(nodes, previous, aspect, branchID, manualLayout);
+	}
+	else {
+		placeConnectionBands(nodes, rings, aspect);
+		refineMetroPositions(nodes, rings, aspect);
+		for (const node of nodes.values()) {
+			node.x *= 1.10;
+			node.y *= 1.10;
+		}
+	}
+	if (!manualLayout && rings.size > 2) refineConnectionSectors(nodes, root, previous, aspect);
+	const coordinates = [...nodes.values()];
+	const left = Math.min(...coordinates.map(node => node.x - node.width / 2)) - 20;
+	const right = Math.max(...coordinates.map(node => node.x + node.width / 2)) + 20;
+	const top = Math.min(...coordinates.map(node => node.y - node.height / 2)) - 24;
+	const bottom = Math.max(...coordinates.map(node => node.y + node.height / 2)) + 48;
+	if (manualLayout) {
+		const halfWidth = Math.max(root.x - left, right - root.x);
+		const halfHeight = Math.max(root.y - top, bottom - root.y);
+		return { left: root.x - halfWidth, top: root.y - halfHeight, width: 2 * halfWidth, height: 2 * halfHeight };
+	}
+	return { left, top, width: right - left, height: bottom - top };
+}
+
+function refineConnectionSectors(nodes, root, previous, aspect) {
+	if (nodes.size > 16) return;
+	const stations = [...nodes.values()];
+	const links = stations.flatMap(node => node.neighbors.map(item => nodes.get(item.id))
+		.filter(other => other && (node.item.id < other.item.id
+			|| !other.neighbors.some(item => item.id === node.item.id)))
+		.map(other => [node, other]));
+	if (links.length > 26) return;
+	const sector = ({ x, y }) => {
+		const horizontal = Math.abs(x - root.x) / (root.width + 54);
+		const vertical = Math.abs(y - root.y) / (root.height + 54);
+		return horizontal > vertical ? (x < root.x ? 0 : 1) : (y < root.y ? 2 : 3);
+	};
+	const branchFor = new Map();
+	for (const node of stations) {
+		if (node !== root) branchFor.set(node, node.level === 1 ? node : branchFor.get(nodes.get(node.parentID)));
+	}
+	const branches = [...new Set(branchFor.values())].filter(Boolean);
+	const score = () => {
+		const [obstructions, overlap, crossings, directBends, bends, length, extent] = metroTrackScore(nodes, links, root, aspect);
+		const sides = [0, 0, 0, 0];
+		for (const branch of branches) sides[sector(branch)]++;
+		const crowding = sides.reduce((sum, count) => sum + count * (count - 1) / 2, 0);
+		const dispersed = stations.filter(node => {
+			const branch = branchFor.get(node);
+			return branch && sector(node) !== sector(branch);
+		}).length;
+		return [obstructions, length + extent / 2 + 28 * (directBends + bends)
+			+ 30 * crossings + overlap / 2 + 50 * crowding + 70 * dispersed];
+	};
+	const fits = group => group.every(node => stations.every(other => other === node
+		|| Math.abs(node.x - other.x) >= (node.width + other.width) / 2 + 12
+		|| Math.abs(node.y - other.y) >= (node.height + other.height) / 2 + 12));
+	for (const branch of branches) {
+		const group = stations.filter(node => branchFor.get(node) === branch && !previous?.has(node.item.id));
+		if (!group.length) continue;
+		const lead = group[0];
+		const anchor = nodes.get(lead.parentID) || root;
+		const dx = (anchor.width + lead.width) / 2 + 42;
+		const dy = (anchor.height + lead.height) / 2 + 42;
+		const original = group.map(({ x, y }) => ({ x, y }));
+		let best = original;
+		let bestScore = score();
+		for (const [x, y] of [[-dx, 0], [dx, 0], [0, -dy], [0, dy]]) {
+			const offsetX = anchor.x + x - original[0].x;
+			const offsetY = anchor.y + y - original[0].y;
+			group.forEach((node, index) => {
+				node.x = original[index].x + offsetX;
+				node.y = original[index].y + offsetY;
+			});
+			if (!fits(group)) continue;
+			const candidate = score();
+			if (betterMetroScore(candidate, bestScore)) {
+				best = group.map(({ x, y }) => ({ x, y }));
+				bestScore = candidate;
+			}
+		}
+		group.forEach((node, index) => Object.assign(node, best[index]));
+	}
+}
+
+function placeMetroExpansion(nodes, previous, aspect, branchID, manualLayout) {
+	const placed = new Set();
+	const root = nodes.values().next().value;
+	const branch = nodes.get(branchID);
+	const branchNeighbors = new Set(branch?.neighbors.map(item => item.id));
+	for (const node of nodes.values()) {
+		const point = previous.get(node.item.id);
+		if (!point || (!manualLayout && [...placed].some(other =>
+			Math.abs(point.x - other.x) < (node.width + other.width) / 2 + 8
+			&& Math.abs(point.y - other.y) < (node.height + other.height) / 2 + 8))) continue;
+		node.x = point.x;
+		node.y = point.y;
+		placed.add(node);
+	}
+	for (const node of nodes.values()) {
+		if (placed.has(node)) continue;
+		const neighbors = node.neighbors.map(item => nodes.get(item.id)).filter(neighbor => placed.has(neighbor));
+		const parent = nodes.get(node.parentID);
+		const addedByBranch = !previous.has(node.item.id) && placed.has(branch) && branchNeighbors.has(node.item.id);
+		const anchor = addedByBranch ? branch : placed.has(parent) ? parent : neighbors[0] || root;
+		placeMetroBranch(node, anchor, neighbors, placed, aspect, { prioritizeAnchor: true });
+		placed.add(node);
+	}
+}
+
+function isStandaloneConnectionNote(node) {
+	return node?.item.isNote() && !node.item.parentID;
+}
+
+function hasMetroPaperThemes(root, directNeighbors) {
+	return root.item.isRegularItem() && directNeighbors.some(isStandaloneConnectionNote);
+}
+
+function placeConnectionBands(nodes, rings, aspect) {
+	const bands = [...rings.values()];
+	const position = new Map();
+	const updateRanks = band => band.forEach((node, index) => position.set(node.item.id, index - (band.length - 1) / 2));
+	bands.forEach(updateRanks);
+	const crossingCount = () => {
+		let total = 0;
+		for (const [level, band] of bands.entries()) {
+			const next = bands[level + 1];
+			if (!next) break;
+			const counts = Array(next.length).fill(0);
+			for (const node of band) {
+				const targets = node.neighbors.filter(item => nodes.get(item.id)?.level === level + 1)
+					.map(item => position.get(item.id) + (next.length - 1) / 2);
+				for (const target of targets) {
+					for (let rank = target + 1; rank < counts.length; rank++) total += counts[rank];
+				}
+				for (const target of targets) counts[target]++;
+			}
+		}
+		return total;
+	};
+	// Try both sweep directions and retain the ordering with the fewest adjacent-band crossings.
+	let best = bands.map(band => [...band]);
+	let bestCount = crossingCount();
+	for (let pass = 0; pass < 6; pass++) {
+		const direction = pass % 2 === 0 ? 1 : -1;
+		for (let level = direction > 0 ? 1 : bands.length - 1; level > 0 && level < bands.length; level += direction) {
+			const scores = new Map(bands[level].map(node => {
+				let sum = 0;
+				let weight = 0;
+				for (const item of node.neighbors) {
+					const other = nodes.get(item.id);
+					if (!other) continue;
+					const linkWeight = other.level === level - direction ? 3
+						: other.level === level && (node.item.isNote() || other.item.isNote()) ? 2 : 0;
+					sum += position.get(item.id) * linkWeight;
+					weight += linkWeight;
+				}
+				return [node, weight ? sum / weight : position.get(node.item.id)];
+			}));
+			bands[level].sort((a, b) => scores.get(a) - scores.get(b));
+			updateRanks(bands[level]);
+		}
+		const count = crossingCount();
+		if (count <= bestCount) {
+			best = bands.map(band => [...band]);
+			bestCount = count;
+		}
+	}
+	const [[root], ...outerBands] = best;
+	root.x = root.y = 0;
+	const direct = outerBands[0] || [];
+	const paperThemes = hasMetroPaperThemes(root, direct);
+	const themes = (paperThemes ? direct : outerBands.flat()).filter(isStandaloneConnectionNote);
+	const themeSet = new Set(themes);
+	const extent = node => Math.hypot(node.width, node.height) / 2;
+	const themeExtent = Math.max(0, ...themes.map(extent));
+	const radius = Math.max(extent(root) + themeExtent + 38,
+		themes.length > 1 ? (themeExtent + 22) / Math.sin(Math.PI / themes.length) : 0);
+	for (const [index, note] of themes.entries()) {
+		const angle = -Math.PI / 2 + 2 * Math.PI * index / themes.length;
+		note.x = radius * Math.cos(angle);
+		note.y = radius * Math.sin(angle);
+	}
+	const gap = 22;
+	const left = Math.min(-root.width / 2, ...themes.map(note => note.x - note.width / 2)) - 100;
+	const right = Math.max(root.width / 2, ...themes.map(note => note.x + note.width / 2)) + 100;
+	const placeBand = (band, side, edge) => {
+		if (!band.length) return;
+		const width = Math.max(...band.map(node => node.width));
+		band.sort((a, b) => a.targetY - b.targetY);
+		const center = band.reduce((sum, { targetY }) => sum + targetY, 0) / band.length;
+		let top = center - (band.reduce((height, node) => height + node.height, 0) + gap * (band.length - 1)) / 2;
+		for (const node of band) {
+			node.x = edge + side * width / 2;
+			node.y = top + node.height / 2;
+			top += node.height + gap;
+		}
+	};
+	const west = [], east = [], free = [];
+	for (const node of direct) {
+		if (isStandaloneConnectionNote(node)) continue;
+		const anchors = node.neighbors.map(item => nodes.get(item.id))
+			.filter(other => other !== root && themeSet.has(other));
+		if (!anchors.length) {
+			free.push(node);
+			continue;
+		}
+		node.targetY = anchors.reduce((sum, anchor) => sum + anchor.y, 0) / anchors.length;
+		const affinity = anchors.reduce((sum, anchor) => sum + anchor.x, 0);
+		const side = Math.abs(affinity) < 1 ? west.length < east.length : affinity < 0;
+		(side ? west : east).push(node);
+	}
+	placeBand(west, -1, left);
+	placeBand(east, 1, right);
+	const placed = new Set([root, ...themes, ...west, ...east]);
+	for (const node of free) {
+		placeMetroBranch(node, root, [root], placed, aspect, {
+			preferVertical: true, minRadius: paperThemes ? radius + 24 : 0,
+		});
+		placed.add(node);
+	}
+	for (const band of outerBands.slice(1)) {
+		for (const node of band) {
+			if (placed.has(node)) continue;
+			const neighbors = node.neighbors.map(item => nodes.get(item.id)).filter(other => placed.has(other));
+			const parent = nodes.get(node.parentID);
+			const noteAnchors = paperThemes ? neighbors.filter(other => themeSet.has(other)) : [];
+			let anchor = placed.has(parent) ? parent : neighbors[0] || root;
+			if (noteAnchors.length) {
+				anchor = {
+					x: noteAnchors.reduce((sum, note) => sum + note.x, 0) / noteAnchors.length,
+					y: noteAnchors.reduce((sum, note) => sum + note.y, 0) / noteAnchors.length,
+					width: Math.max(...noteAnchors.map(note => note.width)),
+					height: Math.max(...noteAnchors.map(note => note.height)),
+				};
+			}
+			placeMetroBranch(node, anchor, noteAnchors.length ? noteAnchors : neighbors, placed, aspect,
+				{ minRadius: paperThemes ? radius + 24 : 0, prioritizeAnchor: noteAnchors.length > 0 });
+			placed.add(node);
+		}
+	}
+}
+
+function placeMetroBranch(node, anchor, neighbors, placed, aspect,
+	{ preferVertical = false, minRadius = 0, prioritizeAnchor = false } = {}) {
+	const others = [...placed];
+	const minX = Math.min(...others.map(other => other.x - other.width / 2));
+	const maxX = Math.max(...others.map(other => other.x + other.width / 2));
+	const minY = Math.min(...others.map(other => other.y - other.height / 2));
+	const maxY = Math.max(...others.map(other => other.y + other.height / 2));
+	const stepX = (node.width + anchor.width) / 2 + 38;
+	const stepY = (node.height + anchor.height) / 2 + 38;
+	let best = null;
+	let score = Infinity;
+	for (let ring = 1; ring <= 2 || !best; ring++) {
+		for (let row = -ring; row <= ring; row++) {
+			for (let column = -ring; column <= ring; column++) {
+				if (Math.max(Math.abs(row), Math.abs(column)) !== ring) continue;
+				const x = anchor.x + column * stepX;
+				const y = anchor.y + row * stepY;
+				if (Math.hypot(x, y) < minRadius) continue;
+				if (others.some(other => Math.abs(x - other.x) < (node.width + other.width) / 2 + 22
+					&& Math.abs(y - other.y) < (node.height + other.height) / 2 + 22)) continue;
+				const width = Math.max(maxX, x + node.width / 2) - Math.min(minX, x - node.width / 2);
+				const height = Math.max(maxY, y + node.height / 2) - Math.min(minY, y - node.height / 2);
+				const links = neighbors.reduce((sum, other) => sum + Math.hypot(x - other.x, y - other.y), 0);
+				const lateralCost = preferVertical ? Math.abs(x - anchor.x) / 2 + (row === 0 ? 70 : 0) : 0;
+				const cost = Math.max(width / aspect, height)
+					+ Math.hypot(x - anchor.x, y - anchor.y) * (prioritizeAnchor ? 1 : 1 / 3) + lateralCost
+					+ links / Math.max(1, neighbors.length) * (prioritizeAnchor ? 1 / 2 : 1 / 6);
+				if (cost < score) {
+					score = cost;
+					best = { x, y };
+				}
+			}
+		}
+	}
+	Object.assign(node, best);
+}
+
+function refineMetroPositions(nodes, rings, aspect) {
+	const stations = [...nodes.values()];
+	const links = [];
+	for (const station of stations) {
+		for (const neighbor of station.neighbors) {
+			const other = nodes.get(neighbor.id);
+			// Incoming and outgoing Related entries describe the same map edge.
+			if (!other || (station.item.id > neighbor.id && other.neighbors.some(item => item.id === station.item.id))) continue;
+			links.push([station, other]);
+		}
+	}
+	const root = stations[0];
+	const leaves = rings.get(1) || [];
+	if (hasMetroPaperThemes(root, leaves)) return;
+	const simpleStar = links.length === leaves.length && !leaves.some(isStandaloneConnectionNote);
+	if (rings.size === 2 && leaves.length >= 3 && leaves.length <= 5 && (leaves.length === 5 || !simpleStar)) {
+		chooseMetroSmallNeighborhoodLayout(nodes, root, leaves, links, aspect);
+		return;
+	}
+	if (rings.size === 2 && leaves.length >= 6 && leaves.length <= 16 && links.length <= 40) {
+		refineMetroOneLevelTracks(nodes, root, leaves, links, aspect);
+		return;
+	}
+	const smallStar = rings.size === 2 && leaves.length <= 4 && simpleStar;
+	const score = () => metroPositionScore(stations, links, root, aspect);
+	if (smallStar) {
+		const previous = leaves.map(({ x, y }) => ({ x, y }));
+		const best = score();
+		const dx = (root.width + Math.max(...leaves.map(node => node.width))) / 2 + 54;
+		const dy = (root.height + Math.max(...leaves.map(node => node.height))) / 2 + 54;
+		const sides = [[0, -dy], [0, dy], [-dx, 0], [dx, 0]];
+		for (const [index, leaf] of leaves.entries()) {
+			[leaf.x, leaf.y] = sides[index];
+		}
+		// Give each link its own side when a four-way station fits.
+		const candidate = score();
+		if (candidate[0] > best[0] || candidate[1] > best[1]
+			|| (leaves.length < 4 && !betterMetroScore(candidate, best))) {
+			leaves.forEach((leaf, index) => Object.assign(leaf, previous[index]));
+		}
+		return;
+	}
+	// Bound the search so large libraries can still open the map promptly.
+	if (rings.size > 3 || links.length > 150) return;
+	let best = score();
+	for (let pass = 0; pass < 2; pass++) {
+		let improved = false;
+		for (const [level, ring] of rings) {
+			if (!level) continue;
+			const papers = ring.filter(node => node.item.isRegularItem());
+			let evaluations = 0;
+			// Start with nearby indices so the budget covers several small swaps across the band.
+			swaps: for (let offset = 1; offset < papers.length; offset++) {
+				for (let index = 0; index + offset < papers.length; index++) {
+					if (evaluations >= 24) break swaps;
+					const a = papers[index], b = papers[index + offset];
+					[a.x, b.x] = [b.x, a.x];
+					[a.y, b.y] = [b.y, a.y];
+					const clear = [a, b].every(node => stations.every(other => other === node
+						|| Math.abs(node.x - other.x) >= (node.width + other.width) / 2 + 12
+						|| Math.abs(node.y - other.y) >= (node.height + other.height) / 2 + 12));
+					evaluations++;
+					const candidate = clear ? score() : null;
+					if (candidate && betterMetroScore(candidate, best)) {
+						best = candidate;
+						improved = true;
+					}
+					else {
+						[a.x, b.x] = [b.x, a.x];
+						[a.y, b.y] = [b.y, a.y];
+					}
+				}
+			}
+		}
+		if (!improved) break;
+	}
+}
+
+function betterMetroScore(candidate, current) {
+	const index = candidate.findIndex((value, i) => Math.abs(value - current[i]) > 1e-6);
+	return index >= 0 && candidate[index] < current[index];
+}
+
+function refineMetroOneLevelTracks(nodes, root, leaves, links, aspect) {
+	const stations = [...nodes.values()];
+	const movable = leaves.filter(node => !isStandaloneConnectionNote(node));
+	let best = metroTrackScore(nodes, links, root, aspect);
+	const angularOrder = [...leaves].sort((a, b) => Math.atan2(a.y, a.x) - Math.atan2(b.y, b.x));
+	const points = () => angularOrder.map(({ x, y }) => ({ x, y }));
+	let bestPoints = points();
+	for (const slots of metroPerimeterCandidates(root, leaves, aspect)) {
+		for (const offset of [0, Math.floor(slots.length / 4), Math.floor(slots.length / 2)]) {
+			for (const [index, node] of angularOrder.entries()) {
+				Object.assign(node, slots[(index + offset) % slots.length]);
+			}
+			const score = metroTrackScore(nodes, links, root, aspect);
+			if (betterMetroScore(score, best)) {
+				best = score;
+				bestPoints = points();
+			}
+		}
+	}
+	angularOrder.forEach((node, index) => Object.assign(node, bestPoints[index]));
+	const byAngle = [...movable].sort((a, b) => Math.atan2(a.y, a.x) - Math.atan2(b.y, b.x));
+	const fits = node => stations.every(other => other === node
+		|| Math.abs(node.x - other.x) >= (node.width + other.width) / 2 + 16
+		|| Math.abs(node.y - other.y) >= (node.height + other.height) / 2 + 16);
+	for (const node of movable) {
+		for (const axis of ["x", "y"]) {
+			const previous = node[axis];
+			if (Math.abs(previous) < 1e-6) continue;
+			node[axis] = 0;
+			const score = fits(node) ? metroTrackScore(nodes, links, root, aspect) : null;
+			if (score && betterMetroScore(score, best)) best = score;
+			else node[axis] = previous;
+		}
+	}
+	// Try nearby swaps first. Keep note stations in their original positions.
+	let attempts = 0;
+	for (let offset = 1; offset <= 3 && offset < byAngle.length; offset++) {
+		for (const [index, a] of byAngle.entries()) {
+			const b = byAngle[(index + offset) % byAngle.length];
+			if (attempts++ >= 36) return;
+			[a.x, b.x] = [b.x, a.x];
+			[a.y, b.y] = [b.y, a.y];
+			const score = fits(a) && fits(b) ? metroTrackScore(nodes, links, root, aspect) : null;
+			if (score && betterMetroScore(score, best)) best = score;
+			else {
+				[a.x, b.x] = [b.x, a.x];
+				[a.y, b.y] = [b.y, a.y];
+			}
+		}
+	}
+}
+
+function metroPerimeterCandidates(root, leaves, aspect) {
+	const width = Math.max(...leaves.map(node => node.width));
+	const height = Math.max(...leaves.map(node => node.height));
+	const stepX = width + 28;
+	const stepY = height + 28;
+	const preferred = Math.round(leaves.length * aspect * stepY / (2 * (stepX + aspect * stepY)));
+	const topCounts = new Set([preferred - 1, preferred, preferred + 1]
+		.map(count => Math.min(Math.floor(leaves.length / 2) - 1, Math.max(1, count))));
+	return [...topCounts].map(top => {
+		const bottom = top;
+		const right = Math.ceil((leaves.length - top - bottom) / 2);
+		const left = leaves.length - top - bottom - right;
+		const halfWidth = Math.max((root.width + width) / 2 + 54, (top - 1) * stepX / 2 + width + 24);
+		const halfHeight = Math.max((root.height + height) / 2 + 54, (right - 1) * stepY / 2 + height + 24);
+		const centered = (count, step) => Array.from({ length: count }, (_, i) => (i - (count - 1) / 2) * step);
+		return [
+			...centered(top, stepX).map(x => ({ x, y: -halfHeight })),
+			...centered(right, stepY).map(y => ({ x: halfWidth, y })),
+			...centered(bottom, -stepX).map(x => ({ x, y: halfHeight })),
+			...centered(left, -stepY).map(y => ({ x: -halfWidth, y })),
+		];
+	});
+}
+
+function chooseMetroSmallNeighborhoodLayout(nodes, root, leaves, links, aspect) {
+	const readPositions = () => leaves.map(({ x, y }) => ({ x, y }));
+	let best = readPositions();
+	let bestScore = metroTrackScore(nodes, links, root, aspect);
+	const dx = (root.width + Math.max(...leaves.map(node => node.width))) / 2 + 54;
+	const dy = (root.height + Math.max(...leaves.map(node => node.height))) / 2 + 54;
+	const slots = [[0, -dy], [dx, -dy], [dx, 0], [dx, dy], [0, dy], [-dx, dy], [-dx, 0], [-dx, -dy]];
+	const patterns = leaves.length === 5 ? [[0, 1, 2, 4, 6], [0, 1, 3, 5, 7]]
+		: [[0, 2, 4, 6].slice(0, leaves.length)];
+	const themeIndex = root.item.isNote() ? leaves.findIndex(isStandaloneConnectionNote) : -1;
+	for (const pattern of patterns) {
+		for (let rotation = 0; rotation < slots.length; rotation++) {
+			for (const direction of [1, -1]) {
+				if (leaves.length < 5 && rotation % 2 !== 0) continue;
+				// Keep the thematic note on a principal side of the central note.
+				if (themeIndex >= 0 && (rotation + direction * pattern[themeIndex]) % 2 !== 0) continue;
+				for (const [index, leaf] of leaves.entries()) {
+					const slot = (rotation + slots.length + direction * pattern[index]) % slots.length;
+					[leaf.x, leaf.y] = slots[slot];
+				}
+				const score = metroTrackScore(nodes, links, root, aspect);
+				if (betterMetroScore(score, bestScore)) {
+					best = readPositions();
+					bestScore = score;
+				}
+			}
+		}
+	}
+	leaves.forEach((leaf, index) => Object.assign(leaf, best[index]));
+}
+
+function metroTrackScore(nodes, links, root, aspect) {
+	const boxes = [...nodes.values()].map(node => ({
+		node, minX: node.x - node.width / 2, maxX: node.x + node.width / 2,
+		minY: node.y - node.height / 2, maxY: node.y + node.height / 2,
+	}));
+	let obstructions = 0, overlap = 0, crossings = 0, directBends = 0, bends = 0, length = 0;
+	const earlierTracks = [];
+	const side = ([ax, ay], [bx, by], [px, py]) => (bx - ax) * (py - ay) - (by - ay) * (px - ax);
+	for (const [from, to] of links) {
+		const route = connectionMetroRoute(from, to, { left: 0, top: 0 }, nodes, false);
+		const points = route.split(" ").map(point => point.slice(1).split(",").map(Number));
+		const turns = points.length - 2;
+		bends += turns;
+		if (from === root || to === root) directBends += turns;
+		const track = [];
+		for (let i = 1; i < points.length; i++) {
+			const a = points[i - 1], b = points[i];
+			const dx = b[0] - a[0], dy = b[1] - a[1];
+			const segmentLength = Math.hypot(dx, dy);
+			if (!segmentLength) continue;
+			length += segmentLength;
+			for (const box of boxes) {
+				if (box.node !== from && box.node !== to && isStandaloneConnectionNote(box.node)
+					&& metroSegmentIntersectsBox(a, b, box)) obstructions++;
+			}
+			for (const [c, d] of earlierTracks) {
+				const cSide = side(a, b, c), dSide = side(a, b, d);
+				if (Math.abs(cSide) < 1e-6 && Math.abs(dSide) < 1e-6) {
+					const project = point => ((point[0] - a[0]) * dx + (point[1] - a[1]) * dy) / segmentLength;
+					const start = project(c), end = project(d);
+					overlap += Math.max(0, Math.min(segmentLength, Math.max(start, end)) - Math.max(0, Math.min(start, end)));
+				}
+				else if (cSide * dSide < -1e-6 && side(c, d, a) * side(c, d, b) < -1e-6) crossings++;
+			}
+			track.push([a, b]);
+		}
+		earlierTracks.push(...track);
+	}
+	const width = Math.max(...boxes.map(box => box.maxX)) - Math.min(...boxes.map(box => box.minX));
+	const height = Math.max(...boxes.map(box => box.maxY)) - Math.min(...boxes.map(box => box.minY));
+	return [obstructions, overlap, crossings, directBends, bends, length, Math.max(width / aspect, height)];
+}
+
+function metroPositionScore(stations, links, root, aspect) {
+	const boxes = stations.map(node => ({
+		node, minX: node.x - node.width / 2 - 6, maxX: node.x + node.width / 2 + 6,
+		minY: node.y - node.height / 2 - 6, maxY: node.y + node.height / 2 + 6,
+	}));
+	let blockedDirectLinks = 0, crossings = 0, thematicLength = 0, length = 0;
+	const side = (a, b, p) => (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
+	for (const [index, [a, b]] of links.entries()) {
+		const distance = Math.hypot(a.x - b.x, a.y - b.y);
+		length += distance;
+		if (isStandaloneConnectionNote(a) || isStandaloneConnectionNote(b)) thematicLength += distance;
+		if ((a === root || b === root) && boxes.some(box => box.node !== a && box.node !== b && isStandaloneConnectionNote(box.node)
+			&& metroSegmentIntersectsBox([a.x, a.y], [b.x, b.y], box))) blockedDirectLinks++;
+		for (let j = 0; j < index; j++) {
+			const [c, d] = links[j];
+			if (side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0) crossings++;
+		}
+	}
+	const width = Math.max(...boxes.map(box => box.maxX)) - Math.min(...boxes.map(box => box.minX));
+	const height = Math.max(...boxes.map(box => box.maxY)) - Math.min(...boxes.map(box => box.minY));
+	return [blockedDirectLinks, crossings, thematicLength, length, Math.max(width / aspect, height)];
+}
+
+function isConnectionObstacle(node, includePapers) {
+	return includePapers ? node.item.isNote() || node.item.isRegularItem() : isStandaloneConnectionNote(node);
+}
+
+function connectionMetroRoute(from, to, { left, top }, nodes, smoothPorts = true, sharedDestination = null, includePapers = false, reserved = []) {
+	const obstacles = [...nodes.values()].filter(node => node !== from && node !== to && isConnectionObstacle(node, includePapers));
+	let best = null;
+	for (const vertical of [false, true]) {
+		const axis = node => vertical ? node.y : node.x;
+		const cross = node => vertical ? node.x : node.y;
+		const half = node => (vertical ? node.height : node.width) / 2;
+		const crossHalf = node => (vertical ? node.width : node.height) / 2;
+		const [a, b] = axis(from) <= axis(to) ? [from, to] : [to, from];
+		const port = (node, target, side) => {
+			const center = cross(node);
+			if (node === sharedDestination) return center;
+			const neighbors = node.neighbors.map(item => nodes.get(item.id))
+				.filter(other => other && (axis(other) - axis(node)) * side >= half(node) + half(other) + 12)
+				.sort((first, second) => cross(first) - cross(second) || first.item.id - second.item.id);
+			const index = neighbors.indexOf(target);
+			if (index < 0 || neighbors.length < 2) return center;
+			let aligned = -1;
+			for (const [i, other] of neighbors.entries()) {
+				if (Math.abs(cross(other) - center) > 1e-6) continue;
+				if (aligned < 0 || Math.abs(axis(other) - axis(node)) < Math.abs(axis(neighbors[aligned]) - axis(node))) {
+					aligned = i;
+				}
+			}
+			const offset = index - (aligned < 0 ? (neighbors.length - 1) / 2 : aligned);
+			const span = offset < 0 ? aligned : neighbors.length - 1 - aligned;
+			const steps = Math.max(1, aligned < 0 ? (neighbors.length - 1) / 2 : span);
+			return center + offset * Math.min(7, Math.max(0, crossHalf(node) - 6) / steps);
+		};
+		const start = [axis(a) + half(a), port(a, b, 1)];
+		const end = [axis(b) - half(b), port(b, a, -1)];
+		const gap = end[0] - start[0];
+		if (gap < 12) continue;
+		const reservedSegments = vertical ? reserved.map(segment => segment.map(([x, y]) => [y, x])) : reserved;
+		const nearbySegments = reservedSegments.filter(([p, q]) => Math.max(p[0], q[0]) >= start[0]
+			&& Math.min(p[0], q[0]) <= end[0]);
+		const boxes = obstacles.map(node => ({
+			minX: axis(node) - half(node) - 6, maxX: axis(node) + half(node) + 6,
+			minY: cross(node) - crossHalf(node) - 6, maxY: cross(node) + crossHalf(node) + 6,
+		})).filter(box => box.maxX >= start[0] && box.minX <= end[0]);
+		const rise = end[1] - start[1];
+		const sign = Math.sign(rise);
+		const lead = smoothPorts ? Math.min(8, gap / 2) : 0;
+		const startLead = a === sharedDestination ? Math.min(24, gap - lead) : lead;
+		const endLead = b === sharedDestination ? Math.min(24, gap - lead) : lead;
+		const diagonal = Math.min(Math.abs(rise), gap - Math.max(12, startLead + endLead));
+		const candidates = [];
+		for (const bias of [.5, .25, .75]) {
+			const x = start[0] + startLead + (gap - diagonal - startLead - endLead) * bias;
+			candidates.push([start, [x, start[1]], [x + diagonal, start[1] + sign * diagonal],
+				[x + diagonal, end[1]], end]);
+		}
+		if (smoothPorts) {
+			// Keep the first and last segments perpendicular to the station border.
+			for (const x of [start[0] + startLead, end[0] - diagonal - endLead]) {
+				candidates.push([start, [x, start[1]], [x + diagonal, start[1] + sign * diagonal],
+					[x + diagonal, end[1]], end]);
+				candidates.push([start, [x, start[1]], [x, end[1] - sign * diagonal],
+					[x + diagonal, end[1]], end]);
+			}
+		}
+		for (const box of boxes) {
+			for (const lane of [box.minY - 5, box.maxY + 5]) {
+				const entry = Math.max(start[0] + Math.max(8, startLead), box.minX - 5);
+				const exit = Math.min(end[0] - Math.max(8, endLead), box.maxX + 5);
+				if (entry >= exit) continue;
+				const lanes = new Set([lane]);
+				if (smoothPorts) {
+					for (const port of [start[1], end[1]]) {
+						if (Math.abs(port - lane) <= 12 && (port < box.minY || port > box.maxY)) lanes.add(port);
+					}
+				}
+				for (const track of lanes) {
+					candidates.push([start, [entry, start[1]], [entry, track], [exit, track], [exit, end[1]], end]);
+				}
+			}
+		}
+		if (includePapers && (boxes.length > 1 || nearbySegments.length)) {
+			// A shared detour can go around several consecutive cards in one pass.
+			const entry = start[0] + Math.max(8, startLead);
+			const exit = end[0] - Math.max(8, endLead);
+			if (entry < exit) {
+				const lanes = new Set(boxes.flatMap(box => [box.minY - 5, box.maxY + 5]));
+				// Interior gaps can be much shorter than going around the outermost station.
+				const ordered = [...boxes].sort((a, b) => a.minY - b.minY);
+				let endOfBlock = ordered[0]?.maxY ?? 0;
+				for (const box of ordered.slice(1)) {
+					if (box.minY > endOfBlock) lanes.add((endOfBlock + box.minY) / 2);
+					endOfBlock = Math.max(endOfBlock, box.maxY);
+				}
+				for (const [p, q] of nearbySegments) {
+					if (Math.abs(p[1] - q[1]) < 1e-6) {
+						lanes.add(p[1] - 7);
+						lanes.add(p[1] + 7);
+					}
+				}
+				const offsets = nearbySegments.length ? [[0, 0], [7, 0], [0, 7], [7, 7]] : [[0, 0]];
+				for (const lane of lanes) {
+					for (const [advance, retreat] of offsets) {
+						const laneStart = entry + advance, laneEnd = exit - retreat;
+						if (laneStart < laneEnd) candidates.push([start, [laneStart, start[1]], [laneStart, lane],
+							[laneEnd, lane], [laneEnd, end[1]], end]);
+					}
+				}
+			}
+		}
+		for (const candidate of candidates) {
+			const points = [];
+			for (const point of candidate) {
+				const last = points.at(-1);
+				if (last && last[0] === point[0] && last[1] === point[1]) continue;
+				const prior = points.at(-2);
+				if (prior && (last[0] - prior[0]) * (point[1] - last[1])
+					=== (last[1] - prior[1]) * (point[0] - last[0])) points.pop();
+				points.push(point);
+			}
+			let cost = (smoothPorts ? 38 : 14) * (points.length - 2);
+			let overlapCost = 0;
+			for (let i = 1; i < points.length; i++) {
+				const p = points[i - 1], q = points[i];
+				const length = Math.hypot(q[0] - p[0], q[1] - p[1]);
+				cost += length + (i > 1 && i < points.length - 1 && length < 14 ? (smoothPorts ? 32 : 20) : 0);
+				for (const box of boxes) if (metroSegmentIntersectsBox(p, q, box)) cost += 100000;
+				for (const [a, b] of nearbySegments) overlapCost += metroSharedSegmentLength(p, q, a, b);
+			}
+			cost += Math.min(50000, 25 * overlapCost);
+			if (!best || cost < best.cost) {
+				best = { cost, points: vertical ? points.map(([x, y]) => [y, x]) : points };
+			}
+		}
+	}
+	const points = best?.points || [[from.x, from.y], [to.x, to.y]];
+	return points.map(([x, y], i) => `${i ? "L" : "M"}${x - left},${y - top}`).join(" ");
+}
+
+function metroSharedSegmentLength([ax, ay], [bx, by], [cx, cy], [dx, dy]) {
+	const x = bx - ax, y = by - ay;
+	const length = Math.hypot(x, y);
+	if (!length || Math.abs((cx - ax) * y - (cy - ay) * x) > 1e-6
+		|| Math.abs((dx - ax) * y - (dy - ay) * x) > 1e-6) return 0;
+	const first = ((cx - ax) * x + (cy - ay) * y) / length;
+	const last = ((dx - ax) * x + (dy - ay) * y) / length;
+	return Math.max(0, Math.min(length, Math.max(first, last)) - Math.max(0, Math.min(first, last)));
+}
+
+function mergeMetroTrack(route, destination, bounds, incomingTracks, snapDistance = 0, obstacles = [], junctions = null) {
+	const points = route.split(" ").map(point => point.slice(1).split(",").map(Number));
+	const distance = ([x, y]) => Math.hypot(x + bounds.left - destination.x, y + bounds.top - destination.y);
+	if (distance(points[0]) < distance(points.at(-1))) points.reverse();
+	const serialize = track => track.map(([x, y], i) => `${i ? "L" : "M"}${x},${y}`).join(" ");
+	const tracks = incomingTracks.get(destination.item.id) || [];
+	for (let i = 1; i < points.length; i++) {
+		const a = points[i - 1], b = points[i];
+		let join = null;
+		for (const track of tracks) {
+			for (let j = 1; j < track.length; j++) {
+				const c = track[j - 1], d = track[j];
+				const t = metroTrackIntersection(a, b, c, d);
+				let candidate = metroTrackJoin(a, b, c, d, t, i === 1, i === points.length - 1, snapDistance, obstacles);
+				if (junctions && i === 1 && i < points.length - 1 && t == null) {
+					const straight = metroExtendTrackToJunction(a, b, c, d, snapDistance, obstacles);
+					if (straight) candidate = straight;
+				}
+				for (const point of junctions || []) {
+					if (!metroPointOnSegment(c, d, point)) continue;
+					if (candidate && Math.hypot(candidate.point[0] - point[0], candidate.point[1] - point[1]) > snapDistance) continue;
+					const onward = track.slice(j).find(next => Math.hypot(next[0] - point[0], next[1] - point[1]) > 1e-6);
+					if (!onward) continue;
+					const anchored = metroJoinAtJunction(a, b, point, onward, i === 1, snapDistance, obstacles);
+					if (anchored && (!candidate?.anchored || anchored.distance < candidate.distance)) candidate = anchored;
+				}
+				if (candidate && i === 1 && candidate.t * Math.hypot(b[0] - a[0], b[1] - a[1]) < 7) continue;
+				if (candidate && (!join || (candidate.anchored && !join.anchored)
+					|| (Boolean(candidate.anchored) === Boolean(join.anchored)
+						&& (candidate.t < join.t - 1e-6
+							|| (Math.abs(candidate.t - join.t) <= 1e-6 && candidate.distance < join.distance))))) {
+					join = { ...candidate, suffix: track.slice(j) };
+				}
+			}
+		}
+		if (!join) continue;
+		let prefix = [...points.slice(0, i)];
+		for (const point of [join.entry, join.point]) {
+			if (Math.hypot(point[0] - prefix.at(-1)[0], point[1] - prefix.at(-1)[1]) > 1e-6) prefix.push(point);
+		}
+		if (junctions) prefix = simplifyMetroJunctionPrefix(prefix, snapDistance, obstacles);
+		const complete = [...prefix, ...join.suffix];
+		tracks.push(complete);
+		const before = prefix.at(-2);
+		const after = join.suffix.find(point => Math.hypot(point[0] - join.point[0], point[1] - join.point[1]) > 1e-6);
+		const branches = before && after
+			&& Math.abs((join.point[0] - before[0]) * (after[1] - join.point[1])
+				- (join.point[1] - before[1]) * (after[0] - join.point[0])) > 1e-6;
+		return { full: serialize(complete), visible: serialize(prefix), junction: branches ? join.point : null };
+	}
+	tracks.push(points);
+	incomingTracks.set(destination.item.id, tracks);
+	return { full: route, visible: route };
+}
+
+function metroExtendTrackToJunction(a, b, c, d, snapDistance, obstacles) {
+	const dx = b[0] - a[0], dy = b[1] - a[1];
+	const length = Math.hypot(dx, dy);
+	if (!length || (dx && dy) || !snapDistance) return null;
+	const factor = 1 + 2 * snapDistance / length;
+	const end = [a[0] + dx * factor, a[1] + dy * factor];
+	const t = metroTrackIntersection(a, end, c, d);
+	if (t == null || t * factor <= 1 + 1e-6) return null;
+	const point = [a[0] + dx * t * factor, a[1] + dy * t * factor];
+	if (obstacles.some(box => metroSegmentIntersectsBox(b, point, box))) return null;
+	return { t: t * factor, entry: point, point, distance: 0 };
+}
+
+function simplifyMetroJunctionPrefix(points, snapDistance, obstacles) {
+	if (points.length < 4) return points;
+	const [previous, start, elbow, junction] = points.slice(-4);
+	const dx = elbow[0] - start[0], dy = elbow[1] - start[1];
+	const stub = Math.hypot(junction[0] - elbow[0], junction[1] - elbow[1]);
+	if (!stub || stub > snapDistance || Math.abs(dx) < 1e-6 || Math.abs(Math.abs(dx) - Math.abs(dy)) > 1e-6) return points;
+	const horizontal = Math.abs(previous[1] - start[1]) < 1e-6;
+	const vertical = Math.abs(previous[0] - start[0]) < 1e-6;
+	if (!horizontal && !vertical) return points;
+	const slope = dy / dx;
+	const next = horizontal ? [junction[0] + (start[1] - junction[1]) / slope, start[1]]
+		: [start[0], junction[1] + (start[0] - junction[0]) * slope];
+	const before = horizontal ? 0 : 1;
+	if ((next[before] - previous[before]) * (start[before] - previous[before]) <= 0
+		|| (junction[0] - next[0]) * dx <= 0 || Math.hypot(next[0] - start[0], next[1] - start[1]) > snapDistance
+		|| (points.length === 4 && Math.hypot(next[0] - previous[0], next[1] - previous[1]) < 7)
+		|| obstacles.some(box => metroSegmentIntersectsBox(previous, next, box)
+			|| metroSegmentIntersectsBox(next, junction, box))) return points;
+	return [...points.slice(0, -3), next, junction];
+}
+
+function metroJoinAtJunction(a, b, point, onward, firstSegment, snapDistance, obstacles) {
+	const dx = b[0] - a[0], dy = b[1] - a[1];
+	const length = Math.hypot(dx, dy);
+	if (!length) return null;
+	const ax = point[0] - a[0], ay = point[1] - a[1];
+	const outX = onward[0] - point[0], outY = onward[1] - point[1];
+	const reverses = (x, y) => Math.abs(x * outY - y * outX) < 1e-6 && x * outX + y * outY < 0;
+	const cross = ax * dy - ay * dx;
+	if (Math.abs(cross) > length * snapDistance) return null;
+	const along = (ax * dx + ay * dy) / (length * length);
+	if (Math.abs(cross) < 1e-6 && along >= 0 && along <= 1 && !reverses(dx, dy)) {
+		return { t: along, entry: point, point, distance: 0, anchored: true };
+	}
+	let best = null;
+	for (const [x, y] of [[1, 0], [0, 1], [1, 1], [1, -1]]) {
+		const divisor = dx * y - dy * x;
+		if (!divisor) continue;
+		const t = (ax * y - ay * x) / divisor;
+		if (t < 0 || t > 1 || (firstSegment && t * length < 7)) continue;
+		const entry = [a[0] + t * dx, a[1] + t * dy];
+		const distance = Math.hypot(point[0] - entry[0], point[1] - entry[1]);
+		if (distance <= snapDistance && (!best || distance < best.distance)
+			&& !reverses(point[0] - entry[0], point[1] - entry[1])
+			&& !obstacles.some(box => metroSegmentIntersectsBox(entry, point, box))) {
+			best = { t, entry, point, distance, anchored: true };
+		}
+	}
+	return best;
+}
+
+function metroTrackJoin(a, b, c, d, intersection, firstSegment, lastSegment, snapDistance, obstacles) {
+	const at = t => a.map((value, axis) => value + t * (b[axis] - value));
+	const dx = d[0] - c[0], dy = d[1] - c[1];
+	const size = dx * dx + dy * dy;
+	if (size < 1e-6) return null;
+	const project = t => {
+		const entry = at(t);
+		const progress = ((entry[0] - c[0]) * dx + (entry[1] - c[1]) * dy) / size;
+		if (progress < 0 || progress > 1) return null;
+		const point = [c[0] + progress * dx, c[1] + progress * dy];
+		const distance = Math.hypot(point[0] - entry[0], point[1] - entry[1]);
+		if (distance < 1e-6 || distance > snapDistance
+			|| obstacles.some(box => metroSegmentIntersectsBox(entry, point, box))) return null;
+		return { t, entry, point, distance };
+	};
+	if (intersection != null) {
+		const diagonal = Math.abs(dx) > 1e-6 && Math.abs(dy) > 1e-6;
+		const perpendicular = Math.abs((b[0] - a[0]) * dx + (b[1] - a[1]) * dy) < 1e-6;
+		if (diagonal && !perpendicular) {
+			const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+			const earlier = intersection - snapDistance / (2 * length);
+			const rightAngle = earlier > 0 && project(earlier);
+			if (rightAngle) return rightAngle;
+		}
+		return { t: intersection, entry: at(intersection), point: at(intersection), distance: 0 };
+	}
+	return (!firstSegment && project(0)) || (!lastSegment && project(1));
+}
+
+function metroTrackIntersection(a, b, c, d) {
+	const rx = b[0] - a[0], ry = b[1] - a[1];
+	const sx = d[0] - c[0], sy = d[1] - c[1];
+	const qx = c[0] - a[0], qy = c[1] - a[1];
+	const cross = rx * sy - ry * sx;
+	const lengthSquared = rx * rx + ry * ry;
+	const epsilon = 1e-6;
+	if (lengthSquared < epsilon || sx * sx + sy * sy < epsilon) return null;
+	if (Math.abs(cross) < epsilon) {
+		if (Math.abs(qx * ry - qy * rx) > epsilon || rx * sx + ry * sy <= 0) return null;
+		const start = (qx * rx + qy * ry) / lengthSquared;
+		const end = start + (sx * rx + sy * ry) / lengthSquared;
+		const entry = Math.max(0, start);
+		return entry <= Math.min(1, end) + epsilon ? entry : null;
+	}
+	const t = (qx * sy - qy * sx) / cross;
+	const u = (qx * ry - qy * rx) / cross;
+	return t >= -epsilon && t <= 1 + epsilon && u >= -epsilon && u <= 1 + epsilon
+		? Math.min(1, Math.max(0, t)) : null;
+}
+
+function addMetroJunction(junctions, destinationID, point, distance) {
+	const points = junctions.get(destinationID) || [];
+	if (points.some(([x, y]) => Math.hypot(x - point[0], y - point[1]) <= distance)) return false;
+	points.push(point);
+	junctions.set(destinationID, points);
+	return true;
+}
+
+function metroTrackContainsPoint(track, point) {
+	const points = track.split(" ").map(point => point.slice(1).split(",").map(Number));
+	return points.slice(1).some((end, index) => metroPointOnSegment(points[index], end, point));
+}
+
+function metroPointOnSegment([ax, ay], [bx, by], [x, y]) {
+	const dx = bx - ax, dy = by - ay;
+	const projection = (x - ax) * dx + (y - ay) * dy;
+	const length = dx * dx + dy * dy;
+	return length > 1e-6 && projection >= -1e-6 && projection <= length + 1e-6
+		&& Math.abs((x - ax) * dy - (y - ay) * dx) < 1e-5;
+}
+
+function metroSegmentIntersectsBox([x, y], [endX, endY], box) {
+	let enter = 0, exit = 1;
+	for (const [start, delta, min, max] of [
+		[x, endX - x, box.minX, box.maxX], [y, endY - y, box.minY, box.maxY],
+	]) {
+		if (!delta) {
+			if (start < min || start > max) return false;
+			continue;
+		}
+		const first = (min - start) / delta, last = (max - start) / delta;
+		enter = Math.max(enter, Math.min(first, last));
+		exit = Math.min(exit, Math.max(first, last));
+		if (enter > exit) return false;
+	}
+	return true;
+}
+
+function connectionFitScale(bounds, width, height, note) {
+	const scale = Math.min(width / bounds.width, height / bounds.height);
+	if (!note || scale >= 1) return scale;
+	const axisScale = (available, length, center, halfNote) => available >= halfNote * 2
+		? (available - halfNote) / Math.max(center, length - center) : Infinity;
+	return Math.min(scale,
+		axisScale(width, bounds.width, -bounds.left, note.width / 2 + 5),
+		axisScale(height, bounds.height, -bounds.top, note.height / 2 + 5));
+}
+
+function connectionFrameLayout(bounds, scale, note) {
+	const width = bounds.width * scale;
+	const height = bounds.height * scale;
+	if (!note || scale >= 1) return { width, height, left: 0, top: 0 };
+	const x = -bounds.left * scale;
+	const y = -bounds.top * scale;
+	const halfWidth = note.width / 2 + 5;
+	const halfHeight = note.height / 2 + 5;
+	const left = Math.max(0, halfWidth - x);
+	const top = Math.max(0, halfHeight - y);
+	return {
+		width: width + left + Math.max(0, x + halfWidth - width),
+		height: height + top + Math.max(0, y + halfHeight - height),
+		left, top,
+	};
+}
+
+function createConnectionNavigator(rootID, sourceID) {
+	return {
+		sourceID, rootID, selectedID: rootID,
+		expanded: new Set(), limit: CONNECTION_PAGE_SIZE, zoom: 1, history: [], forward: [],
+	};
+}
+
+function switchTramaTab(win, st, name) {
+	if (name !== "connections") {
+		st.clearConnectionCitation?.();
+		st.connectionCitationCursor = null;
+		st.clearConnectionSelection = null;
+	}
+	st.finishAnnotationMarquee?.(true);
+	st.finishItemMarquee?.(true);
+	st.tab = name;
+	Zotero.Prefs.set(TramaSettings.prefix + "lastTab", name);
+	render(win).catch(error => Zotero.logError(error));
+}
+
+function renderTramaTabs(win, st) {
+	const doc = win.document;
+	st.tabsEl.replaceChildren(...TramaSettings.tabs.map(name => {
+		const count = name === "connections" ? st.connectionCount : st.viewCounts?.[name];
+		return h(doc, "div", {
+			class: "gnv-tab" + (st.tab === name ? " gnv-selected" : ""),
+			onclick: () => {
+				if (name === "connections" && st.tab !== name) st.connectionNavigator = null;
+				switchTramaTab(win, st, name);
+			},
+		}, s(name), count != null && h(doc, "span", { class: "gnv-count" }, count));
+	}));
+}
+
+function bindConnectionNodeDrag(doc, button, item, hideTitle, stale) {
+	const paper = item.isRegularItem() ? item : item.isPDFAttachment() ? item.parentItem : null;
+	if (!paper && !item.isNote()) return;
+	button.draggable = true;
+	button.addEventListener("dragstart", event => {
+		if (stale() || !event.dataTransfer || item.deleted || paper?.deleted) {
+			event.preventDefault();
+			return;
+		}
+		hideTitle();
+		try {
+			if (paper) {
+				Zotero.Utilities.Internal.onDragItems(event, [paper.id], button);
+			}
+			else {
+				const title = item.getDisplayTitle() || s("untitled");
+				const link = h(doc, "a", { href: zoteroItemSelectURL(item) }, title);
+				event.dataTransfer.setData("text/html", link.outerHTML);
+				event.dataTransfer.setData("text/plain", title);
+			}
+			event.dataTransfer.effectAllowed = "copy";
+		}
+		catch (error) {
+			event.preventDefault();
+			Zotero.logError(error);
+		}
+	});
+}
+
+function createConnectionCollectionPicker(win, st, state, note, collection, rerender, stale) {
+	const doc = win.document;
+	const label = s("connectionCollectionPapers");
+	const searchLabel = s("connectionCollectionSearch");
+	const button = h(doc, "button", {
+		type: "button", class: "gnv-connection-collection-toggle", title: label,
+		"aria-label": label, "aria-expanded": "false", "aria-haspopup": "dialog",
+		popovertarget: "gnv-connection-collection",
+	}, icon(doc, "network"));
+	const search = h(doc, "input", { type: "search", placeholder: searchLabel, "aria-label": searchLabel });
+	const list = h(doc, "ul", { class: "gnv-connection-collection-list" });
+	const empty = h(doc, "div", { class: "gnv-connection-collection-empty", role: "status", hidden: "" },
+		s("connectionCollectionEmpty"));
+	const panel = h(doc, "div", {
+		id: "gnv-connection-collection", class: "gnv-connection-collection-panel", popover: "auto",
+		role: "dialog", "aria-label": label,
+	}, h(doc, "header", {}, h(doc, "strong", {}, label),
+		h(doc, "small", {}, collection.name), search), list, empty);
+	const isOpen = () => panel.matches(":popover-open");
+	let papers;
+	const position = () => {
+		if (!isOpen()) return;
+		const area = st.connections.getBoundingClientRect();
+		const anchor = button.closest(".gnv-connection-node").getBoundingClientRect();
+		const gap = 8;
+		panel.style.maxWidth = `${Math.max(1, area.width - 2 * gap)}px`;
+		panel.style.maxHeight = `${Math.max(1, area.height - 2 * gap)}px`;
+		const { offsetWidth: width, offsetHeight: height } = panel;
+		const right = area.right - anchor.right;
+		const left = anchor.left - area.left;
+		let x = right >= width + gap || right >= left ? anchor.right + gap : anchor.left - width - gap;
+		let y = anchor.top;
+		if (Math.max(right, left) < width + gap) {
+			x = anchor.left;
+			const below = area.bottom - anchor.bottom;
+			const above = anchor.top - area.top;
+			y = below >= height + gap || below >= above ? anchor.bottom + gap : anchor.top - height - gap;
+		}
+		panel.style.left = `${Math.max(area.left + gap, Math.min(x, area.right - width - gap))}px`;
+		panel.style.top = `${Math.max(area.top + gap, Math.min(y, area.bottom - height - gap))}px`;
+	};
+	const showPapers = session => {
+		const terms = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+		const rows = papers.filter(({ index }) => terms.every(term => index.includes(term)))
+			.map(({ item, title, authorYear }) => {
+				const linked = hasCitationRelation(note, item);
+				const actionLabel = s(linked ? "connectionLinkExisting" : "connectionCollectionAdd");
+				const add = h(doc, "button", {
+					type: "button", title: actionLabel, "aria-label": `${actionLabel} · ${title}`,
+					disabled: linked || session.pending.has(item.id) ? "" : null,
+					onclick: async () => {
+						if (stale() || session.pending.has(item.id) || hasCitationRelation(note, item)) return;
+						session.pending.add(item.id);
+						add.disabled = true;
+						try {
+							await relateItems(note, item);
+							await refreshRelatedSections([note.id, item.id]);
+						}
+						catch (error) {
+							Zotero.logError(error);
+							showMessage(label, s("connectionLinkError"));
+						}
+						finally {
+							session.pending.delete(item.id);
+							if (st.active && st.tab === "connections" && st.connectionNavigator === state
+								&& state.rootID === note.id) rerender();
+						}
+					},
+				}, linked ? "✓" : "+");
+				return h(doc, "li", {}, h(doc, "div", {}, h(doc, "small", {}, authorYear),
+					h(doc, "div", {}, title)), add);
+			});
+		list.replaceChildren(...rows);
+		empty.hidden = rows.length > 0;
+		position();
+	};
+	const open = session => {
+		const collator = Zotero.getLocaleCollation();
+		papers = collection.getChildItems()
+			.filter(item => item.isRegularItem() && !item.deleted && item.isEditable())
+			.map(item => {
+				const title = item.getDisplayTitle() || s("untitled");
+				const year = itemYear(item);
+				const authorYear = [item.firstCreator, year].filter(Boolean).join(" · ");
+				const index = [title, year, ...item.getCreators().flatMap(creator => [creator.firstName, creator.lastName])]
+					.filter(Boolean).join(" ").toLowerCase();
+				return { item, title, authorYear, index };
+			})
+			.sort((a, b) => collator.compareString(1, a.authorYear, b.authorYear) || collator.compareString(1, a.title, b.title));
+		search.value = session.query;
+		showPapers(session);
+		panel.showPopover();
+		position();
+		list.scrollTop = session.scroll;
+		search.focus({ preventScroll: true });
+	};
+	const restore = () => {
+		const session = state.collectionPicker;
+		if (session?.collectionID === collection.id) open(session);
+	};
+	button.addEventListener("click", event => {
+		event.preventDefault();
+		event.stopPropagation();
+		if (stale()) return;
+		if (isOpen()) {
+			state.collectionPicker = null;
+			panel.hidePopover();
+			return;
+		}
+		const session = { collectionID: collection.id, query: "", scroll: 0, pending: new Set() };
+		state.collectionPicker = session;
+		open(session);
+	});
+	button.addEventListener("dblclick", event => event.stopPropagation());
+	panel.addEventListener("toggle", () => {
+		button.setAttribute("aria-expanded", String(isOpen()));
+		if (!isOpen() && !stale() && state.collectionPicker?.collectionID === collection.id) {
+			state.collectionPicker = null;
+		}
+	});
+	search.addEventListener("input", () => {
+		const session = state.collectionPicker;
+		if (stale() || !session) return;
+		session.query = search.value;
+		list.scrollTop = 0;
+		showPapers(session);
+	});
+	list.addEventListener("scroll", () => {
+		if (!stale() && isOpen() && state.collectionPicker) state.collectionPicker.scroll = list.scrollTop;
+	});
+	return { button, panel, position, restore };
+}
+
+function connectionPassagesInNote(content, item) {
+	const paper = item.isRegularItem() ? item : item.isPDFAttachment() ? item.parentItem : null;
+	if (paper) return paperReferencesInNote(content, paper);
+	if (!item.isNote()) return [];
+	const uri = zoteroItemSelectURL(item);
+	return [...new Set([...content.querySelectorAll("a[href]")]
+		.filter(link => link.getAttribute("href") === uri)
+		.map(link => link.closest("p, li, blockquote") || link))];
+}
+
+function makeConnectionEvidencePanel(win, st, host, openNote, onClose) {
+	const doc = win.document;
+	const label = s("connectionEvidence");
+	const title = h(doc, "strong", {}, label);
+	const contents = h(doc, "div", { class: "gnv-connection-evidence-body" });
+	const close = h(doc, "button", { type: "button", title: s("citationsClose"), "aria-label": s("citationsClose"), onclick: onClose }, "×");
+	const bar = h(doc, "header", {}, title, close);
+	const resizeLabel = s("connectionEvidenceResize");
+	const grip = h(doc, "button", {
+		type: "button", class: "gnv-connection-evidence-resize",
+		title: resizeLabel, "aria-label": resizeLabel,
+	});
+	const panel = h(doc, "section", {
+		class: "gnv-connection-evidence", hidden: "", role: "dialog", "aria-label": label,
+		onkeydown: event => {
+			if (event.key !== "Escape") return;
+			event.stopPropagation();
+			onClose();
+		},
+	}, bar, contents, grip);
+	let drag;
+	const clampPosition = (x, y) => ({
+		left: Math.max(8, Math.min(x, host.clientWidth - panel.offsetWidth - 8)),
+		top: Math.max(8, Math.min(y, host.clientHeight - panel.offsetHeight - 8)),
+	});
+	const position = (x, y, avoid = null) => {
+		let { left, top } = clampPosition(x, y);
+		if (avoid) {
+			const area = host.getBoundingClientRect();
+			const x0 = avoid.left - area.left, x1 = avoid.right - area.left;
+			const y0 = avoid.top - area.top, y1 = avoid.bottom - area.top;
+			const overlaps = point => point.left < x1 && point.left + panel.offsetWidth > x0
+				&& point.top < y1 && point.top + panel.offsetHeight > y0;
+			if (overlaps({ left, top })) {
+				const alternative = [
+					clampPosition(x0 - panel.offsetWidth - 8, top), clampPosition(x1 + 8, top),
+					clampPosition(left, y1 + 8), clampPosition(left, y0 - panel.offsetHeight - 8),
+				].find(point => !overlaps(point));
+				if (alternative) ({ left, top } = alternative);
+			}
+		}
+		panel.style.left = `${left}px`;
+		panel.style.top = `${top}px`;
+		return { left, top };
+	};
+	bar.addEventListener("pointerdown", event => {
+		if (event.button !== 0 || event.target.closest("button")) return;
+		drag = { pointer: event.pointerId, x: event.clientX - panel.offsetLeft, y: event.clientY - panel.offsetTop };
+		bar.setPointerCapture(event.pointerId);
+	});
+	bar.addEventListener("pointermove", event => {
+		if (event.pointerId === drag?.pointer) {
+			st.connectionEvidencePosition = position(event.clientX - drag.x, event.clientY - drag.y);
+		}
+	});
+	bar.addEventListener("lostpointercapture", () => { drag = null; });
+	const resize = (width, height) => {
+		const maxWidth = Math.max(1, host.clientWidth - 16);
+		const maxHeight = Math.max(1, host.clientHeight - 16);
+		const size = {
+			width: Math.min(maxWidth, Math.max(Math.min(260, maxWidth), width)),
+			height: Math.min(maxHeight, Math.max(Math.min(160, maxHeight), height)),
+		};
+		panel.style.width = `${size.width}px`;
+		panel.style.height = `${size.height}px`;
+		return size;
+	};
+	const resizeFromGrip = (width, height, right, top) => {
+		st.connectionEvidenceSize = resize(
+			Math.min(width, right - 8),
+			Math.min(height, host.clientHeight - top - 8));
+		st.connectionEvidencePosition = position(right - panel.offsetWidth, top);
+	};
+	let sizing;
+	grip.addEventListener("pointerdown", event => {
+		if (event.button !== 0) return;
+		sizing = {
+			x: event.clientX, y: event.clientY,
+			width: panel.offsetWidth, height: panel.offsetHeight,
+			right: panel.offsetLeft + panel.offsetWidth, top: panel.offsetTop,
+		};
+		grip.setPointerCapture(event.pointerId);
+	});
+	grip.addEventListener("pointermove", event => {
+		if (!sizing || !grip.hasPointerCapture(event.pointerId)) return;
+		resizeFromGrip(sizing.width + sizing.x - event.clientX, sizing.height + event.clientY - sizing.y,
+			sizing.right, sizing.top);
+	});
+	grip.addEventListener("lostpointercapture", () => { sizing = null; });
+	grip.addEventListener("keydown", event => {
+		const delta = { ArrowLeft: [20, 0], ArrowRight: [-20, 0], ArrowUp: [0, -20], ArrowDown: [0, 20] }[event.key];
+		if (!delta) return;
+		event.preventDefault();
+		resizeFromGrip(panel.offsetWidth + delta[0], panel.offsetHeight + delta[1],
+			panel.offsetLeft + panel.offsetWidth, panel.offsetTop);
+	});
+	const reveal = async (note, item, text, occurrence, button) => {
+		const pinned = !st.pinnedNotePane.hidden && st.pinnedNoteEditor?.item?.id === note.id;
+		if (!pinned) await openNote(note);
+		for (let attempt = 0; attempt < 20 && button.isConnected && !panel.hidden; attempt++) {
+			const editor = pinned ? st.pinnedNoteEditor : libraryElement(win, "zotero-note-editor");
+			const instance = editor?.getCurrentInstance?.();
+			if (editor?.item?.id === note.id && instance?._item?.id === note.id) {
+				const content = instance._iframeWindow?.document?.querySelector(".ProseMirror");
+				const block = content && connectionPassagesInNote(content, item)
+					.filter(block => cleanInlineText(block.textContent) === text)[occurrence];
+				if (block) {
+					highlightConnectionPassage(win, st, content, block);
+					return;
+				}
+			}
+			await Zotero.Promise.delay(100);
+		}
+		if (button.isConnected && !panel.hidden) showMessage(label, s("connectionPassageUnavailable"));
+	};
+	const renderPair = ([from, to]) => {
+		const passages = [];
+		const related = from.libraryID === to.libraryID
+			&& (from.relatedItems.includes(to.key) || to.relatedItems.includes(from.key));
+		for (const [note, item] of [[from, to], [to, from]]) {
+			if (!note.isNote()) continue;
+			const body = new win.DOMParser().parseFromString(note.getNote(), "text/html").body;
+			const occurrences = new Map();
+			for (const block of connectionPassagesInNote(body, item)) {
+				const text = cleanInlineText(block.textContent);
+				if (!text) continue;
+				const occurrence = occurrences.get(text) || 0;
+				occurrences.set(text, occurrence + 1);
+				const annotation = readNoteMetadata(block.querySelector("[data-annotation]")?.getAttribute("data-annotation"));
+				passages.push(h(doc, "button", {
+					type: "button", class: "gnv-connection-passage",
+					onclick: event => reveal(note, item, text, occurrence, event.currentTarget).catch(error => Zotero.logError(error)),
+				}, text, annotation?.pageLabel && h(doc, "small", {}, `${s("page")} ${annotation.pageLabel}`)));
+			}
+		}
+		return h(doc, "section", {}, h(doc, "div", { class: "gnv-connection-evidence-endpoints" },
+			[from, to].map(item => item.getDisplayTitle() || s("untitled")).join(" ↔ "),
+			related && passages.length && h(doc, "small", { class: "gnv-connection-related" }, "Related")),
+			passages.length > 0 && h(doc, "strong", {}, `${s("connectionPassages")} (${passages.length})`),
+			...passages,
+			!passages.length && related && h(doc, "strong", {}, s("connectionRelated")),
+			!passages.length && h(doc, "p", {}, s("connectionEvidenceEmpty")));
+	};
+	const show = (pairs, focusClose = false, avoid = null) => {
+		contents.replaceChildren(...pairs.map(renderPair));
+		panel.hidden = false;
+		const size = st.connectionEvidenceSize;
+		if (size) resize(size.width, size.height);
+		const saved = st.connectionEvidencePosition;
+		position(saved?.left ?? host.clientWidth - panel.offsetWidth - 16, saved?.top ?? 52, avoid);
+		if (focusClose) close.focus({ preventScroll: true });
+	};
+	return { panel, show };
+}
+
+async function renderConnections(win, st, stale) {
+	const doc = win.document;
+	const host = st.connections;
+	const updateCount = count => {
+		if (st.connectionCount === count) return;
+		st.connectionCount = count;
+		renderTramaTabs(win, st);
+	};
+	const filterToolbar = () => h(doc, "div", { class: "gnv-annot-filters gnv-connection-toolbar" }, st.readingFilter);
+	const collections = win.ZoteroPane.getSelectedCollections?.() || [];
+	st.connectionCollectionID = collections[0]?.id;
+	const selected = win.ZoteroPane.getSelectedItems()?.[0];
+	if (!st.connectionNoteOpening && st.connectionNavigator?.sourceID !== selected?.id) {
+		st.connectionNavigator = selected ? createConnectionNavigator(selected.id, selected.id) : null;
+	}
+	const state = st.connectionNavigator;
+	const root = state && Zotero.Items.get(state.rootID);
+	if (!root || root.deleted) {
+		updateCount(0);
+		st.clearConnectionSelection = null;
+		st.connectionResizeObserver?.disconnect();
+		host.replaceChildren(filterToolbar(), h(doc, "div", { class: "gnv-empty" }, s("connectionSelect")));
+		return;
+	}
+	let graph;
+	try {
+		const hidden = new Set(st.hiddenReadingStates);
+		const hideStandaloneNotes = st.hideStandaloneNotes;
+		const isVisible = item => item.isNote()
+			? Boolean(item.parentID) || !hideStandaloneNotes
+			: item.isRegularItem() && !hidden.has(itemsReadingColumn(item));
+		graph = await connectionGraph(root, state.expanded, state.limit, isVisible, stale);
+	}
+	catch (error) {
+		if (!stale()) {
+			Zotero.logError(error);
+			updateCount(0);
+			st.clearConnectionSelection = null;
+			st.connectionResizeObserver?.disconnect();
+			host.replaceChildren(filterToolbar(), h(doc, "div", { class: "gnv-empty", role: "status" }, s("connectionLoadError")));
+		}
+		return;
+	}
+	if (!graph || stale()) return;
+	const { nodes, limited, depth } = graph;
+	const collection = collections.length === 1 && collections[0].libraryID === root.libraryID
+		&& root.isNote() && !root.parentID && root.isEditable() ? collections[0] : null;
+	await Promise.all([...nodes.values()].filter(node => node.item.isNote()).map(async node => {
+		const note = node.item;
+		node.color = getNoteColorChoice(note);
+		if (!node.color) node.color = getNoteColor(note, await getNoteSources(win, note.getNote(), stale));
+		if (!/^#[0-9a-f]{6}$/i.test(node.color)) node.color = "#8a8f96";
+	}));
+	if (stale()) return;
+	const rerender = () => render(win).catch(error => Zotero.logError(error));
+	const collectionPicker = collection ? createConnectionCollectionPicker(win, st, state, root, collection, rerender, stale) : null;
+	if (!collectionPicker) state.collectionPicker = null;
+	const action = (label, run) => h(doc, "button", { type: "button", onclick: run }, s(label));
+	const toggleBranch = id => {
+		state.positions = new Map([...nodes].map(([key, { x, y }]) => [key, { x, y }]));
+		state.branchID = id;
+		if (!state.expanded.delete(id)) state.expanded.add(id);
+		state.selectedID = id;
+		state.mouseSelectedID = null;
+		rerender();
+	};
+	const captureView = () => ({
+		rootID: state.rootID, selectedID: state.selectedID,
+		expanded: new Set(state.expanded), limit: state.limit, zoom: state.zoom,
+		positions: state.positions,
+		manualLayout: state.manualLayout,
+		pan: state.pan,
+		branchID: state.branchID,
+		scroll: { left: viewport.scrollLeft, top: viewport.scrollTop },
+	});
+	const centerOn = id => {
+		if (state.rootID === id || stale()) return;
+		state.history.push(captureView());
+		state.forward.length = 0;
+		state.rootID = id;
+		state.selectedID = id;
+		state.evidenceSelection = null;
+		state.mouseSelectedID = null;
+		state.positions = null;
+		state.manualLayout = false;
+		state.pan = null;
+		state.branchID = null;
+		state.expanded.clear();
+		state.linkFromID = null;
+		state.collectionPicker = null;
+		rerender();
+	};
+	const navigateHistory = (from, to) => {
+		if (stale()) return;
+		while (from.length) {
+			const view = from.pop();
+			const item = Zotero.Items.get(view.rootID);
+			if (!item || item.deleted) continue;
+			to.push(captureView());
+			Object.assign(state, view, { linkFromID: null, collectionPicker: null, mouseSelectedID: null, evidenceSelection: null });
+			break;
+		}
+		rerender();
+	};
+	const openNote = note => {
+		const request = st.connectionNoteOpening = {};
+		st.noteSelection = st.noteSelection.then(async () => {
+			if (!st.active || st.tab !== "connections" || st.connectionNavigator !== state
+				|| st.connectionNoteOpening !== request) return;
+			await showNoteInCurrentView(win, st, note);
+			if (st.connectionNavigator === state) {
+				state.sourceID = win.ZoteroPane.getSelectedItems()?.[0]?.id;
+			}
+		}).catch(error => Zotero.logError(error)).finally(() => {
+			if (st.connectionNoteOpening === request) st.connectionNoteOpening = null;
+		});
+		return st.noteSelection;
+	};
+	const openConnectionItem = async item => {
+		if (item.isNote()) return openNote(item);
+		const editor = st.pinnedNotePane.hidden ? null : st.pinnedNoteEditor;
+		const pinned = editor?.item;
+		const central = root.isNote() && !root.deleted && root.libraryID === item.libraryID ? root : null;
+		const preferred = pinned && !pinned.deleted && pinned.libraryID === item.libraryID ? pinned : central;
+		if (preferred === pinned && pinned && editor.mode === "edit") {
+			try { await editor.saveSync(); }
+			catch (error) { Zotero.logError(error); }
+		}
+		if (item.isRegularItem()) return openPaperWithNotes(win, item, preferred);
+		if (item.isPDFAttachment()) {
+			return preferred ? openNoteInReader(win, item, preferred, null, { rememberWorkNote: true }) : Zotero.Reader.open(item.id);
+		}
+		return showInItemPane(win, item);
+	};
+	const zoomButton = (text, label, zoom) => h(doc, "button", {
+		type: "button", title: s(label), "aria-label": s(label),
+		onclick: () => { state.zoom = zoom(); fitMap(); },
+	}, text);
+	const zoomOut = zoomButton("−", "connectionZoomOut", () => Math.max(CONNECTION_MIN_ZOOM, state.zoom / 1.25));
+	const zoomIn = zoomButton("+", "connectionZoomIn", () => Math.min(CONNECTION_MAX_ZOOM, state.zoom * 1.25));
+	const fit = zoomButton(s("connectionFit"), "connectionFit", () => {
+		state.pan = null;
+		return 1;
+	});
+	const zoomPercent = h(doc, "output", { class: "gnv-connection-zoom-percent" }, `${Math.round(state.zoom * 100)}%`);
+	const toolbar = h(doc, "div", { class: "gnv-annot-filters gnv-connection-toolbar" },
+		h(doc, "div", { class: "gnv-connection-nav" },
+			h(doc, "button", { type: "button", disabled: state.history.length ? null : "",
+				class: "gnv-connection-history-button",
+				title: s("connectionBack"), "aria-label": s("connectionBack"),
+				onclick: () => navigateHistory(state.history, state.forward) }, "←"),
+			h(doc, "button", { type: "button", disabled: state.forward.length ? null : "",
+				class: "gnv-connection-history-button",
+				title: s("connectionForward"), "aria-label": s("connectionForward"),
+				onclick: () => navigateHistory(state.forward, state.history) }, "→"),
+			limited && action("connectionMore", () => { state.limit += CONNECTION_PAGE_SIZE; rerender(); }),
+			state.manualLayout && action("connectionResetLayout", () => {
+				state.positions = null;
+				state.manualLayout = false;
+				state.branchID = null;
+				rerender();
+			}),
+			nodes.size === 1 && h(doc, "span", { role: "status", title: s("connectionNone") }, s("connectionNone"))),
+		h(doc, "div", { class: "gnv-connection-zoom" }, zoomOut, zoomIn, zoomPercent, fit),
+		st.readingFilter);
+	const stage = h(doc, "div", { class: "gnv-connection-stage" });
+	const tracks = doc.createElementNS(SVG_NS, "svg");
+	tracks.setAttribute("class", "gnv-connection-tracks");
+	const activeTracks = doc.createElementNS(SVG_NS, "svg");
+	activeTracks.setAttribute("class", "gnv-connection-tracks gnv-connection-tracks-foreground");
+	activeTracks.setAttribute("aria-hidden", "true");
+	const frame = h(doc, "div", { class: "gnv-connection-frame" }, stage);
+	const viewport = h(doc, "div", { class: "gnv-connection-viewport" }, frame);
+	const details = h(doc, "aside", { class: "gnv-connection-details", "aria-live": "polite" });
+	const titlePreview = h(doc, "div", { class: "gnv-connection-title", hidden: "", "aria-hidden": "true" });
+	const hideTitle = () => { titlePreview.hidden = true; };
+	const applyPan = () => {
+		const { x = 0, y = 0 } = state.pan || {};
+		frame.style.transform = state.pan ? `translate(${x}px, ${y}px)` : "";
+		fit.disabled = state.zoom === 1 && x === 0 && y === 0;
+	};
+	let panGesture;
+	let suppressPanClick = false;
+	viewport.addEventListener("pointerdown", event => {
+		suppressPanClick = false;
+		if (event.button !== 0 || !event.isPrimary
+			|| event.target.closest(".gnv-connection-node, .gnv-connection-edge-hit")) return;
+		panGesture = { pointer: event.pointerId, startX: event.clientX, startY: event.clientY,
+			x: state.pan?.x || 0, y: state.pan?.y || 0 };
+	});
+	viewport.addEventListener("pointermove", event => {
+		if (panGesture?.pointer !== event.pointerId) return;
+		const dx = event.clientX - panGesture.startX;
+		const dy = event.clientY - panGesture.startY;
+		if (!suppressPanClick) {
+			if (Math.hypot(dx, dy) < 4) return;
+			suppressPanClick = true;
+			viewport.setPointerCapture(event.pointerId);
+			viewport.classList.add("gnv-connection-panning");
+			hideTitle();
+		}
+		state.pan = { x: panGesture.x + dx, y: panGesture.y + dy };
+		applyPan();
+	});
+	const endPan = event => {
+		if (panGesture?.pointer !== event.pointerId) return;
+		panGesture = null;
+		viewport.classList.remove("gnv-connection-panning");
+	};
+	viewport.addEventListener("pointerup", endPan);
+	viewport.addEventListener("pointercancel", endPan);
+	viewport.addEventListener("lostpointercapture", endPan);
+	viewport.addEventListener("pointerleave", event => {
+		if (!viewport.hasPointerCapture(event.pointerId)) endPan(event);
+	});
+	viewport.addEventListener("click", event => {
+		if (suppressPanClick && event.detail) {
+			event.stopPropagation();
+			return;
+		}
+		if (!event.target.closest(".gnv-connection-node, .gnv-connection-edge-hit")) {
+			st.clearConnectionSelection?.();
+		}
+	}, true);
+	const showTitle = (anchor, title) => {
+		const area = host.getBoundingClientRect();
+		const node = anchor.getBoundingClientRect();
+		titlePreview.textContent = title;
+		titlePreview.hidden = false;
+		const { offsetWidth: width, offsetHeight: height } = titlePreview;
+		const left = node.left - area.left;
+		const below = node.bottom - area.top + 5;
+		const above = node.top - area.top - height - 5;
+		const top = below + height <= area.height - 8 ? below : above;
+		titlePreview.style.left = `${Math.max(8, Math.min(left, area.width - width - 8))}px`;
+		titlePreview.style.top = `${Math.max(8, Math.min(top, area.height - height - 8))}px`;
+	};
+	viewport.addEventListener("scroll", () => {
+		hideTitle();
+		collectionPicker?.position();
+	});
+	const buttons = new Map();
+	const edges = [];
+	let selectedEdge = null;
+	const evidence = makeConnectionEvidencePanel(win, st, host, openNote, () => {
+		state.evidenceSelection = null;
+		selectedEdge = null;
+		evidence.panel.hidden = true;
+		highlightEdges();
+	});
+	const revealEvidencePath = (id, avoid = null) => {
+		const path = shortestVisibleConnectionPath(edges, root.id, id);
+		const pairs = [...path].reverse().map(([target, source]) =>
+			[nodes.get(source).item, nodes.get(target).item]);
+		if (!pairs.length) return;
+		state.evidenceSelection = { target: id };
+		evidence.show(pairs, false, avoid);
+	};
+	const nodeItems = new WeakMap();
+	const dragLine = h(doc, "div", { class: "gnv-connection-drag-line", hidden: "", "aria-hidden": "true" });
+	let drag = null;
+	const canLink = (source, target) => source && target && source.id !== target.id
+		&& source.libraryID === target.libraryID && source.isEditable() && target.isEditable();
+	const highlightEdges = () => {
+		const editor = libraryElement(win, "zotero-note-editor");
+		const noteDoc = (editor?.getCurrentInstance?.()?._iframeWindow || editor?._iframe?.contentWindow)?.document;
+		const noteLink = noteDoc?.querySelector('.ProseMirror a[href^="zotero://select/"]')
+			|| noteDoc?.querySelector(".ProseMirror a[href]");
+		if (noteLink) stage.style.setProperty("--gnv-connection-link-color", noteDoc.defaultView.getComputedStyle(noteLink).color);
+		else stage.style.removeProperty("--gnv-connection-link-color");
+		const mouseSelected = state.mouseSelectedID === state.selectedID;
+		const focusRoute = state.selectedID !== root.id;
+		const focusDirectLinks = mouseSelected && depth === 1 && state.selectedID === root.id;
+		const path = shortestVisibleConnectionPath(edges, root.id, state.selectedID);
+		const selected = nodes.get(state.selectedID);
+		const selectedNote = selected?.item.isNote();
+		if (selectedNote && selected.color) stage.style.setProperty("--gnv-edge-focus-color", selected.color);
+		else stage.style.removeProperty("--gnv-edge-focus-color");
+		for (const { element, from, to, geometry, junctionDots } of edges) {
+			const edgeSelected = selectedEdge === element;
+			const onPath = edgeSelected || (!selectedEdge && (path.get(from) === to || path.get(to) === from));
+			const incident = !selectedEdge && !focusRoute && (from === state.selectedID || to === state.selectedID);
+			element.classList.toggle("gnv-connection-edge-active", incident);
+			element.classList.toggle("gnv-connection-edge-note-focus", Boolean(selectedNote && incident));
+			element.classList.toggle("gnv-connection-edge-path", onPath);
+			const lit = edgeSelected || (!selectedEdge && mouseSelected && ((focusRoute && onPath) || (focusDirectLinks && incident)));
+			element.classList.toggle("gnv-connection-edge-route-focus", lit);
+			element.setAttribute("d", lit || onPath ? geometry.full : geometry.visible);
+			const layer = lit ? activeTracks : tracks;
+			if (element.parentNode !== layer) layer.append(element);
+			for (const dot of junctionDots) dot.setAttribute("class", `gnv-connection-junction ${element.getAttribute("class")}`);
+		}
+		for (const [id, node] of nodes) {
+			node.element?.classList.toggle("gnv-connection-path-node", id !== state.selectedID && path.has(id));
+			node.element?.classList.toggle("gnv-connection-link-source", id === state.linkFromID);
+		}
+	};
+	const link = async (source, target) => {
+		if (stale() || state.linking || !canLink(source, target) || hasCitationRelation(source, target)) return;
+		state.linking = true;
+		updateDetails(target.id);
+		try {
+			await relateItems(source, target);
+			await refreshRelatedSections([source.id, target.id]);
+			state.linkFromID = null;
+			if (st.active && st.tab === "connections" && st.connectionNavigator === state) rerender();
+		}
+		catch (error) {
+			Zotero.logError(error);
+			showMessage(s("connections"), s("connectionLinkError"));
+		}
+		finally {
+			state.linking = false;
+			if (!stale()) updateDetails(state.selectedID);
+		}
+	};
+	const moveLink = event => {
+		if (drag?.pointer !== event.pointerId) return;
+		const { clientX, clientY } = event;
+		const area = host.getBoundingClientRect();
+		const origin = drag.handle.getBoundingClientRect();
+		const x = origin.left + origin.width / 2;
+		const y = origin.top + origin.height / 2;
+		dragLine.hidden = false;
+		dragLine.style.left = `${x - area.left}px`;
+		dragLine.style.top = `${y - area.top}px`;
+		dragLine.style.width = `${Math.hypot(clientX - x, clientY - y)}px`;
+		dragLine.style.transform = `rotate(${Math.atan2(clientY - y, clientX - x)}rad)`;
+
+		const hovered = doc.elementFromPoint(clientX, clientY)?.closest(".gnv-connection-node");
+		const item = nodeItems.get(hovered);
+		const target = canLink(drag.source, item) ? hovered : null;
+		if (drag.target === target) return;
+		clearLinkTarget();
+		drag.target = target;
+		hideTitle();
+		if (!target) return;
+		if (hasCitationRelation(drag.source, item)) showTitle(target, s("connectionLinkExisting"));
+		else {
+			target.style.setProperty("--gnv-connection-drag-color", drag.color);
+			target.classList.add("gnv-connection-drop-target");
+		}
+	};
+	const clearLinkTarget = () => {
+		drag.target?.classList.remove("gnv-connection-drop-target");
+		drag.target?.style.removeProperty("--gnv-connection-drag-color");
+	};
+	const finishLink = () => {
+		if (!drag) return;
+		const { handle, pointer } = drag;
+		clearLinkTarget();
+		drag = null;
+		handle.classList.remove("gnv-connection-link-handle-active");
+		handle.blur();
+		dragLine.hidden = true;
+		hideTitle();
+		if (handle.hasPointerCapture(pointer)) handle.releasePointerCapture(pointer);
+	};
+	const linkHandle = (item, color = "var(--accent-blue, Highlight)") => h(doc, "span", {
+		class: "gnv-connection-link-handle", tabindex: "-1", title: s("connectionLinkDrag"),
+		"aria-label": s("connectionLinkDrag"),
+		onpointerdown: event => {
+			if (event.button !== 0 || drag || state.linking || stale()) return;
+			event.preventDefault();
+			const handle = event.currentTarget;
+			handle.focus({ preventScroll: true });
+			handle.setPointerCapture(event.pointerId);
+			drag = { handle, pointer: event.pointerId, source: item, target: null, color };
+			dragLine.style.setProperty("--gnv-connection-drag-color", color);
+			handle.classList.add("gnv-connection-link-handle-active");
+			hideTitle();
+		},
+		onpointermove: moveLink,
+		onpointerup: event => {
+			if (drag?.pointer !== event.pointerId) return;
+			moveLink(event);
+			const target = nodeItems.get(drag.target);
+			finishLink();
+			if (target) void link(item, target);
+		},
+		onlostpointercapture: event => {
+			if (drag?.pointer === event.pointerId) finishLink();
+		},
+		onkeydown: event => {
+			if (event.key !== "Escape" || !drag) return;
+			event.preventDefault();
+			event.stopPropagation();
+			finishLink();
+		},
+	});
+	const updateDetails = id => {
+		const item = id == null ? null : nodes.get(id)?.item || root;
+		state.selectedID = item?.id ?? null;
+		for (const [id, button] of buttons) button.setAttribute("aria-pressed", String(id === state.selectedID));
+		highlightEdges();
+		if (!item) {
+			details.replaceChildren();
+			return;
+		}
+		const title = item.getDisplayTitle() || s("untitled");
+		const note = item.isNote();
+		const info = note && item.parentItem ? item.parentItem.getDisplayTitle()
+			: item.isRegularItem() ? [item.getField("publicationTitle"),
+				TramaSettings.readingLabel(itemsReadingColumn(item), G.settings.reading.states)].filter(Boolean).join(" · ") : "";
+		const noteText = note ? cleanInlineText(htmlToText(win, item.getNote())) : "";
+		const excerpt = noteText.startsWith(title) ? noteText.slice(title.length).trim() : noteText;
+		const source = nodes.get(state.linkFromID)?.item;
+		const eligible = canLink(source, item);
+		const existing = eligible && hasCitationRelation(source, item);
+		const linkControl = source
+			? h(doc, "button", { type: "button", disabled: !eligible || existing || state.linking ? "" : null,
+				onclick: () => link(source, item) }, s("connectionLink"))
+			: item.isEditable() && action("connectionLinkStart", () => {
+				state.linkFromID = item.id;
+				updateDetails(item.id);
+			});
+		const linkStatus = source
+			? existing ? s("connectionLinkExisting") : !eligible ? s("connectionLinkPick") : source.getDisplayTitle()
+			: "";
+		details.replaceChildren(h(doc, "div", { class: "gnv-connection-details-text" },
+			h(doc, "div", { class: "gnv-connection-detail-line", title: [title, info].filter(Boolean).join(" · ") },
+				h(doc, "strong", {}, title), info && ` · ${info}`),
+			h(doc, "div", { class: "gnv-connection-detail-line", title: linkStatus || excerpt },
+				linkStatus ? h(doc, "span", { role: "status" }, linkStatus) : excerpt)),
+			h(doc, "div", { class: "gnv-connection-actions" },
+				linkControl,
+				source && action("connectionLinkCancel", () => {
+					if (state.linking) return;
+					state.linkFromID = null;
+					updateDetails(item.id);
+				}),
+				action("connectionOpen", () => {
+					openConnectionItem(item).catch(error => Zotero.logError(error));
+				}),
+				item.id !== root.id && action("connectionCenter", () => centerOn(item.id))));
+	};
+	st.clearConnectionSelection = () => {
+		if (st.connectionNavigator !== state) return;
+		if (state.selectedID == null && !state.evidenceSelection && state.linkFromID == null) return;
+		state.mouseSelectedID = null;
+		state.evidenceSelection = null;
+		state.linkFromID = null;
+		selectedEdge = null;
+		evidence.panel.hidden = true;
+		st.clearConnectionCitation?.();
+		st.connectionCitationCursor = null;
+		hideTitle();
+		updateDetails(null);
+	};
+	let bounds;
+	const fitMap = () => {
+		const { clientWidth, clientHeight } = viewport;
+		if (!bounds || !clientWidth || !clientHeight) return;
+		hideTitle();
+		const centralNote = root.isNote() ? nodes.get(root.id) : null;
+		const fitScale = connectionFitScale(bounds, clientWidth, clientHeight, centralNote);
+		const oldWidth = frame.offsetWidth;
+		const oldHeight = frame.offsetHeight;
+		const centerX = oldWidth > clientWidth ? (viewport.scrollLeft + clientWidth / 2) / oldWidth : .5;
+		const centerY = oldHeight > clientHeight ? (viewport.scrollTop + clientHeight / 2) / oldHeight : .5;
+		const scale = fitScale * state.zoom;
+		const layout = connectionFrameLayout(bounds, scale, centralNote);
+		stage.style.transform = `scale(${scale})`;
+		stage.style.left = `${layout.left}px`;
+		stage.style.top = `${layout.top}px`;
+		centralNote?.element.style.setProperty("--gnv-central-note-scale", Math.max(1, 1 / scale));
+		frame.style.width = `${layout.width}px`;
+		frame.style.height = `${layout.height}px`;
+		viewport.style.overflow = state.zoom > 1 || layout.width > clientWidth + 1 || layout.height > clientHeight + 1
+			? "auto" : "hidden";
+		viewport.scrollLeft = centerX * frame.offsetWidth - viewport.clientWidth / 2;
+		viewport.scrollTop = centerY * frame.offsetHeight - viewport.clientHeight / 2;
+		zoomOut.disabled = state.zoom <= CONNECTION_MIN_ZOOM;
+		applyPan();
+		zoomIn.disabled = state.zoom >= CONNECTION_MAX_ZOOM;
+		zoomPercent.value = `${Math.round(state.zoom * 100)}%`;
+		collectionPicker?.position();
+	};
+
+	const enableNodeRepositioning = (button, node) => {
+		let movement;
+		let suppressClick = false;
+		const positionAt = event => ({
+			x: node.x + (event.clientX - movement.x) / movement.scale,
+			y: node.y + (event.clientY - movement.y) / movement.scale,
+		});
+		button.addEventListener("pointerdown", event => {
+			suppressClick = false;
+			if (!event.altKey || event.button !== 0 || stale() || !bounds) return;
+			const scale = stage.getBoundingClientRect().width / bounds.width;
+			if (!(scale > 0)) return;
+			event.preventDefault();
+			movement = { pointer: event.pointerId, x: event.clientX, y: event.clientY, scale };
+			button.setPointerCapture(event.pointerId);
+			node.element.classList.add("gnv-connection-repositioning");
+			hideTitle();
+		});
+		button.addEventListener("dragstart", event => {
+			if (movement) event.preventDefault();
+		}, true);
+		button.addEventListener("pointermove", event => {
+			if (movement?.pointer !== event.pointerId) return;
+			const { x, y } = positionAt(event);
+			node.element.style.left = `${x - bounds.left}px`;
+			node.element.style.top = `${y - bounds.top}px`;
+		});
+		button.addEventListener("pointerup", event => {
+			if (movement?.pointer !== event.pointerId) return;
+			suppressClick = true;
+			const { x, y } = positionAt(event);
+			if (Math.hypot(event.clientX - movement.x, event.clientY - movement.y) < 4 || stale()) return;
+			const overlaps = [...nodes.values()].some(other => other !== node
+				&& Math.abs(x - other.x) < (node.width + other.width) / 2 + 8
+				&& Math.abs(y - other.y) < (node.height + other.height) / 2 + 8);
+			if (overlaps) return;
+			state.positions = new Map([...nodes].map(([id, point]) => [id, { x: point.x, y: point.y }]));
+			state.positions.set(node.item.id, { x, y });
+			state.manualLayout = true;
+			rerender();
+		});
+		button.addEventListener("lostpointercapture", () => {
+			movement = null;
+			node.element.classList.remove("gnv-connection-repositioning");
+			node.element.style.left = `${node.x - bounds.left}px`;
+			node.element.style.top = `${node.y - bounds.top}px`;
+		});
+		button.addEventListener("click", event => {
+			if (!suppressClick || !event.detail) return;
+			event.stopImmediatePropagation();
+		}, true);
+	};
+
+	for (const [id, node] of nodes) {
+		const { item } = node;
+		const title = item.getDisplayTitle() || s("untitled");
+		const regular = item.isRegularItem();
+		const brief = regular ? [item.firstCreator, itemYear(item)].filter(Boolean).join(" · ") : "";
+		const readingColor = regular ? itemReadingColor(item) : null;
+		const centerNode = id === root.id;
+		const interchange = regular
+			&& node.neighbors.filter(neighbor => isStandaloneConnectionNote(nodes.get(neighbor.id))).length > 1;
+		const button = h(doc, "button", {
+			type: "button", class: "gnv-connection-node-label", title: brief ? null : title,
+			"aria-label": brief ? `${brief}, ${title}` : title, "aria-pressed": "false",
+			onclick: event => {
+				state.evidenceSelection = null;
+				selectedEdge = null;
+				evidence.panel.hidden = true;
+				state.mouseSelectedID = event.detail > 0 ? id : null;
+				updateDetails(id);
+				if (state.linkFromID == null && event.detail <= 1) {
+					revealConnectionCitation(win, st, item);
+					if (item.isNote() && st.pinnedNotePane.hidden) openNote(item);
+					if (event.detail === 1 && id !== root.id) {
+						revealEvidencePath(id, event.currentTarget.getBoundingClientRect());
+					}
+				}
+			},
+			ondblclick: () => {
+				if (item.isNote() || state.linkFromID != null) return;
+				openConnectionItem(item).catch(error => Zotero.logError(error));
+			},
+		}, h(doc, "span", {
+			class: "gnv-connection-icon",
+			style: readingColor ? `color:${readingColor}` : null,
+		}, icon(doc, item.isNote() ? "note" : "journal")),
+		interchange && h(doc, "span", { class: "gnv-connection-interchange", role: "img",
+			title: s("connectionInterchange"), "aria-label": s("connectionInterchange") }),
+		h(doc, "span", { class: "gnv-connection-label-text" }, brief || title));
+		if (!centerNode) enableNodeRepositioning(button, node);
+		bindConnectionNodeDrag(doc, button, item, hideTitle, stale);
+		buttons.set(id, button);
+		const hiddenNeighbors = centerNode ? 0 : node.neighbors.filter(item => !nodes.has(item.id)).length;
+		const expanded = !centerNode && state.expanded.has(id);
+		const toggleLabel = s(expanded ? "connectionCollapse" : "connectionExpand");
+		node.element = h(doc, "div", {
+			class: "gnv-connection-node" + (centerNode ? " gnv-connection-root" : "")
+				+ (item.isNote() ? " gnv-connection-note" : ""),
+			style: node.color ? `--gnv-connection-note-color:${node.color}`
+				: readingColor ? `--gnv-connection-reading-color:${readingColor}` : null,
+			oncontextmenu: event => {
+				event.preventDefault();
+				event.stopPropagation();
+				centerOn(id);
+				if (regular) {
+					const note = mostRecentlyModifiedNote(item);
+					if (note) openNote(note);
+				}
+			},
+		}, button, (hiddenNeighbors || expanded) > 0 && h(doc, "button", {
+			type: "button", class: "gnv-connection-expand", title: toggleLabel,
+			"aria-label": `${toggleLabel} · ${title}`, onclick: () => toggleBranch(id),
+		}, expanded ? "−" : `+${hiddenNeighbors}`), centerNode && collectionPicker && collectionPicker.button,
+		item.isEditable() && linkHandle(item, node.color || readingColor || undefined));
+		nodeItems.set(node.element, item);
+		if (brief) {
+			const revealTitle = () => { if (!drag) showTitle(node.element, title); };
+			node.element.addEventListener("pointerenter", revealTitle);
+			node.element.addEventListener("pointerleave", () => {
+				if (!button.matches(":focus-visible")) hideTitle();
+			});
+			button.addEventListener("focus", () => { if (button.matches(":focus-visible")) revealTitle(); });
+			button.addEventListener("blur", hideTitle);
+		}
+		stage.append(node.element);
+	}
+	updateDetails(state.selectedID);
+	st.connectionResizeObserver?.disconnect();
+	host.replaceChildren(toolbar, viewport, details, dragLine, titlePreview, evidence.panel);
+	updateCount(nodes.size);
+	if (collectionPicker) host.append(collectionPicker.panel);
+	const aspect = viewport.clientHeight ? Math.max(1, viewport.clientWidth / viewport.clientHeight) : 1.6;
+	bounds = connectionPositions(nodes, state.positions, aspect, state.branchID, state.manualLayout);
+	if (state.positions) {
+		state.positions = new Map([...nodes].map(([id, { x, y }]) => [id, { x, y }]));
+	}
+	stage.style.width = `${bounds.width}px`;
+	stage.style.height = `${bounds.height}px`;
+	for (const node of nodes.values()) {
+		node.element.style.left = `${node.x - bounds.left}px`;
+		node.element.style.top = `${node.y - bounds.top}px`;
+	}
+	const incomingTracks = new Map();
+	const reservedTracks = [];
+	const junctions = new Map();
+	const dots = [];
+	const centralNote = root.isNote() ? nodes.get(root.id) : null;
+	const routeScale = connectionFitScale(bounds, viewport.clientWidth, viewport.clientHeight, centralNote) * state.zoom;
+	const snapDistance = routeScale > 0 ? Math.min(20, 9 / routeScale) : 9;
+	const stationBoxes = [...nodes.values()].filter(node => isConnectionObstacle(node, true)).map(station => ({
+		station,
+		minX: station.x - station.width / 2 - bounds.left - 3,
+		maxX: station.x + station.width / 2 - bounds.left + 3,
+		minY: station.y - station.height / 2 - bounds.top - 3,
+		maxY: station.y + station.height / 2 - bounds.top + 3,
+	}));
+	for (const [id, node] of nodes) {
+		for (const neighbor of node.neighbors) {
+			const other = nodes.get(neighbor.id);
+			if (!other) continue;
+			if (id > neighbor.id && other.neighbors.some(item => item.id === id)) continue;
+			const color = node.color || other.color;
+			const edge = doc.createElementNS(SVG_NS, "path");
+			edge.setAttribute("class", "gnv-connection-edge");
+			edge.classList.toggle("gnv-connection-edge-deep", Math.max(node.level, other.level) > 1);
+			const destination = other.level < node.level || (other.level === node.level && other.item.isNote() && !node.item.isNote())
+				? other : node;
+			const sharedDestination = destination.neighbors.filter(neighbor => nodes.has(neighbor.id)).length > 1
+				? destination : null;
+			const obstacles = stationBoxes.filter(({ station }) => station !== node && station !== other);
+			const reserved = reservedTracks.filter(track =>
+				track.color !== color && track.destinationID !== destination.item.id).flatMap(track => track.segments);
+			const geometry = mergeMetroTrack(connectionMetroRoute(node, other, bounds, nodes, true, sharedDestination, true, reserved), destination, bounds,
+				incomingTracks, snapDistance, obstacles, junctions.get(destination.item.id) || []);
+			const points = geometry.visible.split(" ").map(point => {
+				const [x, y] = point.slice(1).split(",").map(Number);
+				return [x + bounds.left, y + bounds.top];
+			});
+			reservedTracks.push({ color, destinationID: destination.item.id,
+				segments: points.slice(1).map((point, index) => [points[index], point]) });
+			const junctionOwner = geometry.junction && edges.find(candidate =>
+				candidate.destinationID === destination.item.id && metroTrackContainsPoint(candidate.geometry.visible, geometry.junction));
+			if (junctionOwner
+				&& addMetroJunction(junctions, destination.item.id, geometry.junction, snapDistance)) {
+				const [x, y] = geometry.junction;
+				const dot = doc.createElementNS(SVG_NS, "circle");
+				dot.setAttribute("class", "gnv-connection-junction");
+				dot.setAttribute("cx", x);
+				dot.setAttribute("cy", y);
+				dot.setAttribute("r", "1.9");
+				dot.setAttribute("aria-hidden", "true");
+				const trackColor = junctionOwner.element.style.getPropertyValue("--gnv-edge-start");
+				if (trackColor) dot.style.setProperty("--gnv-edge-start", trackColor);
+				junctionOwner.junctionDots.push(dot);
+				dots.push(dot);
+			}
+			edge.setAttribute("d", geometry.visible);
+			edge.setAttribute("aria-hidden", "true");
+			if (color) edge.style.setProperty("--gnv-edge-start", color);
+			const hit = doc.createElementNS(SVG_NS, "path");
+			hit.setAttribute("class", "gnv-connection-edge-hit");
+			hit.setAttribute("d", geometry.visible);
+			hit.setAttribute("role", "button");
+			hit.setAttribute("tabindex", "0");
+			hit.setAttribute("aria-label", `${s("connectionEvidence")} · ${node.item.getDisplayTitle()} ↔ ${other.item.getDisplayTitle()}`);
+			const revealEvidence = () => {
+				if (stale()) return;
+				state.evidenceSelection = { from: id, to: neighbor.id };
+				selectedEdge = edge;
+				highlightEdges();
+				evidence.show([[node.item, other.item]], true);
+			};
+			hit.addEventListener("click", revealEvidence);
+			hit.addEventListener("keydown", event => {
+				if (event.key !== "Enter" && event.key !== " ") return;
+				event.preventDefault();
+				revealEvidence();
+			});
+			tracks.append(edge, hit);
+			edges.push({ element: edge, from: id, to: neighbor.id, destinationID: destination.item.id, geometry, junctionDots: [] });
+		}
+	}
+	highlightEdges();
+	tracks.append(...dots);
+	stage.prepend(tracks);
+	stage.append(activeTracks);
+	st.connectionResizeObserver = new win.ResizeObserver(fitMap);
+	st.connectionResizeObserver.observe(viewport);
+	fitMap();
+	if (state.scroll) {
+		viewport.scrollLeft = state.scroll.left;
+		viewport.scrollTop = state.scroll.top;
+		delete state.scroll;
+	}
+	collectionPicker?.restore();
+	if (state.evidenceSelection?.target != null) {
+		revealEvidencePath(state.evidenceSelection.target);
+	}
+	else if (state.evidenceSelection) {
+		const { from, to } = state.evidenceSelection;
+		const edge = edges.find(edge => edge.from === from && edge.to === to || edge.from === to && edge.to === from);
+		if (edge) {
+			selectedEdge = edge.element;
+			highlightEdges();
+			evidence.show([[nodes.get(from).item, nodes.get(to).item]]);
+		}
+	}
+}
+
 async function render(win) {
 	const st = G && G.windows.get(win);
 	if (!st || !st.active) return;
@@ -6505,6 +9425,21 @@ async function render(win) {
 	const doc = win.document;
 
 	syncOverlayOffset(win, st);
+	const showConnections = st.tab === "connections";
+	if (!showConnections) st.connectionResizeObserver?.disconnect();
+	st.connections.classList.toggle("gnv-grid-hidden", !showConnections);
+	if (showConnections) {
+		stopBackgroundPreviews(st);
+		st.itemsFiltersEl.classList.add("gnv-grid-hidden");
+		st.filtersEl.classList.add("gnv-grid-hidden");
+		st.itemsGrid.classList.add("gnv-grid-hidden");
+		st.otherGrid.classList.add("gnv-grid-hidden");
+		renderPinnedNote(win, st);
+		renderTramaTabs(win, st);
+		if (!st.overlay.classList.contains("gnv-visible")) fadeOverlay(win, st, true);
+		return renderConnections(win, st, stale);
+	}
+
 
 	const candidates = await getTopItems(win, stale);
 	if (stale()) return;
@@ -6526,10 +9461,15 @@ async function render(win) {
 			if (pane.getSelectedItems()[0]?.id === id) promoteSelectedItem(win, st, true);
 		}
 	}
+	const itemsLayoutKey = st.tab === "items" ? collectionReadingSessionKey(win) || "other" : null;
+	const kanban = itemsLayoutKey !== null && G.itemsLayouts[itemsLayoutKey] === "kanban";
+	const visibleColumns = kanban ? G.itemsColumnOrder.filter(state =>
+		state === "standalone" ? !st.hideStandaloneNotes : !st.hiddenReadingStates.includes(state)) : [];
+	const visibleStates = new Set(visibleColumns);
 	const query = st.tab === "items" ? cleanInlineText(st.textQueries.items).toLowerCase() : "";
 	const terms = query ? query.split(/\s+/) : [];
-	const filtered = filterGalleryItems(candidates, st.hiddenReadingStates, G.settings.reading, st.hideStandaloneNotes)
-		.filter(item => matchesItemsSearch(item, terms));
+	const filtered = filterGalleryItems(candidates, st.hiddenReadingStates, G.settings.reading.states, st.hideStandaloneNotes)
+		.filter(item => (!kanban || visibleStates.has(itemsReadingColumn(item))) && matchesItemsSearch(item, terms));
 	const top = st.tab === "items" ? sortGalleryItems(filtered, G.itemsSort) : filtered;
 	if (st.leadingItem && st.leadingItem.collection !== collection) st.leadingItem = null;
 	const leadingItem = st.tab === "items" ? st.leadingItem : null;
@@ -6540,14 +9480,12 @@ async function render(win) {
 	}
 	else if (leadingIndex < 0 && leadingItem?.includeFiltered) {
 		const related = candidates.find(item => item.id === leadingItem.id && (!st.hideStandaloneNotes || !item.isNote())
-			&& matchesItemsSearch(item, terms));
+			&& (!kanban || visibleStates.has(itemsReadingColumn(item))) && matchesItemsSearch(item, terms));
 		if (related) {
 			top.unshift(related);
 			leadingIndex = 0;
 		}
 	}
-	const itemsLayoutKey = st.tab === "items" ? collectionReadingSessionKey(win) || "other" : null;
-	const kanban = itemsLayoutKey !== null && G.itemsLayouts[itemsLayoutKey] === "kanban";
 	const itemsCollectionChanged = st.tab === "items" && st.itemsGridCollection !== collection;
 	const itemsLayoutChanged = st.tab === "items" && st.itemsKanban !== kanban;
 	if ((itemsCollectionChanged || itemsLayoutChanged) && st.itemsGridCollection !== null) {
@@ -6555,7 +9493,7 @@ async function render(win) {
 		st.limits.items = CARD_STEP;
 	}
 	const { entries, counts } = getViewData(st, top);
-	const itemGroups = kanban ? new Map(G.itemsColumnOrder.map(state => [state, []]))
+	const itemGroups = kanban ? new Map(visibleColumns.map(state => [state, []]))
 		: new Map([[null, entries]]);
 	if (kanban) {
 		for (const entry of entries) itemGroups.get(itemsReadingColumn(entry.item)).push(entry);
@@ -6595,16 +9533,8 @@ async function render(win) {
 		return;
 	}
 
-	st.tabsEl.replaceChildren(...["items", "notes", "annotations"].map(name =>
-		h(doc, "div", {
-			class: "gnv-tab" + (st.tab === name ? " gnv-selected" : ""),
-			onclick: () => {
-				st.finishAnnotationMarquee?.(true);
-				st.tab = name;
-				Zotero.Prefs.set(TramaSettings.prefix + "lastTab", name);
-				render(win);
-			},
-		}, s(name), h(doc, "span", { class: "gnv-count" }, counts[name]))));
+	st.viewCounts = counts;
+	renderTramaTabs(win, st);
 
 	const showItems = st.tab === "items";
 	updateChristmasSnow(win, st);
@@ -6627,11 +9557,13 @@ async function render(win) {
 	st.otherGrid.classList.toggle("gnv-grid-hidden", showItems);
 	if (showItems) {
 		if (itemsCollectionChanged || itemsLayoutChanged) {
+			st.finishItemMarquee?.(true);
 			cancelItemEntrance(st);
 			st.itemsFooterKeys.clear();
 			st.itemsGrid.scrollLeft = 0;
 		}
 		if (itemsCollectionChanged) {
+			st.itemSelectionAnchor = null;
 			teardownPreviews(st);
 			st.itemsGrid.replaceChildren();
 			st.readingColumns.clear();
@@ -6697,6 +9629,7 @@ function scheduleRender(win, delay = 250) {
 
 function cancelRender(win, st) {
 	st.finishAnnotationMarquee?.(true);
+	st.finishItemMarquee?.(true);
 	cancelCardPreview(win, st);
 	st.token++;
 	win.clearTimeout(st.timer);
@@ -6916,12 +9849,13 @@ function mountGallery(win, libraryView = null) {
 	const itemsFiltersEl = h(doc, "div", { id: "gnv-items-filters", class: "gnv-annot-filters gnv-grid-hidden" });
 	const filtersEl = h(doc, "div", { id: "gnv-annot-filters", class: "gnv-annot-filters gnv-grid-hidden" });
 	const otherGrid = h(doc, "div", { id: "gnv-grid-other", class: "gnv-grid gnv-grid-hidden" });
+	const connections = h(doc, "div", { class: "gnv-connections gnv-grid-hidden" });
 	const selInfoEl = h(doc, "span", { class: "gnv-sel-info" });
 	const dragStyle = h(doc, "style", { id: "gnv-drag-style" }, WINDOW_CSS);
 	doc.documentElement.appendChild(dragStyle);
 	const pinnedNotePane = h(doc, "aside", { id: "gnv-pinned-note", class: "gnv-pinned-note", hidden: "", "aria-label": s("pinnedNote") });
 	const pinnedNoteDivider = makePinnedNoteDivider(win, pinnedNotePane);
-	const stack = h(doc, "div", { id: "gnv-stack" }, itemsGrid, itemsFiltersEl, filtersEl, otherGrid, pinnedNotePane, pinnedNoteDivider);
+	const stack = h(doc, "div", { id: "gnv-stack" }, itemsGrid, itemsFiltersEl, filtersEl, otherGrid, connections, pinnedNotePane, pinnedNoteDivider);
 	const previewOverlay = h(doc, "div", { id: "gnv-preview-overlay", class: "gnv-preview-hidden" });
 	previewOverlay.style.setProperty("--gnv-preview-text-scale", G.settings.notes.previewTextSize / 100);
 	const tabBar = h(doc, "div", { id: "gnv-tab-bar" }, tabsEl);
@@ -7016,6 +9950,8 @@ function mountGallery(win, libraryView = null) {
 		itemsGrid,
 		filtersEl,
 		itemsFiltersEl,
+		connections,
+		connectionNavigator: null,
 		otherGrid,
 		textQueries: { items: "", notes: "", annotations: "", ...savedView?.textQueries },
 		noteSearchText: new WeakMap(),
@@ -7044,6 +9980,10 @@ function mountGallery(win, libraryView = null) {
 		noteSelection: Promise.resolve(),
 
 		selItem: null,
+		selItems: new Set(),
+		itemSelectionAnchor: null,
+		itemSelectionRequest: null,
+		itemSelectionQueue: Promise.resolve(),
 		leadingItem: null,
 		newItems: null,
 		pendingReveal: null,
@@ -7066,7 +10006,8 @@ function mountGallery(win, libraryView = null) {
 	const itemsSortControls = st.itemsSortControls = makeItemsSortControls(win, st);
 	itemsFiltersEl.append(st.itemsLayoutSelect, itemsSortControls, readingFilter);
 	bindFileDrop(itemsGrid, paths => onNewItemPDFDrop(win, st, paths));
-	st.finishAnnotationMarquee = bindAnnotationMarquee(win, st);
+	st.finishAnnotationMarquee = bindCardMarquee(win, st, "annotations");
+	st.finishItemMarquee = bindCardMarquee(win, st, "items");
 
 	previewOverlay.addEventListener("click", (ev) => {
 		if (ev.target === previewOverlay) closeAnnotationQuickLook(st);
@@ -7101,7 +10042,7 @@ function mountGallery(win, libraryView = null) {
 
 	const onKeyDown = (ev) => {
 		if (!st.active || ev.code !== "Escape") return;
-		if (st.finishAnnotationMarquee(true)) {
+		if (st.finishItemMarquee(true) || st.finishAnnotationMarquee(true)) {
 			ev.preventDefault();
 			ev.stopPropagation();
 			return;
@@ -7135,6 +10076,10 @@ function mountGallery(win, libraryView = null) {
 	st.listeners.push([win, "keydown", onKeyDown, true]);
 
 	const onOutsideMouseDown = (ev) => {
+		if (ev.button === 0 && st.active && st.tab === "connections" && isLibraryTabSelected(win)
+			&& !ev.target.closest?.(".gnv-connection-viewport, .gnv-connection-evidence, .gnv-connection-collection-panel, .gnv-connection-toolbar button, .gnv-connection-toolbar select, .gnv-connection-toolbar .gnv-reading-filter, .gnv-connection-actions button")) {
+			st.clearConnectionSelection?.();
+		}
 		if (readingFilter.open && !readingFilter.contains(ev.target)) readingFilter.open = false;
 		if (itemsSortControls.open && !itemsSortControls.contains(ev.target)) itemsSortControls.open = false;
 		if (st.active && !ev.target.closest?.(".gnv-palette, .gnv-note-color-btn, .gnv-annotation-color-btn")) closeColorPalettes(st);
@@ -7165,6 +10110,7 @@ function onMainWindowUnload({ window: win }) {
 	st.active = false;
 	st.removeRelatedNavigation?.();
 	st.searchResizeObserver?.disconnect();
+	st.connectionResizeObserver?.disconnect();
 	st.filterResizeObserver.disconnect();
 	st.removeReaderExtraction?.();
 	st.noteHistory?.bar.remove();
@@ -7228,6 +10174,8 @@ function updatePreviewsForItemEvent(event, ids, extraData) {
 function applySettings() {
 	const previous = G.settings;
 	const settings = G.settings = TramaSettings.read();
+	const readingChanged = JSON.stringify(previous.reading) !== JSON.stringify(settings.reading);
+	if (readingChanged) G.itemsColumnOrder = readItemsColumnOrder(settings.reading.states);
 	if (previous.items.previewCacheMB !== settings.items.previewCacheMB) {
 		queuePreviewWrite(trimDiskPreviewCache);
 	}
@@ -7236,6 +10184,7 @@ function applySettings() {
 		Zotero.Prefs.clear(TramaSettings.prefix + "filters");
 	}
 	for (const [win, st] of G.windows) {
+		if (readingChanged) st.refreshReadingFilter();
 		st.christmasTree.hidden = !showChristmasTree();
 		updateChristmasSnow(win, st);
 		st.previewOverlay.style.setProperty("--gnv-preview-text-scale", settings.notes.previewTextSize / 100);
@@ -7270,20 +10219,22 @@ async function startup({ id, version, rootURI }) {
 	const settingsScope = { Zotero };
 	Services.scriptloader.loadSubScript(rootURI + "settings.js", settingsScope);
 	TramaSettings = settingsScope.TramaSettings;
+	const settings = TramaSettings.read();
 	G = {
 		id,
 		version,
 		rootURI,
-		settings: TramaSettings.read(),
+		settings,
 		windows: new Map(),
 		galleryViewStates: new WeakMap(),
 		christmasSnowWindows: new WeakSet(),
 		itemsLayouts: TramaSettings.readJSON(TramaSettings.prefix + "itemsLayouts", {}),
 		itemsSort: readItemSortOrder(),
-		itemsColumnOrder: readItemsColumnOrder(),
+		itemsColumnOrder: readItemsColumnOrder(settings.reading.states),
 		readingMoves: new Set(),
 		readerColorLabels: new Map(),
 		readerCitations: new Map(),
+		readerNoteSwitches: new WeakMap(),
 		citationIndexes: new Map(),
 		citationBibliographies: new Map(),
 		citationRequests: Promise.resolve(),
