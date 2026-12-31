@@ -100,6 +100,17 @@
               "strict_max_version": "11.*"
             }
           }
+        },
+        {
+          "version": "0.6.3",
+          "update_link": "https://github.com/bioglp/trama/releases/download/v0.6.3/trama-0.6.3.xpi",
+          "update_hash": "sha256:e1d0b3639ae6f355d0c14af255b537e5f48d101e01037b7a66a7886824e1f3c0",
+          "applications": {
+            "zotero": {
+              "strict_min_version": "10.0",
+              "strict_max_version": "11.*"
+            }
+          }
         }
       ]
     }
