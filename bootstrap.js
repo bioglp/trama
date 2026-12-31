@@ -58,11 +58,13 @@ const STR = {
 		preview: "Preview", copyAnnotation: "Copy as text", copiedAnnotation: "Copied",
 		changeAnnotationColor: "Change annotation color",
 		pinNote: "Pin note", unpinNote: "Unpin note", pinnedNote: "Pinned note",
+		pinNoteFailed: "The note could not be pinned.",
 		resizePinnedNote: "Resize pinned note",
 		noteBack: "Previous note", noteForward: "Next note", noteHistory: "Note history",
 		recentNotes: "Recent notes",
 		itemOpenInReader: "Open in Zotero reader", itemReadingPosition: "Reading position", itemsGrid: "Grid", itemsLayout: "Items layout",
 		itemsSort: "Sort by", itemsSortYear: "Year", itemsSortAuthor: "Author", itemsSortJournal: "Journal",
+		copyDOI: "Copy DOI",
 		itemsSortLastRead: "Last read", itemsSortDateAdded: "Date added",
 		itemsSortNative: "Zotero order", itemsSortAdd: "Add field", itemsSortAsc: "Ascending", itemsSortDesc: "Descending",
 		itemsSortUp: "Move up", itemsSortDown: "Move down", itemsSortRemove: "Remove", readingMoveFailed: "Could not update reading status.",
@@ -89,6 +91,8 @@ const STR = {
 		exportNoteMarkdownFailed: "Could not export the note as Markdown.",
 		extractAlready: "This note already has an extraction. Use Update extracted annotations.",
 		extractMissing: "This note has no Trama extraction.",
+		extractPDFAlready: "This note already has an extraction from the open PDF. Use Update extracted annotations.",
+		extractPDFMissing: "This note has no extraction from the open PDF.",
 		extractInvalid: "The markers around the extracted block are incomplete. The note was left untouched.",
 		extractSource: "The source PDF is unavailable or does not belong to this note’s item.",
 		extractFailed: "Could not save the extraction. See the debug log.",
@@ -149,11 +153,13 @@ const STR = {
 		preview: "Anteprima", copyAnnotation: "Copia come testo", copiedAnnotation: "Copiato",
 		changeAnnotationColor: "Cambia colore dell’annotazione",
 		pinNote: "Fissa nota", unpinNote: "Sblocca nota", pinnedNote: "Nota fissata",
+		pinNoteFailed: "Impossibile fissare la nota.",
 		resizePinnedNote: "Ridimensiona la nota fissata",
 		noteBack: "Nota precedente", noteForward: "Nota successiva", noteHistory: "Cronologia delle note",
 		recentNotes: "Note recenti",
 		itemOpenInReader: "Aperto nel lettore Zotero", itemReadingPosition: "Posizione di lettura", itemsGrid: "Griglia", itemsLayout: "Vista Items",
 		itemsSort: "Ordina per", itemsSortYear: "Anno", itemsSortAuthor: "Autore", itemsSortJournal: "Rivista",
+		copyDOI: "Copia DOI",
 		itemsSortLastRead: "Ultima lettura", itemsSortDateAdded: "Data di aggiunta",
 		itemsSortNative: "Ordine Zotero", itemsSortAdd: "Aggiungi campo", itemsSortAsc: "Crescente", itemsSortDesc: "Decrescente",
 		itemsSortUp: "Sposta su", itemsSortDown: "Sposta giù", itemsSortRemove: "Rimuovi", readingMoveFailed: "Impossibile aggiornare lo stato di lettura.",
@@ -180,6 +186,8 @@ const STR = {
 		exportNoteMarkdownFailed: "Impossibile esportare la nota in Markdown.",
 		extractAlready: "Questa nota contiene già un’estrazione. Usa Aggiorna annotazioni estratte.",
 		extractMissing: "Questa nota non contiene un’estrazione di Trama.",
+		extractPDFAlready: "Questa nota contiene già un’estrazione dal PDF aperto. Usa Aggiorna annotazioni estratte.",
+		extractPDFMissing: "Questa nota non contiene un’estrazione dal PDF aperto.",
 		extractInvalid: "I delimitatori del blocco estratto sono incompleti. La nota è rimasta intatta.",
 		extractSource: "Il PDF sorgente non è disponibile o non appartiene all’elemento della nota.",
 		extractFailed: "Impossibile salvare l’estrazione. Vedi il registro di debug.",
@@ -1248,13 +1256,31 @@ function colorNoteEditorMarkers(entry) {
 		}
 		itemsByColor.get(color).push(".ProseMirror > " + steps.join(" > "));
 	}
-	if (!entry.markerStyles && !itemsByColor.size) return;
+	const hasExtraction = doc.querySelector(`.ProseMirror a[href$="${EXTRACTION_END}"]`);
+	if (!entry.markerStyles && !itemsByColor.size && !hasExtraction) return;
 	if (!entry.markerStyles) {
 		entry.markerStyles = h(doc, "style");
 		doc.head.append(entry.markerStyles);
 	}
 	const css = [...itemsByColor].map(([color, selectors]) =>
-		`:is(${selectors.join(",")})::marker { color: ${color}; font-size: 1.45em; }`).join("\n");
+		`:is(${selectors.join(",")})::marker { color: ${color}; font-size: 1.45em; }`).join("\n") + `
+		.ProseMirror h2 > a[href$="${EXTRACTION_START}"]:not(:hover):not(:focus) {
+			color: inherit;
+			text-decoration: none;
+		}
+		.ProseMirror p:has(> a[href$="${EXTRACTION_END}"]:only-child) {
+			border-block-start: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+			margin-block: 0.9em;
+			line-height: 0;
+		}
+		.ProseMirror p > a[href$="${EXTRACTION_END}"]:only-child {
+			font-size: 0;
+		}
+		.ProseMirror h2:has(> a[href$="${EXTRACTION_START}"]) + :is(hr, div:has(> hr:only-child)),
+		.ProseMirror :is(hr, div:has(> hr:only-child)):has(+ p > a[href$="${EXTRACTION_END}"]) {
+			display: none;
+		}
+	`;
 	if (entry.markerStyles.textContent !== css) entry.markerStyles.textContent = css;
 }
 
@@ -1831,7 +1857,8 @@ function bindCollectionItemDrag(win, st, handle, item, tab) {
 	handle.draggable = true;
 	handle.addEventListener("dragstart", event => {
 		const view = win.ZoteroPane.itemsView;
-		const source = view?.collectionTreeRows?.[0] || view?.collectionTreeRow;
+		const source = view?.collectionTreeRows?.[0] || view?.collectionTreeRow
+			|| win.ZoteroPane.collectionsView?.selectedTreeRow;
 		if (!st.active || st.tab !== tab || !event.dataTransfer || !source
 			|| event.target.closest?.("button")) {
 			event.preventDefault();
@@ -1856,6 +1883,67 @@ function bindCollectionItemDrag(win, st, handle, item, tab) {
 		}
 	});
 	handle.addEventListener("dragend", () => clearPaperDrag(st));
+}
+
+function bindNoteCollectionDrag(win, st, banner, note) {
+	let gesture;
+	let suppressClick = false;
+	const clear = () => {
+		gesture?.target?.classList.remove("gnv-note-collection-target");
+		gesture = null;
+	};
+	const collectionAt = event => {
+		const tree = win.ZoteroPane.collectionsView;
+		const row = win.document.elementFromPoint(event.clientX, event.clientY)?.closest(".row");
+		if (!row || !tree?.domEl?.contains(row)) return null;
+		for (let index = 0; index < tree.rowCount; index++) {
+			if (tree.tree.getRowElement(index) !== row) continue;
+			const entry = tree.getRow(index);
+			return entry?.isCollection() && entry.editable && !entry.ref.deleted
+				&& entry.ref.libraryID === note.libraryID ? { row, collection: entry.ref } : null;
+		}
+		return null;
+	};
+	banner.addEventListener("pointerdown", event => {
+		suppressClick = false;
+		if (event.button !== 0 || !st.active || st.tab !== "notes" || event.target.closest("button")) return;
+		gesture = { pointer: event.pointerId, x: event.clientX, y: event.clientY, target: null };
+		banner.setPointerCapture(event.pointerId);
+	});
+	banner.addEventListener("pointermove", event => {
+		if (gesture?.pointer !== event.pointerId) return;
+		if (!suppressClick && Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) < 5) return;
+		suppressClick = true;
+		cancelCardPreview(win, st);
+		const row = collectionAt(event)?.row;
+		if (gesture.target === row) return;
+		gesture.target?.classList.remove("gnv-note-collection-target");
+		gesture.target = row;
+		row?.classList.add("gnv-note-collection-target");
+	});
+	banner.addEventListener("pointerup", event => {
+		if (gesture?.pointer !== event.pointerId) return;
+		const target = suppressClick && collectionAt(event)?.collection;
+		clear();
+		if (!target || !st.active || st.tab !== "notes") return;
+		const ids = st.selectedCollectionNotes.has(note.id)
+			? [...st.otherGrid.querySelectorAll(".gnv-note-standalone")].map(card => card._gnvNoteID)
+				.filter(id => st.selectedCollectionNotes.has(id))
+			: [note.id];
+		Zotero.DB.executeTransaction(async () => {
+			if (target.deleted || !target.isEditable()) return;
+			for (const item of Zotero.Items.get(ids)) {
+				if (!item.isNote() || item.parentID || item.deleted || item.libraryID !== target.libraryID
+					|| target.hasItem(item.id)) continue;
+				item.addToCollection(target.id);
+				await item.save();
+			}
+		}).catch(error => Zotero.logError(error));
+	});
+	banner.addEventListener("lostpointercapture", clear);
+	banner.addEventListener("click", event => {
+		if (suppressClick && event.detail) event.stopPropagation();
+	});
 }
 
 function itemCardSelection(st, id, { shiftKey, metaKey, ctrlKey }, isMac) {
@@ -1969,6 +2057,28 @@ function updateItemCard(win, st, card, item, signature, noteCount, annColors) {
 	const author = item.firstCreator;
 	const year = prefs.year && itemYear(item);
 	const pub = prefs.journal && item.getField("publicationTitle");
+	const doi = pub && Zotero.Utilities.cleanDOI(item.getField("DOI") || "");
+	let doiFeedbackTimer;
+	const journalIcon = pub && icon(doc, "journal");
+	const journalName = pub && h(doc, "span", { class: "gnv-row-text" }, h(doc, "em", { class: "gnv-journal-name" }, pub));
+	const journalControl = doi ? h(doc, "button", {
+		type: "button", class: "gnv-journal-copy-doi", "aria-label": s("copyDOI"),
+		onclick: event => {
+			event.stopPropagation();
+			if (event.detail > 1) return;
+			try {
+				Zotero.Utilities.Internal.copyTextToClipboard(`https://doi.org/${doi}`);
+				const button = event.currentTarget;
+				button.classList.add("gnv-doi-copied");
+				win.clearTimeout(doiFeedbackTimer);
+				doiFeedbackTimer = win.setTimeout(() => button.classList.remove("gnv-doi-copied"), 650);
+			}
+			catch (error) {
+				Zotero.logError(error);
+			}
+		},
+		ondblclick: event => event.stopPropagation(),
+	}, journalIcon, journalName) : [journalIcon, journalName];
 	if (!prefs.notes) noteCount = 0;
 	if (!prefs.indicators) annColors = [];
 	const status = getPaperStatus(item);
@@ -2012,7 +2122,7 @@ function updateItemCard(win, st, card, item, signature, noteCount, annColors) {
 				h(doc, "div", { class: "gnv-title", title }, title)),
 			author && row(doc, "person", author),
 			year && row(doc, "calendar", year),
-			pub && row(doc, "journal", h(doc, "em", { class: "gnv-journal-name" }, pub)),
+			pub && h(doc, "div", { class: "gnv-row" }, journalControl),
 			status && row(doc, "status", status),
 			noteAndDotsRow,
 			tags && h(doc, "div", { class: "gnv-row gnv-row-tags" }, icon(doc, "tag"), tags)),
@@ -2809,6 +2919,17 @@ async function openNoteInReader(win, pdf, note, paper, { rememberWorkNote = fals
 }
 
 // The note tag stores the attachment key. The legacy links are read for migration.
+function openExtractionPDF(win, note) {
+	const tabs = win.Zotero_Tabs;
+	const selected = Zotero.Reader.getByTabID(tabs.selectedID);
+	const matches = pdf => pdf?.isPDFAttachment() && !pdf.deleted && pdf.libraryID === note.libraryID
+		&& (!note.parentID || pdf.parentID === note.parentID);
+	const active = selected && Zotero.Items.get(selected.itemID);
+	if (matches(active)) return active;
+	const candidates = openPDFTabs(tabs).sort((a, b) => (b.timeSelected || 0) - (a.timeSelected || 0));
+	return candidates.map(tab => Zotero.Items.get(tab.data.itemID)).find(matches);
+}
+
 const EXTRACTION_START = "#trama-annotations-start";
 const EXTRACTION_END = "#trama-annotations-end";
 const EXTRACTION_TAG = "trama-source-pdf:";
@@ -2845,7 +2966,39 @@ function readNoteExtraction(win, html, note) {
 	return { doc, root, source: uri, uri, blocks: legacyBlocks, outsideRules: rules.some(rule => !legacyBlocks.includes(rule)) };
 }
 
-async function prepareExtractionImages(win, pdf, note, instance, original, current) {
+function readStandaloneExtraction(win, html, note, pdf) {
+	const legacyTag = note.getTags().find(({ tag }) => tag.startsWith(EXTRACTION_TAG));
+	if (legacyTag) {
+		const previous = readNoteExtraction(win, html, note);
+		if (previous.invalid) return previous;
+		return { ...previous, legacy: previous,
+			source: previous.key === pdf.key ? Zotero.URI.getItemURI(pdf) : null };
+	}
+	const doc = new win.DOMParser().parseFromString(html, "text/html");
+	const root = doc.body.firstElementChild?.matches("div[data-schema-version]")
+		? doc.body.firstElementChild : doc.body;
+	const uri = Zotero.URI.getItemURI(pdf);
+	const blocks = Array.from(root.children);
+	const boundaries = suffix => [...root.querySelectorAll("a[href]")]
+		.filter(link => link.getAttribute("href") === uri + suffix)
+		.map(link => blocks.indexOf(link.closest("h2, p")));
+	const starts = boundaries(EXTRACTION_START);
+	const ends = boundaries(EXTRACTION_END);
+	if (!starts.length && !ends.length) return { doc, root };
+	if (starts.length !== 1 || ends.length !== 1 || starts[0] < 0 || ends[0] <= starts[0]) return { invalid: true };
+	return { doc, root, source: uri, blocks: blocks.slice(starts[0], ends[0] + 1) };
+}
+
+function standaloneExtractionBoundaries(doc, pdf) {
+	const uri = Zotero.URI.getItemURI(pdf);
+	const title = pdf.parentItem?.getDisplayTitle() || pdf.getDisplayTitle();
+	return [
+		h(doc, "h2", {}, h(doc, "a", { href: uri + EXTRACTION_START }, title)),
+		h(doc, "p", {}, h(doc, "a", { href: uri + EXTRACTION_END }, "—")),
+	];
+}
+
+async function prepareExtractionImages(pdf, note, instance, original, current) {
 	const graphics = pdf.getAnnotations().filter(annotation => ["image", "ink"].includes(annotation.annotationType));
 	const images = new Map(graphics.map(annotation => [annotation.key, null]));
 	if (!graphics.length) return images;
@@ -2885,10 +3038,7 @@ async function prepareExtractionImages(win, pdf, note, instance, original, curre
 				if (payload.image) await instance.importImages([payload]);
 			}
 			if (!current()) return images;
-			if (!payload.imageAttachmentKey) continue;
-			const { html } = Zotero.EditorInstanceUtilities.serializeAnnotations([payload]);
-			const image = new win.DOMParser().parseFromString(html, "text/html").querySelector("img[data-attachment-key]");
-			if (image) images.set(annotation.key, image);
+			if (payload.imageAttachmentKey) images.set(annotation.key, payload.imageAttachmentKey);
 		}
 		catch (error) {
 			Zotero.logError(error);
@@ -2897,15 +3047,16 @@ async function prepareExtractionImages(win, pdf, note, instance, original, curre
 	return images;
 }
 
-function buildNoteExtraction(doc, pdf, images = new Map()) {
+function buildNoteExtraction(win, doc, pdf, images = new Map(), { rules = true } = {}) {
 	const result = doc.createDocumentFragment();
-	result.append(h(doc, "hr"));
+	if (rules) result.append(h(doc, "hr"));
 
 	const groups = new Map();
 	const annotations = pdf.getAnnotations().sort((a, b) =>
 		(a.annotationSortIndex || "").localeCompare(b.annotationSortIndex || ""));
 	for (const annotation of annotations) {
-		if (!images.has(annotation.key) && !annotation.annotationText?.trim() && !annotation.annotationComment?.trim()) continue;
+		const graphic = ["image", "ink"].includes(annotation.annotationType);
+		if (!graphic && !annotation.annotationText?.trim() && !annotation.annotationComment?.trim()) continue;
 		const color = annotation.annotationColor?.toLowerCase() || "";
 		if (!groups.has(color)) groups.set(color, []);
 		groups.get(color).push(annotation);
@@ -2915,29 +3066,29 @@ function buildNoteExtraction(doc, pdf, images = new Map()) {
 	for (const color of TramaSettings.orderedColors([...groups.keys()], order)) {
 		result.append(h(doc, "h2", {}, annotationColorLabel(null, color)));
 		const list = h(doc, "ul", { "data-tight": "true" });
-		// The editor preserves inline color in saved notes. Keep the color in a
-		// zero-width span and use it to style the real list marker in the reader.
-		const markerStyle = /^#[0-9a-f]{6}$/.test(color) ? `color: ${color}` : null;
 		for (const annotation of groups.get(color)) {
-			const text = annotation.annotationText || "";
-			const comment = annotation.annotationComment || "";
-			const page = annotation.annotationPageLabel;
-			const marker = markerStyle ? h(doc, "span", { style: markerStyle }, "\u2060") : null;
-			const line = h(doc, "p", {}, marker, text);
-			const graphic = images.has(annotation.key);
-			const image = images.get(annotation.key);
-			if (graphic) {
-				if (image) line.append(doc.importNode(image, true), h(doc, "br"));
-				else line.append(s("extractImageUnavailable"));
+			const payload = annotationDragJSON(annotation, pdf);
+			const imageKey = images.get(annotation.key);
+			if (imageKey) payload.imageAttachmentKey = imageKey;
+			const { html } = Zotero.EditorInstanceUtilities.serializeAnnotations([payload]);
+			const bullets = droppedBulletList(win, [html]);
+			if (["image", "ink"].includes(payload.type) && !imageKey) {
+				if (!bullets.firstElementChild) bullets.append(h(bullets.ownerDocument, "li", {}));
+				if (!bullets.firstElementChild.textContent.trim() || payload.type === "ink") {
+					bullets.firstElementChild.prepend(h(bullets.ownerDocument, "p", {}, s("extractImageUnavailable")));
+				}
 			}
-			if (page) line.append(text || (graphic && !image) ? " " : "", "(" + s("page") + " " + page + ")");
-			if (comment) line.append(text || page || graphic ? " " : "", h(doc, "em", {}, comment));
-			list.append(h(doc, "li", {}, line));
+			removeEmptyAnnotationBullets(bullets);
+			retainDroppedAnnotationReference(bullets, payload);
+			for (const item of [...bullets.children]) {
+				addAnnotationBulletColor(item, color);
+				list.append(item);
+			}
 		}
 		result.append(list);
 	}
 	if (!groups.size) result.append(h(doc, "p", {}, s("extractEmpty")));
-	result.append(h(doc, "hr"));
+	if (rules) result.append(h(doc, "hr"));
 	return result;
 }
 
@@ -2980,7 +3131,7 @@ async function getPaperReaderNote(win, pdf, paper, editable, current) {
 		const saved = existingNote();
 		if (saved || paper.deleted || pdf.deleted || pdf.parentID !== paper.id || !paper.isEditable()) return { note: saved };
 		const doc = new win.DOMParser().parseFromString("", "text/html");
-		writeInitialExtraction(doc, doc.body, buildNoteExtraction(doc, pdf), paper);
+		writeInitialExtraction(doc, doc.body, buildNoteExtraction(win, doc, pdf), paper);
 		const note = new Zotero.Item("note");
 		note.libraryID = paper.libraryID;
 		note.parentID = paper.id;
@@ -3007,7 +3158,11 @@ async function writeReaderExtraction(win, refresh, { automatic = false, targetEd
 	const editor = targetEditor || context?.activeEditor;
 	const instance = editor?.getCurrentInstance();
 	const note = editor?.item;
-	if (!note?.isNote() || !note.parentID || editor.mode !== "edit" || !instance) return;
+	if (!note?.isNote() || note.deleted || editor.mode !== "edit" || !instance) return;
+	const readerItem = openExtractionPDF(win, note);
+	const standalone = !note.parentID;
+	if (standalone && (automatic || !readerItem?.isPDFAttachment() || readerItem.deleted
+		|| readerItem.libraryID !== note.libraryID)) return;
 	const report = key => {
 		if (!automatic) Services.prompt.alert(win, "Trama", s(key));
 	};
@@ -3020,52 +3175,73 @@ async function writeReaderExtraction(win, refresh, { automatic = false, targetEd
 	if (!current()) return;
 	const html = liveHTML();
 	if (typeof html !== "string") return report("extractFailed");
-	const original = readNoteExtraction(win, html, note);
+	const readExtraction = value => standalone
+		? readStandaloneExtraction(win, value, note, readerItem) : readNoteExtraction(win, value, note);
+	const original = readExtraction(html);
 	if (original.invalid) return report("extractInvalid");
-	if (refresh && !original.source) return report("extractMissing");
-	if (!refresh && original.source) return report("extractAlready");
+	if (refresh && !original.source) return report(standalone ? "extractPDFMissing" : "extractMissing");
+	if (!refresh && original.source) return report(standalone ? "extractPDFAlready" : "extractAlready");
 
-	const reader = Zotero.Reader.getByTabID(tabID);
-	const parent = note.parentItem;
-	const readerItem = reader ? Zotero.Items.get(reader.itemID) : null;
-	const pdf = original.key ? Zotero.Items.getByLibraryAndKey(note.libraryID, original.key)
+	const parent = standalone ? readerItem.parentItem : note.parentItem;
+	const pdf = standalone ? readerItem
+		: original.key ? Zotero.Items.getByLibraryAndKey(note.libraryID, original.key)
 		: original.uri ? await Zotero.URI.getURIItem(original.uri)
 		: readerItem?.isPDFAttachment() && readerItem.parentID === note.parentID ? readerItem
 		: (await parent?.getBestAttachments())?.find(attachment => attachment.isPDFAttachment() && !attachment.deleted);
 	if (!current()) return;
-	if (!pdf?.isPDFAttachment() || pdf.deleted || !parent || pdf.parentID !== parent.id) {
+	if (!pdf?.isPDFAttachment() || pdf.deleted
+		|| (standalone ? pdf.id !== readerItem.id : !parent || pdf.parentID !== parent.id)) {
 		return report("extractSource");
 	}
 	if (requiredPDFID && pdf.id !== requiredPDFID) return;
-	if (original.outsideRules || (!refresh && original.rules.length)) return report("extractRules");
-	const images = await prepareExtractionImages(win, pdf, note, instance, original, current);
+	if (!standalone && (original.outsideRules || (!refresh && original.rules.length))) return report("extractRules");
+	const images = await prepareExtractionImages(pdf, note, instance, original, current);
 	if (!current()) return;
 
 	const errorKey = await Zotero.DB.executeTransaction(async () => {
 		if (!current()) return;
 		const latestHTML = liveHTML();
 		if (typeof latestHTML !== "string") return "extractFailed";
-		const parsed = readNoteExtraction(win, latestHTML, note);
+		const parsed = readExtraction(latestHTML);
 		if (parsed.invalid || parsed.source !== original.source) return "extractInvalid";
-		if (parsed.outsideRules || (!refresh && parsed.rules.length)) return "extractRules";
+		if (!standalone && (parsed.outsideRules || (!refresh && parsed.rules.length))) return "extractRules";
 		const { doc, root } = parsed;
-		const block = buildNoteExtraction(doc, pdf, images);
-		if (refresh) {
+		const block = buildNoteExtraction(win, doc, pdf, images, { rules: !standalone });
+		if (standalone) {
+			const [start, end] = standaloneExtractionBoundaries(doc, pdf);
+			if (refresh) {
+				root.insertBefore(start, parsed.blocks[0]);
+				start.after(block, end);
+				for (const node of parsed.blocks) node.remove();
+			}
+			else {
+				if (parsed.legacy) {
+					const previous = Zotero.Items.getByLibraryAndKey(note.libraryID, parsed.legacy.key);
+					if (!previous?.isPDFAttachment()) return "extractSource";
+					const [previousStart, previousEnd] = standaloneExtractionBoundaries(doc, previous);
+					parsed.legacy.blocks[0].before(previousStart);
+					parsed.legacy.blocks.at(-1).after(previousEnd);
+				}
+				root.append(start, block, end);
+			}
+			if (parsed.legacy) note.removeTag(EXTRACTION_TAG + parsed.legacy.key);
+		}
+		else if (refresh) {
 			root.insertBefore(block, parsed.blocks[0]);
 			for (const node of parsed.blocks) node.remove();
-			if (!requiredPDFID) ensureExtractionHeading(doc, root, parent);
+			if (!standalone && !requiredPDFID) ensureExtractionHeading(doc, root, parent);
 		}
 		else {
 			const empty = !root.textContent.trim() && !root.querySelector("img, table, hr");
-			if (empty) writeInitialExtraction(doc, root, block, parent);
+			if (empty && parent) writeInitialExtraction(doc, root, block, parent);
 			else {
-				ensureExtractionHeading(doc, root, parent);
+				if (!standalone) ensureExtractionHeading(doc, root, parent);
 				root.append(block);
 			}
 		}
 		const changed = note.setNote(doc.body.innerHTML);
-		if (!parsed.key) note.addTag(EXTRACTION_TAG + pdf.key, 1);
-		if (changed || !parsed.key) await note.save();
+		if (!standalone && !parsed.key) note.addTag(EXTRACTION_TAG + pdf.key, 1);
+		if (changed || parsed.legacy || (!standalone && !parsed.key)) await note.save();
 	});
 	if (errorKey) report(errorKey);
 }
@@ -3939,7 +4115,10 @@ function installReaderExtraction(win) {
 	};
 	const editorDocument = editor =>
 		(editor?.getCurrentInstance?.()?._iframeWindow || editor?._iframe?.contentWindow)?.document;
-	const libraryNoteEditor = () => libraryElement(win, "zotero-note-editor");
+	const libraryNoteEditor = () => libraryElement(win, "zotero-note-editor")
+		|| win.ZoteroPane.itemPane?._noteEditor;
+	const tabNoteEditor = () => win.document.getElementById(win.Zotero_Tabs?.selectedID)
+		?.querySelector("note-editor.note-tab");
 	const libraryEditors = ({ forMarkerStyling = false } = {}) => {
 		const st = G?.windows.get(win);
 		if (!st?.active || !isLibraryTabSelected(win)) return [];
@@ -3951,7 +4130,6 @@ function installReaderExtraction(win) {
 		const pinned = st.pinnedNotePane.hidden ? null : st.pinnedNoteEditor;
 		return [library, pinned].filter(Boolean);
 	};
-	const editorIsCurrent = editor => activeEditor() === editor || libraryEditors().includes(editor);
 	const listenForBulletDrops = (editor, doc) => {
 		const acceptsAnnotations = () => libraryEditors({ forMarkerStyling: true }).includes(editor)
 			|| (G?.windows.get(win)?.active && (activeEditor() === editor
@@ -4113,7 +4291,7 @@ function installReaderExtraction(win) {
 		};
 	};
 	const extract = (editor, refresh) => writeReaderExtraction(win, refresh, {
-		targetEditor: editor, editorIsCurrent: () => editorIsCurrent(editor),
+		targetEditor: editor, editorIsCurrent: () => editor.isConnected && watchedEditors.has(editor),
 	});
 	const commands = [
 		["extractPDF", editor => extract(editor, false), "extractFailed"],
@@ -4133,26 +4311,51 @@ function installReaderExtraction(win) {
 		openedNote = collapseNoteTagSection(editor, openedNote);
 	};
 
+	const popupNotes = new WeakMap();
 	const populate = (editor, doc) => {
-		if (!editor.item?.isNote()) return;
-		if (isLibraryTabSelected(win) && !editorIsCurrent(editor)) return;
-		const available = editor.mode === "edit" && editor.item.parentID ? commands : commands.slice(-1);
+		const note = editor.item;
+		if (!note?.isNote() || note.deleted) return;
 		const popup = doc.querySelector(".more-dropdown .popup");
-		if (!popup || popup.querySelectorAll("button.gnv-extraction-option").length === available.length) return;
+		if (!popup) return;
+		const gallery = G?.windows.get(win);
+		const canExtract = editor.mode === "edit" && (note.parentID || openExtractionPDF(win, note));
+		const available = [...(canExtract ? commands : commands.slice(-1))];
+		if (gallery) {
+			const unpin = Boolean(note.id && gallery.pinnedNoteID === note.id);
+			available.push([unpin ? "unpinNote" : "pinNote", async () => {
+				if (editor.mode === "edit" && editor !== gallery.pinnedNoteEditor) await editor.saveSync();
+				if (!note.id && note.isEditable()) await note.saveTx();
+				if (!note.id || note.deleted) throw new Error("Cannot pin an unavailable note");
+				// Saving can refresh or replace Zotero's editor. Complete the
+				// action for the note selected at the time of the click.
+				if (G?.windows.get(win) !== gallery) return;
+				if (!gallery.active && !unpin) setActive(win, true);
+				if ((gallery.pinnedNoteID === note.id) === unpin) togglePinnedNote(win, gallery, note);
+			}, "pinNoteFailed"]);
+		}
+		const existing = [...popup.querySelectorAll("button.gnv-extraction-option")];
+		// New notes can have no Zotero ID yet. Compare the item object so our
+		// DOM changes do not cause the editor observer to rebuild the same menu.
+		if (popupNotes.get(popup) === note && existing.length === available.length
+			&& existing.every((button, index) => button.dataset.command === available[index][0])) return;
+		popupNotes.set(popup, note);
 		for (const node of popup.querySelectorAll(".gnv-extraction-option")) node.remove();
+		if (!available.length) return;
 		const options = doc.createDocumentFragment();
 		options.append(h(doc, "div", { class: "separator gnv-extraction-option" }));
 		for (const [key, run, errorKey] of available) {
 			options.append(h(doc, "button", {
 				class: "option gnv-extraction-option", type: "button", role: "menuitem", tabindex: "-1",
+				"data-command": key,
 				onmousedown: event => event.preventDefault(),
 				onclick: async () => {
-					if (busy || !editorIsCurrent(editor) || editorDocument(editor) !== doc) return;
+					if (busy || !editor.isConnected || editor.item !== note || note.deleted
+						|| editorDocument(editor) !== doc || !G?.windows.has(win)) return;
 					busy = true;
 					try { await run(editor); }
 					catch (error) {
 						Zotero.logError(error);
-						Services.prompt.alert(win, "Trama", s(errorKey));
+						if (errorKey) Services.prompt.alert(win, "Trama", s(errorKey));
 					}
 					finally { busy = false; }
 				},
@@ -4184,6 +4387,8 @@ function installReaderExtraction(win) {
 		const active = activeEditor();
 		collapseNoteTagsOnOpen(active);
 		if (active) editors.add(active);
+		const tabEditor = tabNoteEditor();
+		if (tabEditor) editors.add(tabEditor);
 		for (const editor of libraryEditors({ forMarkerStyling: true })) editors.add(editor);
 		if (win === Zotero.getMainWindow()) {
 			const noteWindows = Services.wm.getEnumerator("zotero:note");
@@ -4734,6 +4939,11 @@ function filterNotes(win, notes, st) {
 
 function renderNoteResults(win, st, notes) {
 	const filtered = filterNotes(win, notes, st);
+	const visible = new Set(filtered.filter(({ note }) => !note.parentID).map(({ note }) => note.id));
+	for (const id of st.selectedCollectionNotes) {
+		if (!visible.has(id)) st.selectedCollectionNotes.delete(id);
+	}
+	if (!visible.has(st.collectionNoteAnchor)) st.collectionNoteAnchor = null;
 	if (st.noteViewMode === "kanban") renderNotesKanban(win, st, filtered);
 	else renderOther(win, st, filtered, noteCard, "notes");
 }
@@ -4774,7 +4984,7 @@ function noteCard(win, { note, parent, sources, inItems = false }) {
 	const card = h(doc, "div", {
 		class: "gnv-card gnv-note" + (hasParent ? "" : " gnv-note-standalone")
 			+ (inItems ? " gnv-item-card gnv-note-compact" : "")
-			+ ((inItems ? st.selItems.has(note.id) : st.selNote === note.id) ? " gnv-selected" : ""),
+			+ ((inItems ? st.selItems.has(note.id) : isNoteCardSelected(st, note.id)) ? " gnv-selected" : ""),
 	},
 		h(doc, "div", { class: "gnv-note-banner" },
 			h(doc, "span", { class: "gnv-note-badge" }, icon(doc, hasParent ? "journal" : "bulb")),
@@ -4803,12 +5013,36 @@ function noteCard(win, { note, parent, sources, inItems = false }) {
 	decorateNoteColor(win, card, note, hasParent ? null : sources);
 	if (!hasParent) decorateStandaloneNoteSources(win, card, sources);
 	if (!note.parentID) {
-		bindCollectionItemDrag(win, st, card.querySelector(".gnv-note-banner"), note, inItems ? "items" : "notes");
+		const banner = card.querySelector(".gnv-note-banner");
+		if (inItems) bindCollectionItemDrag(win, st, banner, note, "items");
+		else bindNoteCollectionDrag(win, st, banner, note);
 	}
 
 	card._gnvNoteID = note.id;
-	const selectNote = () => {
+	const selectNote = ({ metaKey, ctrlKey, shiftKey } = {}) => {
 		const grid = st.otherGrid;
+		const toggle = Zotero.isMac ? metaKey : ctrlKey;
+		const selected = st.selectedCollectionNotes;
+		if (!hasParent && (toggle || shiftKey)) {
+			const ids = [...grid.querySelectorAll(".gnv-note-standalone")].map(card => card._gnvNoteID);
+			const anchor = ids.indexOf(st.collectionNoteAnchor ?? st.selNote);
+			const index = ids.indexOf(note.id);
+			if (shiftKey && anchor >= 0 && index >= 0) {
+				if (!toggle) selected.clear();
+				for (const id of ids.slice(Math.min(anchor, index), Math.max(anchor, index) + 1)) selected.add(id);
+			}
+			else {
+				if (!selected.size && ids.includes(st.selNote)) selected.add(st.selNote);
+				if (toggle && selected.has(note.id)) selected.delete(note.id);
+				else selected.add(note.id);
+				st.collectionNoteAnchor = note.id;
+			}
+			st.selNote = null;
+			paintNoteCardSelection(st);
+			return;
+		}
+		selected.clear();
+		st.collectionNoteAnchor = hasParent ? null : note.id;
 		for (const c of grid.querySelectorAll(".gnv-card.gnv-selected")) c.classList.remove("gnv-selected");
 		card.classList.add("gnv-selected");
 		st.selNote = note.id;
@@ -4898,6 +5132,7 @@ const NOTE_SKIP_TAGS = new Set(["script", "style", "template", "iframe", "object
 
 function bindNoteExcerptDrag(win, st, node, note) {
 	node.addEventListener("dragstart", event => {
+		if (event.dataTransfer?.types.includes("zotero/item")) return;
 		const selection = win.getSelection();
 		if (!st.active || st.tab !== "notes" || !st.pinnedNoteEditor
 			|| st.pinnedNotePane.hidden || !event.dataTransfer || !selection?.rangeCount || selection.isCollapsed
@@ -5202,14 +5437,15 @@ function syncOpenNoteAnnotations(win, st) {
 	const note = editor?.item;
 	const valid = note?.isNote() && !note.deleted;
 	const html = valid ? note.getNote() : "";
-	let liveHTML = "";
+	let liveHTML = null;
 	let currentDoc;
 	if (valid) {
 		const instance = editor.getCurrentInstance?.();
 		if (instance?._item?.id === note.id) {
 			try {
 				const frame = instance._iframeWindow?.wrappedJSObject;
-				liveHTML = frame?.getDataSync?.(true)?.html || "";
+				const serialized = frame?.getDataSync?.(true)?.html;
+				if (typeof serialized === "string") liveHTML = serialized;
 				if (st.recentAnnotationDrop?.noteID === note.id) currentDoc = frame?._currentEditorInstance?._getHistoryView()?.state.doc;
 			}
 			catch (error) {
@@ -5228,8 +5464,10 @@ function syncOpenNoteAnnotations(win, st) {
 	st.openNoteAnnotationURIs = new Set();
 	st.openNoteExcerptDocuments = [];
 	st.openNoteExcerptsByPaper = new Map();
-	for (const source of new Set([html, liveHTML])) {
-		if (!source) continue;
+	// Once the editor has serialized the current note, its content also reflects
+	// deletions that have not yet reached Zotero's saved copy.
+	const source = liveHTML ?? html;
+	if (source) {
 		const { references, doc } = noteAnnotationReferences(win.DOMParser, source);
 		st.openNoteExcerptDocuments.push(doc.body);
 		for (const { attachmentURI, annotationKey } of references.values()) {
@@ -5240,7 +5478,7 @@ function syncOpenNoteAnnotations(win, st) {
 				if (attachment) {
 					const id = annotationReferenceID(attachment.libraryID, attachment.key, annotationKey);
 					st.openNoteAnnotations.add(id);
-					if (source === html) pending?.delete(id);
+					pending?.delete(id);
 				}
 			}
 			catch (error) {
@@ -6829,6 +7067,18 @@ function showChristmasTree(date = new Date()) {
 		&& ((month === 11 && day >= 20) || (month === 0 && day <= 6));
 }
 
+function updateDecorativeIcon(st) {
+	const { decorativeIcons, companion } = G.settings.appearance;
+	const choice = showChristmasTree() ? "christmas" : decorativeIcons ? companion : "none";
+	const decoration = st.decorativeIcon;
+	decoration.hidden = choice === "none";
+	if (decoration.dataset.choice === choice) return;
+	decoration.dataset.choice = choice;
+	if (choice === "christmas") decoration.textContent = "🎄";
+	else if (choice === "none") decoration.replaceChildren();
+	else decoration.replaceChildren(TramaSettings.companionIcon(decoration.ownerDocument, choice));
+}
+
 function stopChristmasSnow(win, st) {
 	st.christmasSnow?.remove();
 	st.christmasSnow = null;
@@ -6862,7 +7112,7 @@ function pollView(win) {
 	if (G.settings.navigation.collectionReadingSessions) bindItemsRefresh(win, st);
 	trackReadingSession(win, st);
 	if (!st.active) return;
-	st.christmasTree.hidden = !showChristmasTree();
+	updateDecorativeIcon(st);
 	updateChristmasSnow(win, st);
 	const readerSelected = !isLibraryTabSelected(win);
 	if (readerSelected !== st.previewPausedForReader) {
@@ -6919,7 +7169,7 @@ function appendMore(doc, win, st, grid, tab, total) {
 function itemCardSignature(item, noteCount, annColors) {
 	return JSON.stringify([
 		item.dateModified, item.itemType, item.getDisplayTitle(), item.firstCreator,
-		itemYear(item), item.getField("publicationTitle"), item.getField("extra"),
+		itemYear(item), item.getField("publicationTitle"), item.getField("DOI"), item.getField("extra"),
 		item.getTags().map(({ tag }) => [tag, Zotero.Tags.getColor(item.libraryID, tag)]),
 		noteCount,
 		annColors,
@@ -7236,8 +7486,16 @@ function syncSelection(win, st, force = false) {
 	if (st.pendingReveal != null) st.pendingReveal = st.selItem;
 
 	paintItemCardSelection(st);
+	paintNoteCardSelection(st);
+}
+
+function isNoteCardSelected(st, id) {
+	return st.selectedCollectionNotes.size ? st.selectedCollectionNotes.has(id) : st.selNote === id;
+}
+
+function paintNoteCardSelection(st) {
 	for (const card of st.otherGrid.querySelectorAll(".gnv-note")) {
-		card.classList.toggle("gnv-selected", card._gnvNoteID === st.selNote);
+		card.classList.toggle("gnv-selected", isNoteCardSelected(st, card._gnvNoteID));
 	}
 }
 
@@ -8757,7 +9015,7 @@ async function renderConnections(win, st, stale) {
 	const captureView = () => ({
 		rootID: state.rootID, selectedID: state.selectedID,
 		expanded: new Set(state.expanded), limit: state.limit, zoom: state.zoom,
-		positions: state.positions,
+		positions: new Map([...nodes].map(([id, { x, y }]) => [id, { x, y }])),
 		manualLayout: state.manualLayout,
 		pan: state.pan,
 		branchID: state.branchID,
@@ -8808,14 +9066,9 @@ async function renderConnections(win, st, stale) {
 	};
 	const openConnectionItem = async item => {
 		if (item.isNote()) return openNote(item);
-		const editor = st.pinnedNotePane.hidden ? null : st.pinnedNoteEditor;
-		const pinned = editor?.item;
 		const central = root.isNote() && !root.deleted && root.libraryID === item.libraryID ? root : null;
-		const preferred = pinned && !pinned.deleted && pinned.libraryID === item.libraryID ? pinned : central;
-		if (preferred === pinned && pinned && editor.mode === "edit") {
-			try { await editor.saveSync(); }
-			catch (error) { Zotero.logError(error); }
-		}
+		const preferred = await savePinnedReaderNote(st, item.libraryID) || central;
+		if (!st.active || st.tab !== "connections" || st.connectionNavigator !== state) return;
 		if (item.isRegularItem()) return openPaperWithNotes(win, item, preferred);
 		if (item.isPDFAttachment()) {
 			return preferred ? openNoteInReader(win, item, preferred, null, { rememberWorkNote: true }) : Zotero.Reader.open(item.id);
@@ -8830,6 +9083,8 @@ async function renderConnections(win, st, stale) {
 	const zoomIn = zoomButton("+", "connectionZoomIn", () => Math.min(CONNECTION_MAX_ZOOM, state.zoom * 1.25));
 	const fit = zoomButton(s("connectionFit"), "connectionFit", () => {
 		state.pan = null;
+		viewport.scrollLeft = Math.max(0, (frame.offsetWidth - viewport.clientWidth) / 2);
+		viewport.scrollTop = Math.max(0, (frame.offsetHeight - viewport.clientHeight) / 2);
 		return 1;
 	});
 	const zoomPercent = h(doc, "output", { class: "gnv-connection-zoom-percent" }, `${Math.round(state.zoom * 100)}%`);
@@ -8867,7 +9122,9 @@ async function renderConnections(win, st, stale) {
 	const applyPan = () => {
 		const { x = 0, y = 0 } = state.pan || {};
 		frame.style.transform = state.pan ? `translate(${x}px, ${y}px)` : "";
-		fit.disabled = state.zoom === 1 && x === 0 && y === 0;
+		const centered = Math.abs(viewport.scrollLeft - Math.max(0, (frame.offsetWidth - viewport.clientWidth) / 2)) <= 1
+			&& Math.abs(viewport.scrollTop - Math.max(0, (frame.offsetHeight - viewport.clientHeight) / 2)) <= 1;
+		fit.disabled = state.zoom === 1 && x === 0 && y === 0 && centered;
 	};
 	let panGesture;
 	let suppressPanClick = false;
@@ -8927,6 +9184,7 @@ async function renderConnections(win, st, stale) {
 	};
 	viewport.addEventListener("scroll", () => {
 		hideTitle();
+		applyPan();
 		collectionPicker?.position();
 	});
 	const buttons = new Map();
@@ -9296,7 +9554,15 @@ async function renderConnections(win, st, stale) {
 	}
 	updateDetails(state.selectedID);
 	st.connectionResizeObserver?.disconnect();
+	const previous = st.connectionViewport;
+	const scroll = state.scroll ?? (previous?.state === state && previous.rootID === root.id
+		&& previous.element.parentNode === host ? {
+			left: previous.element.scrollLeft,
+			top: previous.element.scrollTop,
+		} : null);
+	delete state.scroll;
 	host.replaceChildren(toolbar, viewport, details, dragLine, titlePreview, evidence.panel);
+	st.connectionViewport = { state, rootID: root.id, element: viewport };
 	updateCount(nodes.size);
 	if (collectionPicker) host.append(collectionPicker.panel);
 	const aspect = viewport.clientHeight ? Math.max(1, viewport.clientWidth / viewport.clientHeight) : 1.6;
@@ -9397,10 +9663,10 @@ async function renderConnections(win, st, stale) {
 	st.connectionResizeObserver = new win.ResizeObserver(fitMap);
 	st.connectionResizeObserver.observe(viewport);
 	fitMap();
-	if (state.scroll) {
-		viewport.scrollLeft = state.scroll.left;
-		viewport.scrollTop = state.scroll.top;
-		delete state.scroll;
+	if (scroll) {
+		viewport.scrollLeft = scroll.left;
+		viewport.scrollTop = scroll.top;
+		applyPan();
 	}
 	collectionPicker?.restore();
 	if (state.evidenceSelection?.target != null) {
@@ -9772,7 +10038,7 @@ function setActive(win, on) {
 	if (on) st.button.setAttribute("checked", "true");
 	else st.button.removeAttribute("checked");
 	if (on) {
-		st.christmasTree.hidden = !showChristmasTree();
+		updateDecorativeIcon(st);
 		if (!st.overlay.isConnected) {
 			st.overlay.inert = true;
 			st.overlay.classList.add("gnv-active");
@@ -9859,8 +10125,8 @@ function mountGallery(win, libraryView = null) {
 	const previewOverlay = h(doc, "div", { id: "gnv-preview-overlay", class: "gnv-preview-hidden" });
 	previewOverlay.style.setProperty("--gnv-preview-text-scale", G.settings.notes.previewTextSize / 100);
 	const tabBar = h(doc, "div", { id: "gnv-tab-bar" }, tabsEl);
-	const christmasTree = h(doc, "span", { class: "gnv-christmas-tree", hidden: "", "aria-hidden": "true" }, "🎄");
-	const overlay = h(doc, "div", { id: "gnv-overlay" }, tabBar, stack, christmasTree, previewOverlay);
+	const decorativeIcon = h(doc, "span", { class: "gnv-decorative-icon", hidden: "", "aria-hidden": "true" });
+	const overlay = h(doc, "div", { id: "gnv-overlay" }, tabBar, stack, decorativeIcon, previewOverlay);
 
 	const button = doc.createXULElement("toolbarbutton");
 	button.id = "gnv-toggle";
@@ -9940,7 +10206,7 @@ function mountGallery(win, libraryView = null) {
 
 		host,
 		overlay,
-		christmasTree,
+		decorativeIcon,
 		previewOverlay,
 		pinnedNotePane,
 		pinnedNoteDivider,
@@ -9977,6 +10243,8 @@ function mountGallery(win, libraryView = null) {
 		cardPreviewTimer: null,
 
 		selNote: null,
+		selectedCollectionNotes: new Set(),
+		collectionNoteAnchor: null,
 		noteSelection: Promise.resolve(),
 
 		selItem: null,
@@ -10185,7 +10453,7 @@ function applySettings() {
 	}
 	for (const [win, st] of G.windows) {
 		if (readingChanged) st.refreshReadingFilter();
-		st.christmasTree.hidden = !showChristmasTree();
+		updateDecorativeIcon(st);
 		updateChristmasSnow(win, st);
 		st.previewOverlay.style.setProperty("--gnv-preview-text-scale", settings.notes.previewTextSize / 100);
 		if (previous.navigation.collectionReadingSessions !== settings.navigation.collectionReadingSessions) {

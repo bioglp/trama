@@ -7,6 +7,46 @@ var TramaSettings = (() => {
 		"#a28ae5": ["Purple", "Viola"], "#e56eee": ["Magenta", "Magenta"],
 		"#f19837": ["Orange", "Arancione"], "#aaaaaa": ["Gray", "Grigio"],
 	};
+	const companionShapes = {
+		damselfly: [
+			["path", {
+				d: "M12.6 9.2C10.7 5.3 7 2.4 5.8 3.1c-1.6.9.9 5.1 5 7.8C7.2 8.8 2.5 7.2 2 8.9c-.5 1.8 4 4.2 8.8 4.3L5.5 21.7a.4.4 0 0 0 .7.4l5.5-8.6c2.2 4.1 6 7.4 7.4 6.4 1.4-1-1.9-5.8-5.7-8.1 4.4 2.8 9.1 3.4 9.1 1.7 0-1.6-4.9-4.6-8.9-3.6l.5-.8a.4.4 0 0 0-.7-.4l-.5.8Z",
+				fill: "currentColor", stroke: "none",
+			}],
+			["circle", { cx: 13.8, cy: 6.9, r: 1.45, fill: "currentColor", stroke: "none" }],
+			["circle", { cx: 16.3, cy: 8.45, r: 1.45, fill: "currentColor", stroke: "none" }],
+		],
+		cat: [
+			["path", { d: "M4 17c0-3 2-6 5-6l1-5 3 3h3l3-3v6c2 2 1 5-2 5h-5m-8 0c0 2 2 3 4 3h9c2 0 3-1 3-2s-1-2-2-2M3 22h18" }],
+			["path", { d: "m14 13 .1.1m3-.1.1.1" }],
+		],
+		dog: [
+			["path", { d: "M7 6c2-2 8-2 10 0M7 6C4 4 2 9 2 12c0 2 3 2 4 0l1-6m10 0c3-2 5 3 5 6 0 2-3 2-4 0l-1-6M6 12v2c0 4 3 6 6 6s6-2 6-6v-2m-8 2h4l-2 2zm2 2v2" }],
+			["circle", { cx: 9, cy: 11, r: .4 }],
+			["circle", { cx: 15, cy: 11, r: .4 }],
+		],
+		frog: [
+			["path", { d: "M6 15c-3 0-5 3-4 5h6m10-5c3 0 5 3 4 5h-6M4 13c0-2 1-3 2-4a3 3 0 1 1 5-2h2a3 3 0 1 1 5 2c1 1 2 2 2 4 0 4-4 6-8 6s-8-2-8-6zm4 1q4 4 8 0" }],
+			["circle", { cx: 8, cy: 7, r: .5 }],
+			["circle", { cx: 16, cy: 7, r: .5 }],
+		],
+	};
+	const companions = Object.keys(companionShapes);
+
+	function companionIcon(doc, choice) {
+		const namespace = "http://www.w3.org/2000/svg";
+		const svg = doc.createElementNS(namespace, "svg");
+		svg.setAttribute("viewBox", "0 0 24 24");
+		svg.setAttribute("class", "gnv-ico trama-companion-icon");
+		svg.setAttribute("aria-hidden", "true");
+		for (const [tag, attributes] of companionShapes[choice]) {
+			const element = doc.createElementNS(namespace, tag);
+			for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+			svg.append(element);
+		}
+		return svg;
+	}
+
 	const tabs = ["items", "notes", "annotations", "connections"];
 	const defaults = {
 		colors: { labels: {}, order: [], customOrder: false, showKanbanLabels: true },
@@ -29,7 +69,7 @@ var TramaSettings = (() => {
 			],
 		},
 		copy: { text: true, comment: true, citation: true, page: true, color: false },
-		appearance: { decorativeIcons: true },
+		appearance: { decorativeIcons: true, companion: "none" },
 	};
 	const italian = () => String(Zotero.locale || "en").toLowerCase().startsWith("it");
 	const originalLabel = color => palette[color]?.[italian() ? 1 : 0] || color;
@@ -122,6 +162,8 @@ var TramaSettings = (() => {
 			copy: { ...defaults.copy, ...stored.copy },
 			appearance: {
 				decorativeIcons: (stored.appearance?.decorativeIcons ?? stored.appearance?.christmasTree) !== false,
+				companion: companions.includes(stored.appearance?.companion)
+					? stored.appearance.companion : defaults.appearance.companion,
 			},
 		};
 	}
@@ -183,7 +225,7 @@ var TramaSettings = (() => {
 	}
 
 	return { key, prefix, tabs, defaults, italian, originalLabel, readJSON, read, update, baseColors,
-		readingLabel, previewTextSizes, maxPreviewCacheMB,
+		readingLabel, previewTextSizes, maxPreviewCacheMB, companions, companionIcon,
 		typingSoundKinds, typingSoundVariants, isTypingSoundFile,
 		exportColorLabels, parseColorLabels, importColorLabels, orderedColors, initialTab, initialView };
 })();

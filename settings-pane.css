@@ -4,6 +4,32 @@
 	justify-items: start;
 }
 
+.trama-companion-preview {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+}
+
+.trama-companion-preview > div {
+	display: grid;
+	justify-items: center;
+	gap: 4px;
+}
+
+.trama-companion-preview .trama-companion-icon {
+	width: 40px;
+	height: 40px;
+	fill: none;
+	stroke: var(--fill-secondary, GrayText);
+	stroke-width: 1.25;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.trama-companion-preview [data-choice="damselfly"] .trama-companion-icon {
+	color: var(--accent-blue, Highlight);
+}
+
 .trama-setting,
 .trama-setting-color,
 .trama-setting-color label {

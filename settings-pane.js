@@ -83,6 +83,12 @@ var TramaSettingsPane = (() => {
 		color: ["Include color label", "Includi l’etichetta del colore"],
 		appearance: ["Appearance", "Aspetto"],
 		decorativeIcons: ["Show decorative icons", "Mostra icone decorative"],
+		companion: ["Companion icons", "Icone di compagnia"],
+		companionNone: ["None", "Nessuna"],
+		damselfly: ["Damselfly", "Damigella"],
+		cat: ["Cat", "Gatto"],
+		dog: ["Dog", "Cagnolino"],
+		frog: ["Frog", "Rana"],
 	};
 	const tr = key => strings[key][TramaSettings.italian() ? 1 : 0];
 	const html = (doc, tag) => doc.createElementNS("http://www.w3.org/1999/xhtml", tag);
@@ -584,6 +590,19 @@ var TramaSettingsPane = (() => {
 			}
 			else if (section === "appearance") {
 				add("decorativeIcons", prefs.decorativeIcons);
+				add("companion", prefs.companion, [
+					["none", tr("companionNone")],
+					...choices(...TramaSettings.companions),
+				]);
+				const preview = html(doc, "div");
+				preview.className = "trama-companion-preview";
+				for (const choice of TramaSettings.companions) {
+					const sample = html(doc, "div");
+					sample.dataset.choice = choice;
+					sample.append(TramaSettings.companionIcon(doc, choice), tr(choice));
+					preview.append(sample);
+				}
+				controls.append(preview);
 				return;
 			}
 			const reset = button(doc, tr("reset"), () => {

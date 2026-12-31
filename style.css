@@ -36,7 +36,7 @@
   pointer-events: auto;
 }
 
-.gnv-christmas-tree:not([hidden]) {
+.gnv-decorative-icon:not([hidden]) {
   position: absolute;
   right: 16px;
   bottom: 16px;
@@ -44,6 +44,18 @@
   font: 1.5cm/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
   pointer-events: none;
   user-select: none;
+}
+
+.gnv-decorative-icon .gnv-ico {
+  display: block;
+  width: 40px;
+  height: 40px;
+  color: var(--fill-secondary, GrayText);
+  stroke-width: 1.25;
+}
+
+.gnv-decorative-icon[data-choice="damselfly"] .gnv-ico {
+  color: var(--accent-blue, Highlight);
 }
 
 .gnv-christmas-snow {
@@ -906,12 +918,20 @@ span.gnv-annotation-color-btn {
   min-width: 0;
 }
 
-.gnv-note-banner[draggable="true"] {
+.gnv-note-banner[draggable="true"],
+.gnv-note-standalone .gnv-note-banner {
   cursor: grab;
+  user-select: none;
 }
 
-.gnv-note-banner[draggable="true"]:active {
+.gnv-note-banner[draggable="true"]:active,
+.gnv-note-standalone .gnv-note-banner:active {
   cursor: grabbing;
+}
+
+.gnv-note-collection-target {
+  outline: 2px solid var(--accent-blue, Highlight);
+  outline-offset: -2px;
 }
 
 .gnv-note-badge,
@@ -1075,6 +1095,25 @@ span.gnv-annotation-color-btn {
 /* Journal name on item cards */
 .gnv-journal-name {
   font-style: italic;
+}
+
+.gnv-journal-copy-doi {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+  min-width: 0;
+  text-align: start;
+  font: inherit;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.gnv-journal-copy-doi.gnv-doi-copied .gnv-ico {
+  color: var(--accent-blue, Highlight);
 }
 
 .gnv-item-quick-tags {
